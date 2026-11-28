@@ -177,7 +177,7 @@ const GEO = (() => {
 })();
 
 const QUESITI = [
-  /* ===== Numeri relativi · 3ª media (simulazione da www.giuseppestablum.it) ===== */
+  /* ===== Numeri relativi · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
   {id:"nr-01", classe:"3ª", ambito:"Numeri", capitolo:"Numeri relativi", tipo:"multipla",
    testo:"In un rifugio di alta montagna, il 31 marzo alle ore 6:00, è stata registrata una temperatura di 8 gradi sotto lo zero; alle ore 15:00 la temperatura era salita di 12 gradi, mentre alle ore 22:00 era scesa di 14 gradi rispetto alle ore 15:00.\nQuale delle seguenti espressioni permette di calcolare la temperatura alle ore 22:00?",
    opzioni:["(−8) + (−12) − (−14)", "(−8) + (+12) − (−14)", "(−8) − (+12) − (+14)", "(−8) + (+12) − (+14)"], giusta:3,
@@ -228,7 +228,7 @@ const QUESITI = [
   {id:"nr-13", classe:"3ª", ambito:"Numeri", capitolo:"Numeri relativi", tipo:"multipla",
    testo:"Quale numero diviso per −6 dà come risultato 12?", opzioni:["−72", "−2", "2", "72"], giusta:0,
    spiegazione:"Si fa la prova al contrario: 12 · (−6) = −72. Infatti (−72) : (−6) = +12."},
-  /* ===== Circonferenza e cerchio · 3ª media (simulazione da www.giuseppestablum.it) ===== */
+  /* ===== Circonferenza e cerchio · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
   {id:"cc-01", classe:"3ª", ambito:"Spazio e figure", capitolo:"Circonferenza e cerchio", tipo:"numero", figura:GEO.c01, giusta:25, unita:"cm",
    testo:"La circonferenza in figura ha il diametro di 10 cm e le corde AD e BC uguali al raggio.\nQual è il perimetro del quadrilatero ABCD?",
    spiegazione:"AB è il diametro: 10 cm. AD e BC sono uguali al raggio: 5 cm. I triangoli AOD, DOC e COB hanno tutti i lati uguali al raggio (sono equilateri), quindi anche DC = 5 cm. Perimetro: 10 + 5 + 5 + 5 = 25 cm."},
