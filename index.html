@@ -7,6 +7,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
 <link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
 <title>Eureka! Lab</title>
+<meta name="description" content="Appunti, mappe concettuali, slide, schede per l'inclusione, escape room e giochi di matematica e scienze per la scuola media: aritmetica, geometria, algebra e scienze per la 1ª, 2ª e 3ª media.">
+<link rel="canonical" href="https://ilnicoprof.github.io/eurekalab/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Eureka! Lab">
+<meta property="og:title" content="Eureka! Lab · matematica e scienze per la scuola media">
+<meta property="og:description" content="Appunti, mappe concettuali, slide, schede per l'inclusione, escape room e giochi di matematica e scienze per la scuola media: aritmetica, geometria, algebra e scienze per la 1ª, 2ª e 3ª media.">
+<meta property="og:url" content="https://ilnicoprof.github.io/eurekalab/">
+<meta property="og:image" content="https://ilnicoprof.github.io/eurekalab/immagini/icon-192.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,6 +60,9 @@ body{
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 header{display:grid;gap:10px;padding-block:24px 8px}
+.testata{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.menu{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media (max-width:560px){.menu{width:100%;justify-content:flex-start}}
 .logo{display:flex;align-items:center;gap:12px}
 .logo svg{width:52px;height:52px;flex:none}
 h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2.4rem,7vw,3.6rem);line-height:1;margin:0;letter-spacing:-.01em}
@@ -134,6 +146,7 @@ h2{font-family:var(--f-display);font-weight:700;font-size:1.6rem;margin:0;text-w
 .bacheca-btn:hover{transform:translateY(-1px);box-shadow:4px 4px 0 var(--ink)}
 .bacheca-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .bacheca-btn svg{width:20px;height:20px}
+.invalsi-btn{background:var(--azzurro);color:var(--azzurro-ink)}
 .esc-filtri{display:flex;flex-wrap:wrap;gap:8px 16px;margin:-4px 0 14px}
 .esc-filtri .chip{font-size:.88rem;padding:5px 12px}
 .esc-filtri .chip[data-em]:not([data-em="tutte"])[aria-pressed="false"]{background:color-mix(in srgb,var(--cm) 45%,var(--card))}
@@ -185,9 +198,13 @@ dialog::backdrop{background:var(--veil)}
 
 <div class="wrap">
   <header>
+    <div class="testata">
     <div class="logo">
       <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="5" width="40" height="44" rx="6" fill="var(--giallo)" stroke="var(--ink)" stroke-width="2.5"/><path d="M11 16h22M11 24h22M11 32h14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M35 41l10-22 4 2-10 22-5 2z" fill="var(--viola)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></svg>
       <h1>Eureka!&nbsp;<span class="hl">Lab</span></h1>
+    </div>
+    <!-- i pulsanti in alto a destra: qui se ne possono aggiungere altri -->
+    <nav class="menu" aria-label="Sezioni speciali"><a class="bacheca-btn invalsi-btn" href="invalsi.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l3 3v15H5V3z"/><path d="M9 11l2 2 4-4M9 17h6"/></svg>Allenamento INVALSI</a></nav>
     </div>
     <p class="sub">Appunti, mappe e slide di ogni capitolo. Scegli la materia e la tua classe!</p>
     <label class="search" for="cerca">
@@ -245,7 +262,7 @@ dialog::backdrop{background:var(--veil)}
 <script src="materiali.js?v=6c21fd1c"></script>
 <script src="giochi.js?v=70f33bd0"></script>
 <script src="frasi.js?v=abf57d0f"></script>
-<script src="trofei.js?v=86d2ee20"></script>
+<script src="trofei.js?v=52810126"></script>
 <script>
 /* true finché il sito è solo un'anteprima: i link ai file non funzionano ancora */
 const ANTEPRIMA = false;
