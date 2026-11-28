@@ -257,8 +257,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 </div>
 
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
-<script src="trofei.js?v=86d2ee20"></script>
-<script src="oggetto-segreto.js?v=155ecfba"></script>
+<script src="trofei.js?v=52810126"></script>
+<script src="oggetto-segreto.js?v=d695262a"></script>
 <script>window.HA_GUIDATA = true;</script>
 <script src="guidata.js?v=28812963"></script>
 <script>
@@ -839,7 +839,7 @@ document.addEventListener("click", e => {
 });
 
 /* segreti: bussare 3 volte alla cassaforte, toccare 3 volte la bilancia, scrivere "euro" sulla tastiera */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono la cassaforte e la bilancia: resta la parola segreta */
 const PAROLE_SEGRETE = [["euro", () => segreto("euro", "1 euro = 100 centesimi, quindi 1 centesimo = 0,01 €: è la seconda cifra dopo la virgola!")]];
 if(GUIDATA){
   const st = $(".storia"), testo = "Sei rimasto chiuso nel supermercato! Il lucchetto della porta ha 3 numeri. Fai i 3 giochi: ogni gioco ti dà un numero. Poi metti i numeri nel lucchetto.";

@@ -248,8 +248,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 </div>
 
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
-<script src="trofei.js?v=86d2ee20"></script>
-<script src="oggetto-segreto.js?v=155ecfba"></script>
+<script src="trofei.js?v=52810126"></script>
+<script src="oggetto-segreto.js?v=d695262a"></script>
 <script>window.HA_GUIDATA = true;</script>
 <script src="guidata.js?v=28812963"></script>
 <script>
@@ -923,7 +923,7 @@ document.addEventListener("click", e => {
 
 
 /* segreti: toccare 3 volte lo sgabello, toccare 3 volte la stessa puntina, toccare 3 volte l'origine O, scrivere "euclide" */
-const SEGRETI = 4;
+const SEGRETI = GUIDATA ? 1 : 4;   /* in modalità guidata non ci sono sgabello, puntine e origine: resta la parola segreta */
 const PAROLE_SEGRETE = [["euclide", () => segreto("euclide", "Euclide visse ad Alessandria d'Egitto più di 2300 anni fa: il suo libro, gli Elementi, è stato usato per insegnare la geometria per secoli!")]];
 if(GUIDATA){
   const st = $(".storia"), testo = "Un temporale! Sei nella casetta del guardiaparco e la porta si è chiusa. Il lucchetto ha 3 numeri. Fai i 3 giochi: ogni gioco ti dà un numero.";

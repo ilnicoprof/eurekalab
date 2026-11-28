@@ -24,7 +24,7 @@ const TROFEI = [
 const Trofei = (() => {
   const SALE = "ilnicoprof·2026·trofei";
   const ALF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // niente O/0 e I/1, che si confondono
-  const K_NOME = "ilnicoprof:nome", K_TROFEI = "ilnicoprof:trofei";
+  const K_NOME = "ilnicoprof:nome", K_TROFEI = "ilnicoprof:trofei", K_STELLE = "ilnicoprof:stelle";
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   /* "Marco R." e "marco r" sono lo stesso nome */
@@ -59,7 +59,10 @@ const Trofei = (() => {
       if(!t[id]) t[id] = {codice, data: new Date().toISOString().slice(0, 10)};
       scrivi(K_TROFEI, t); return t;
     },
-    azzera(){ try { localStorage.removeItem(K_NOME); localStorage.removeItem(K_TROFEI); } catch {} },
+    azzera(){ try { localStorage.removeItem(K_NOME); localStorage.removeItem(K_TROFEI); localStorage.removeItem(K_STELLE); } catch {} },
+    /* le stelline dei segreti: quante (0-3) per ogni trofeo, si tiene la partita migliore */
+    stelle: () => leggi(K_STELLE, {}),
+    salvaStelle(id, n){ const s = leggi(K_STELLE, {}); if(!(s[id] >= n)){ s[id] = n; scrivi(K_STELLE, s); } return s; },
     /* un codice nuovo per il trofeo "id", intestato al nome salvato */
     nuovoCodice(id){ const r = casuale(4); return r + "-" + firma(r, id, nome()); },
     /* restituisce {trofeo, codice} se il codice è valido per il nome salvato, altrimenti null */
@@ -97,11 +100,19 @@ const COLORI_TROFEO = {
   riproduttore:{oro:"#D8E2FF", oroScuro:"#7A8CE0", linea:"#1E2A44", base:"#5A4A8A", extra:"#FFC7E0"},
   gran:     {oro:"#F5C542", oroScuro:"#D9A21B", linea:"#1E2A44", base:"#B98042", extra:"#E5534B"}
 };
-function svgTrofeo(id, colori){
+/* stelle: quante stelline dei segreti sono gialle (0-3); se non è indicato si legge dal browser */
+function stelleSegreti(trovati, totali){ return totali > 0 && trovati >= totali ? 3 : Math.min(trovati, 2); }
+function svgTrofeo(id, colori, stelle){
   const c = colori === COLORI_SPENTO ? COLORI_SPENTO : (COLORI_TROFEO[id] || colori);
   const {oro, oroScuro, linea, base} = c, extra = c.extra || oroScuro;
+  const conStelle = id !== "gran" && TROFEI.some(t => t.id === id);
+  if(stelle === undefined) stelle = colori === COLORI_SPENTO ? 0 : ((typeof Trofei !== "undefined" && Trofei.stelle()[id]) || 0);
   const piedistallo = `<path d="M30 84h40l-4-10H34z" fill="${base}" stroke="${linea}" stroke-width="2.5" stroke-linejoin="round"/><rect x="24" y="84" width="52" height="10" rx="2" fill="${base}" stroke="${linea}" stroke-width="2.5"/>`;
-  const scintilla = (x, y, r) => `<path d="M${x} ${y - r}l${r * .3} ${r * .7} ${r * .7} ${r * .3}-${r * .7} ${r * .3}-${r * .3} ${r * .7}-${r * .3}-${r * .7}-${r * .7}-${r * .3} ${r * .7}-${r * .3}z" fill="${extra}" stroke="${linea}" stroke-width="1"/>`;
+  /* le stelline di ogni disegno vengono sostituite dalle 3 stelline dei segreti, uguali per tutti i trofei */
+  const stellina = (x, y, r, accesa) => `<path d="M${x} ${y - r}l${r * .3} ${r * .7} ${r * .7} ${r * .3}-${r * .7} ${r * .3}-${r * .3} ${r * .7}-${r * .3}-${r * .7}-${r * .7}-${r * .3} ${r * .7}-${r * .3}z" fill="${accesa ? "#FFD23F" : "#E3E8F0"}" stroke="${accesa ? linea : "#A9B4C6"}" stroke-width="1.2"/>`;
+  const STELLE = [[9, 12], [91, 12], [88, 77]];   /* gli unici posti liberi in tutti i trofei: angoli in alto e accanto al piedistallo */
+  const stelleSvg = conStelle ? STELLE.map(([x, y], i) => stellina(x, y, 7, i < stelle)).join("") : "";
+  const scintilla = conStelle ? () => "" : (x, y, r) => `<path d="M${x} ${y - r}l${r * .3} ${r * .7} ${r * .7} ${r * .3}-${r * .7} ${r * .3}-${r * .3} ${r * .7}-${r * .3}-${r * .7}-${r * .7}-${r * .3} ${r * .7}-${r * .3}z" fill="${extra}" stroke="${linea}" stroke-width="1"/>`;
   const forme = {
     /* due anelli d'argento intrecciati: la terra blu in mezzo è quella che i due regni condividono */
     insiemi: `<path d="M50 24.1A21 21 0 0 1 50 59.9A21 21 0 0 1 50 24.1z" fill="${oroScuro}"/>
@@ -206,7 +217,7 @@ function svgTrofeo(id, colori){
                <circle cx="14" cy="22" r="4" fill="${extra}" stroke="${linea}" stroke-width="2"/><circle cx="50" cy="12" r="4" fill="#4FA3E3" stroke="${linea}" stroke-width="2"/><circle cx="86" cy="22" r="4" fill="#2F9E5B" stroke="${linea}" stroke-width="2"/>
                <path d="M50 68v6" stroke="${linea}" stroke-width="4"/>`
   };
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">${forme[id] || forme.gran}${piedistallo}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">${forme[id] || forme.gran}${piedistallo}${stelleSvg}</svg>`;
 }
 const COLORI_ORO = {oro:"#F5C542", oroScuro:"#D9A21B", linea:"#1E2A44", base:"#B98042"};
 const COLORI_SPENTO = {oro:"#D5DCE6", oroScuro:"#C2CBD8", linea:"#8A96AB", base:"#D5DCE6", extra:"#C2CBD8"};

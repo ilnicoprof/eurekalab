@@ -243,8 +243,17 @@ const OggettoSegreto = (() => {
     fin.addEventListener("click", e => { if(e.target === fin) fin.close(); });
     return fin;
   }
+  /* i segreti trovati nella stanza diventano le stelline del trofeo (si salva la partita migliore) */
+  let segretiOra = null;
+  function salvaSegreti(){
+    try {
+      if(typeof trovati === "undefined" || typeof SEGRETI === "undefined" || typeof stelleSegreti !== "function") return;
+      segretiOra = {n:Math.min(trovati.size, SEGRETI), tot:SEGRETI, stelle:stelleSegreti(Math.min(trovati.size, SEGRETI), SEGRETI)};
+      Trofei.salvaStelle(idTrofeo, segretiOra.stelle);
+    } catch {}
+  }
   function apri(id){
-    scegli(id); aggiungiStile(); idTrofeo = id;
+    scegli(id); aggiungiStile(); idTrofeo = id; salvaSegreti();
     const f = finestra();
     if(!Trofei.nome()) passoNome(); else passoEsplora();
     if(!f.open) f.showModal();
@@ -287,7 +296,8 @@ const OggettoSegreto = (() => {
     p.innerHTML = `<div class="os-trovato" role="status">
       <p><b>Hai trovato il codice segreto!</b></p>
       <span class="os-codice">${codice}</span>
-      <p class="os-nota">Vale il trofeo «${esc(t ? t.nome : "")}» ed è intestato a <b>${esc(Trofei.nome())}</b>.</p>
+      <p class="os-nota">Vale il trofeo «${esc(t ? t.nome : "")}» ed è intestato a <b>${esc(Trofei.nome())}</b>${/\.$/.test(Trofei.nome()) ? "" : "."}</p>
+      ${segretiOra ? `<p class="os-nota">Segreti trovati: <b>${segretiOra.n} su ${segretiOra.tot}</b> · stelline del trofeo: <span style="font-size:1.2em;letter-spacing:.1em"><span style="color:#E0A800">${"★".repeat(segretiOra.stelle)}</span><span style="color:#A9B4C6">${"★".repeat(3 - segretiOra.stelle)}</span></span>${segretiOra.stelle < 3 ? "<br>Trova tutti i segreti per avere tutte e 3 le stelline!" : ""}</p>` : ""}
       <div class="os-riga"><button class="os-btn" type="button" id="os-copia">Copia il codice</button><a class="os-btn blu" href="bacheca.html#${codice}">Vai alla bacheca dei trofei</a></div>
       <p class="os-nota" id="os-copiato" aria-live="polite"></p></div>`;
     p.querySelector("#os-copia").addEventListener("click", () => {
