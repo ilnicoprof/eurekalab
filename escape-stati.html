@@ -251,6 +251,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -326,8 +328,17 @@ function scegliFenomeni(){
 const FEN3 = scegliFenomeni();
 const STELLA3 = pesca([...new Set(FEN3.map(x => x.p))], 1)[0];
 
-const CODICE = [FLUIDI, SATURA, FEN3.filter(f => f.p === STELLA3).length];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const liquidi = rnd(3, 5);   /* 5 nomi di liquidi e 5 di altre cose: sempre 8 cose in tutto */
+  const cose = mescola([...pesca(["ACQUA", "LATTE", "OLIO", "SUCCO", "BRODO"], liquidi).map(n => ({n, s:"liquido"})),
+    ...pesca(["SASSO", "PANE", "LEGNO", "SALE", "ARIA"], 8 - liquidi).map(n => ({n, s:n === "ARIA" ? "aeriforme" : "solido"}))]);
+  const stati = mescola(["solido", "liquido", "aeriforme"]);
+  return {liquidi, cose, bicchieri:rnd(2, 8), stati, cubetti:rnd(2, 7)};
+})();
+const CODICE = GUIDATA ? [G.liquidi, G.bicchieri, G.cubetti] : [FLUIDI, SATURA, FEN3.filter(f => f.p === STELLA3).length];
+const INDIZI = GUIDATA ? ["Quante cose liquide ci sono nella dispensa?", "Quanti litri d'acqua finiscono nella brocca?", "Quanti cubetti di ghiaccio galleggiano?"] : [
   "Quante cose della dispensa sono fluidi (liquidi e aeriformi)?",
   "Quanti cucchiaini di sale si sciolgono al massimo nel bicchiere?",
   "Quanti fenomeni si spiegano con la proprietà con la stella?"
@@ -343,7 +354,8 @@ const S = {
   stato1: COSE1.map(() => null), sbagliate1:new Set(),
   misc: MISC2.map(() => null), sbagliate2:new Set(), cucchiaini:0, nuovo:false, solvente:null, risp2:"", dom2:new Set(),
   prop3: FEN3.map(() => null), sbagliati3:new Set(), unite:false,
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -672,7 +684,7 @@ document.addEventListener("click", e => {
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della cucina è aperta e fuori ha smesso di nevicare: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato i 3 stati della materia e i fluidi, i miscugli omogenei ed eterogenei, le soluzioni sature e le proprietà speciali dell'acqua.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("stati")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della cucina è aperta e fuori ha smesso di nevicare: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto la materia e i suoi tre stati: solido, liquido e aeriforme!" : `Hai ripassato i 3 stati della materia e i fluidi, i miscugli omogenei ed eterogenei, le soluzioni sature e le proprietà speciali dell'acqua.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("stati")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("stati"));
     return;
@@ -683,6 +695,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -691,7 +704,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -724,7 +737,109 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", FONDO_G = "#EEF5FB";
+const LIQ_G = {ACQUA:"#7CC4F2", LATTE:"#FBF3DC", OLIO:"#F2C744", SUCCO:"#F29A3D", BRODO:"#D9A55B"};
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const testoG = (x, y, testo, size = 17, fill = INK_G) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">${testo}</text>`;
+const quadroG = (h, etichetta, dentro) => `<svg viewBox="0 0 300 ${h}" role="img" aria-label="${etichetta}"><rect x="2" y="2" width="296" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+/* un bicchiere largo w e alto h con il fondo in (x, y); dentro: il liquido fino a "pieno" (0-1) e un eventuale strato sopra */
+function bicchiereG(x, y, w, h, col, pieno = .65, sopra = null){
+  const k = w * .12, liv = y - h * pieno, strato = sopra ? h * .18 : 0;
+  const lato = yy => k * (y - yy) / h;
+  const forma = (y1, y2) => `M${(x - w / 2 - lato(y1)).toFixed(1)} ${y1.toFixed(1)}L${(x + w / 2 + lato(y1)).toFixed(1)} ${y1.toFixed(1)}L${(x + w / 2 + lato(y2)).toFixed(1)} ${y2.toFixed(1)}L${(x - w / 2 - lato(y2)).toFixed(1)} ${y2.toFixed(1)}Z`;
+  return `<path d="${forma(liv + strato, y)}" fill="${col}" stroke="#5A6680" stroke-width="1.4"/>${sopra ? `<path d="${forma(liv, liv + strato)}" fill="${sopra}" stroke="#5A6680" stroke-width="1.4"/>` : ""}
+    <path d="M${x - w / 2 - k} ${y - h}L${x - w / 2} ${y}H${x + w / 2}L${x + w / 2 + k} ${y - h}" fill="none" stroke="${INK_G}" stroke-width="2.5" stroke-linejoin="round"/>`;
+}
+function iconaG(c, cx, cy){
+  if(c.s === "liquido") return bicchiereG(cx, cy + 18, 26, 38, LIQ_G[c.n], .7);
+  if(c.n === "ARIA") return `<ellipse cx="${cx}" cy="${cy - 4}" rx="13" ry="16" fill="#FF8FA3" stroke="${INK_G}" stroke-width="2"/><path d="M${cx} ${cy + 12}c-3 4 3 6 0 10" fill="none" stroke="${INK_G}" stroke-width="1.5"/>`;
+  if(c.n === "SASSO") return `<path d="M${cx - 16} ${cy + 14}l4-16 10-8 14 4 4 14-6 6z" fill="#9AA5B4" stroke="${INK_G}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(c.n === "PANE") return `<path d="M${cx - 18} ${cy + 14}v-10a18 12 0 0136 0v10z" fill="#D9A55B" stroke="${INK_G}" stroke-width="2"/>`;
+  if(c.n === "LEGNO") return `<rect x="${cx - 18}" y="${cy - 6}" width="36" height="18" rx="4" fill="#B98042" stroke="${INK_G}" stroke-width="2"/><circle cx="${cx + 12}" cy="${cy + 3}" r="4" fill="none" stroke="${INK_G}" stroke-width="1.5"/>`;
+  return `<path d="M${cx - 18} ${cy + 14}l18-22 18 22z" fill="#FFFFFF" stroke="${INK_G}" stroke-width="2" stroke-linejoin="round"/><circle cx="${cx - 4}" cy="${cy + 6}" r="1.6" fill="${INK_G}"/><circle cx="${cx + 5}" cy="${cy + 2}" r="1.6" fill="${INK_G}"/>`;
+}
+/* la dispensa: 8 cose, due ripiani da 4 */
+function figDispensaG(){
+  return quadroG(184, "La dispensa del rifugio con 8 cose", G.cose.map((c, i) => {
+    const x = 14 + (i % 4) * 69, y = 12 + Math.floor(i / 4) * 84;
+    return `<rect x="${x}" y="${y}" width="64" height="78" rx="10" fill="#FFFDF5" stroke="${INK_G}" stroke-width="2"/>${iconaG(c, x + 32, y + 28)}${testoG(x + 32, y + 64, c.n, 13)}`;
+  }).join(""));
+}
+function figMiscuglioG(olio){
+  return quadroG(170, olio ? "Un bicchiere di acqua e olio" : "Un bicchiere di acqua e sale", bicchiereG(150, 128, 70, 100, LIQ_G.ACQUA, .7, olio ? LIQ_G.OLIO : null) + testoG(150, 150, olio ? "ACQUA E OLIO" : "ACQUA E SALE", 15));
+}
+function figBroccaG(){
+  const n = G.bicchieri, righe = n > 4 ? 2 : 1, per = Math.ceil(n / righe);
+  const bic = Array.from({length:n}, (_, i) => { const r = Math.floor(i / per), c = i % per, x = 30 + c * 36, y = (righe === 1 ? 92 : 64 + r * 74);
+    return bicchiereG(x, y, 22, 34, LIQ_G.ACQUA, .7) + testoG(x, y + 14, "1 L", 13); }).join("");
+  return quadroG(170, `${n} bicchieri da 1 litro e una brocca`, bic
+    + `<path d="M182 86H212" stroke="${INK_G}" stroke-width="3"/><path d="M206 79l9 7-9 7" fill="none" stroke="${INK_G}" stroke-width="3"/>`
+    + `<path d="M232 50h40l4 10-4 4v66a6 6 0 01-6 6h-28a6 6 0 01-6-6z" fill="#FFFFFF" stroke="${INK_G}" stroke-width="2.5" stroke-linejoin="round"/>`
+    + testoG(252, 96, "? L", 16));
+}
+/* le particelle: tre riquadri A, B, C */
+function particelleG(stato, x0){
+  const pts = stato === "solido" ? Array.from({length:16}, (_, i) => [x0 + 18 + (i % 4) * 16, 58 + Math.floor(i / 4) * 16])
+    : stato === "liquido" ? [[16, 92], [31, 96], [46, 91], [61, 95], [24, 108], [39, 110], [54, 108], [68, 110], [20, 76], [52, 78]].map(([x, y]) => [x0 + x, y])
+    : [[18, 40], [62, 48], [40, 74], [14, 100], [66, 106], [38, 116]].map(([x, y]) => [x0 + x, y]);
+  return pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${stato === "aeriforme" ? "#9AD0F5" : stato === "liquido" ? "#4FA3E0" : "#2F6FDE"}" stroke="${INK_G}" stroke-width="1.5"/>`).join("");
+}
+function figParticelleG(){
+  return quadroG(170, "Tre riquadri di particelle: A, B e C", G.stati.map((s, i) => { const x = 14 + i * 94;
+    return `<rect x="${x}" y="26" width="84" height="104" rx="8" fill="#FFFFFF" stroke="${INK_G}" stroke-width="2"/>${particelleG(s, x)}${testoG(x + 42, 148, "ABC"[i])}`; }).join(""));
+}
+function figGhiaccioG(){
+  const n = G.cubetti, w = 24, gap = Math.min(12, (240 - n * w) / (n - 1)), x0 = 150 - (n * w + (n - 1) * gap) / 2;
+  return quadroG(150, `Una bacinella d'acqua con ${n} cubetti di ghiaccio`,
+    `<path d="M24 66H276V120a10 10 0 01-10 10H34a10 10 0 01-10-10z" fill="${LIQ_G.ACQUA}"/><path d="M20 40V120a14 14 0 0014 14H266a14 14 0 0014-14V40" fill="none" stroke="${INK_G}" stroke-width="3"/>`
+    + Array.from({length:n}, (_, i) => `<rect x="${(x0 + i * (w + gap)).toFixed(1)}" y="52" width="${w}" height="${w}" rx="4" fill="#E9F7FF" stroke="${INK_G}" stroke-width="2"/>`).join(""));
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("MATERIA", "ENERGIA"), s2 = Guidata.scelte("SOLIDO", "LIQUIDO", "AERIFORME"), s3 = Guidata.scelte("AERIFORME", "SOLIDO", "LIQUIDO"), s4 = Guidata.vicini(G.liquidi);
+    S.g[0].passi = [
+      {testo:"Il banco, l'acqua e anche l'aria: tutto quello che tocco è…", ...s1, aiuto:"Tutto quello che si può pesare e occupa spazio è materia."},
+      {testo:"Il ghiaccio è…", ...s2, aiuto:"Il ghiaccio è duro e ha la sua forma: è solido."},
+      {testo:"Le bollicine della bibita sono…", ...s3, aiuto:"Le bollicine sono gas: sono aeriformi."},
+      {testo:"Nella dispensa ci sono 8 cose. Quante sono LIQUIDE?", figura:figDispensaG(), ...s4, aiuto:"I liquidi si versano: conta le cose dentro un bicchiere."}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"La dispensa del rifugio", intro:"Nel rifugio tutto è materia. Guarda la dispensa e rispondi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figDispensaG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("OMOGENEO", "ETEROGENEO"), s2 = Guidata.scelte("ETEROGENEO", "OMOGENEO"), s3 = Guidata.scelte("LA FORMA", "LA QUANTITÀ"), s4 = Guidata.vicini(G.bicchieri, 1, n => n + " L");
+    S.g[1].passi = [
+      {testo:"Acqua e sale: il sale non si vede più. È un miscuglio…", figura:figMiscuglioG(false), ...s1, aiuto:"Se non vedo più le parti, il miscuglio è omogeneo."},
+      {testo:"Acqua e olio: l'olio sta sopra e si vede. È un miscuglio…", figura:figMiscuglioG(true), ...s2, aiuto:"Se vedo le parti diverse, il miscuglio è eterogeneo."},
+      {testo:"Verso l'acqua dal bicchiere alla brocca. Che cosa cambia?", ...s3, aiuto:"Il liquido prende la forma del contenitore, ma la quantità resta uguale."},
+      {testo:"Il cuoco versa nella brocca tutti questi bicchieri da 1 litro. Quanti litri ci sono nella brocca?", figura:figBroccaG(), ...s4, aiuto:"La quantità resta uguale: conta i bicchieri."}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il banco del cuoco", intro:"Il cuoco prepara i miscugli e versa i liquidi. Guarda e rispondi.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figBroccaG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const lettera = s => "ABC"[G.stati.indexOf(s)];
+    const s1 = Guidata.scelte(lettera("solido"), lettera("liquido"), lettera("aeriforme")), s2 = Guidata.scelte(lettera("aeriforme"), lettera("solido"), lettera("liquido")),
+      s3 = Guidata.scelte("GALLEGGIA", "AFFONDA"), s4 = Guidata.vicini(G.cubetti);
+    s1.opzioni.sort(); s1.giusta = s1.opzioni.indexOf(lettera("solido")); s2.opzioni.sort(); s2.giusta = s2.opzioni.indexOf(lettera("aeriforme"));
+    S.g[2].passi = [
+      {testo:"Nel SOLIDO le particelle sono ferme e vicine. Quale riquadro è il solido?", figura:figParticelleG(), ...s1, aiuto:"Cerca le particelle in fila, strette strette."},
+      {testo:"Nell'AERIFORME le particelle sono libere e lontane. Quale riquadro è l'aeriforme?", figura:figParticelleG(), ...s2, aiuto:"Cerca le particelle sparse, lontane tra loro."},
+      {testo:"Quando l'acqua diventa ghiaccio diventa più grande. Il ghiaccio nell'acqua…", ...s3, aiuto:"Il ghiaccio sta sopra l'acqua: galleggia."},
+      {testo:"Quanti cubetti di ghiaccio galleggiano nella bacinella?", figura:figGhiaccioG(), ...s4, aiuto:"Conta i cubetti bianchi sopra l'acqua, con il dito."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"I segreti dell'acqua", intro:"Il rifugista ti mostra le particelle e il ghiaccio. Guarda e rispondi.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figGhiaccioG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -733,15 +848,21 @@ document.addEventListener("click", e => {
 
 
 /* segreti: far volare il palloncino all'elio, scrivere "neve", mettere 3 cucchiaini in più della saturazione */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono il palloncino e il bicchiere del sale: resta la parola segreta */
 const PAROLE_SEGRETE = [["neve", () => segreto("neve", "Ogni fiocco di neve ha sei punte: è fatto di cristalli di ghiaccio, cioè acqua allo stato solido!")]];
 document.addEventListener("click", e => { if(e.target.closest("#aggiungi") && S.cucchiaini >= SATURA + 3) segreto("mucchio", "Che montagna di sale sul fondo! Una soluzione satura non scioglie più niente: il sale in più resta lì, non importa quanto mescoli."); });
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei sulla neve e arriva una bufera! Ti ripari nel rifugio, ma la porta della cucina si chiude. Il lucchetto ha 3 numeri. Fai i 3 giochi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"elio", dove:"#palloncino", indizio:"Il palloncino all'elio ha voglia di volare: toccalo 3 volte!"},
-  {id:"mucchio", dove:"#aggiungi", indizio:"Nel bicchiere continua ad aggiungere sale anche quando non si scioglie più: almeno 3 cucchiaini in più!"},
+  ...(GUIDATA ? [] : [
+    {id:"elio", dove:"#palloncino", indizio:"Il palloncino all'elio ha voglia di volare: toccalo 3 volte!"},
+    {id:"mucchio", dove:"#aggiungi", indizio:"Nel bicchiere continua ad aggiungere sale anche quando non si scioglie più: almeno 3 cucchiaini in più!"}]),
   {id:"neve", indizio:"L'acqua allo stato solido che cade dal cielo d'inverno, a fiocchi: 4 lettere. Scrivila!"}
 ]);
 </script>
