@@ -143,10 +143,10 @@ textarea.campo{width:100%;min-height:110px;font-family:var(--f-body);font-size:1
     <p class="sub">Quesiti come quelli della prova di matematica al computer: rispondi, segna quelli da rivedere e alla fine scopri le soluzioni.</p>
   </header>
   <main id="app"></main>
-  <p class="fonte" style="margin:18px 0 0;font-size:.85rem;color:var(--ink-soft)">I quesiti sui numeri relativi sono tratti dalle simulazioni INVALSI di <a href="https://www.giuseppestablum.it" target="_blank" rel="noopener">giuseppestablum.it</a>; le figure sono ridisegnate.</p>
+  <p class="fonte" style="margin:18px 0 0;font-size:.85rem;color:var(--ink-soft)">I quesiti sono tratti dalle simulazioni INVALSI di <a href="https://www.giuseppestablum.it" target="_blank" rel="noopener">giuseppestablum.it</a>; le figure sono ridisegnate.</p>
 </div>
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
-<script src="invalsi.js?v=661dc5d4"></script>
+<script src="invalsi.js?v=b37f15a4"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -177,7 +177,7 @@ function scelta(){
     return;
   }
   $("#app").innerHTML = `<section class="pannello" aria-labelledby="t-scelta"><h2 id="t-scelta">Scegli la tua prova</h2>
-    <div class="riga"><b>Classe</b><div class="chips">${CLASSI.map(c => `<button class="chip" type="button" data-classe="${c}" aria-pressed="${P.classe === c}"${classi.includes(c) ? "" : " disabled"}>${c} media</button>`).join("")}</div></div>
+    <div class="riga"><b>Classe</b><div class="chips">${classi.map(c => `<button class="chip" type="button" data-classe="${c}" aria-pressed="${P.classe === c}"${classi.includes(c) ? "" : " disabled"}>${c} media</button>`).join("")}</div></div>
     <div class="riga"><b>Ambito</b><div class="chips">${["tutti", ...ambiti].map(a => `<button class="chip" type="button" data-ambito="${a}" aria-pressed="${P.ambito === a}">${a === "tutti" ? "Tutti gli ambiti" : a}</button>`).join("")}</div></div>
     <div class="riga"><b>Quanti quesiti</b><div class="chips">${[5, 10, 20].map(n => `<button class="chip" type="button" data-quanti="${n}" aria-pressed="${P.quanti === n}">${n}</button>`).join("")}</div></div>
     <div class="riga"><b>Cronometro</b><div class="chips">${[true, false].map(v => `<button class="chip" type="button" data-crono="${v}" aria-pressed="${P.cronometro === v}">${v ? "Sì" : "No"}</button>`).join("")}</div></div>
