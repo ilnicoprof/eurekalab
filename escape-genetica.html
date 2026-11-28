@@ -253,6 +253,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -699,6 +700,12 @@ const SEGRETI = 3;
 const PAROLE_SEGRETE = [["fragola", () => segreto("fragola", "Le fragole sono perfette per estrarre il DNA: ogni loro cellula ha 8 copie di ogni cromosoma, così il DNA si vede a occhio nudo come una nuvoletta bianca!")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"piselli", dove:"[data-pianta]", indizio:"Le piante di pisello di Mendel vogliono attenzione: tocca 3 volte una pianta dei genitori!"},
+  {id:"elica", dove:".elica", quando:() => S.risolto[0] && !S.risolto[1] && tentativi2 === 0, indizio:"Costruisci la doppia elica senza sbagliare: se è giusta al primo «Controlla», trovi un segreto! Ricorda: A con T, C con G."},
+  {id:"fragola", indizio:"Il frutto rosso da cui si estrae il DNA più facilmente: 7 lettere, comincia con la F. Scrivilo!"}
+]);
 </script>
 </body>
 </html>

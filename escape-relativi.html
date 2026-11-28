@@ -258,6 +258,7 @@ td.op{font-family:var(--f-display);font-weight:700;font-size:1.15rem;white-space
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== disegni ===== */
 const SVG = {
@@ -780,6 +781,12 @@ document.addEventListener("click", e => {
 });
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"nuvole", dove:"#drone", indizio:"Porta il drone più in alto che puoi, fino alle nuvole: il piano +5!"},
+  {id:"gatto", dove:'.indizi-lista li[data-k="gatto"]', indizio:"Tra gli indizi c'è un gatto che sa qualcosa: tocca 3 volte il suo indizio!"},
+  {id:"zero", indizio:"Il numero che non è né positivo né negativo, come il piano terra: 4 lettere. Scrivilo in lettere!"}
+]);
 </script>
 </body>
 </html>

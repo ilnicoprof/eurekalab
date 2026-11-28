@@ -249,6 +249,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -722,6 +723,12 @@ const SEGRETI = 3;
 const PAROLE_SEGRETE = [["zigote", () => segreto("zigote", "Ognuno di noi è stato uno zigote, una sola cellula più piccola di un granello di sabbia: oggi il tuo corpo ha circa 30 000 miliardi di cellule!")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"ovocita", dove:"#ovocita h3", indizio:"Tocca 3 volte il titolo del cesto «Ovocita»: è la cellula più grande del corpo umano!"},
+  {id:"blastocisti", dove:"#dividi", indizio:"Al microscopio premi «Dividi» fino ad arrivare a 8 divisioni: quante cellule diventano?"},
+  {id:"zigote", indizio:"La prima cellula di ogni persona, nata dall'incontro tra ovocita e spermatozoo: 6 lettere, comincia con la Z. Scrivila!"}
+]);
 </script>
 </body>
 </html>

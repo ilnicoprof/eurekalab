@@ -263,6 +263,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -784,6 +785,12 @@ const SEGRETI = 3;
 const PAROLE_SEGRETE = [["galileo", () => segreto("galileo", "Galileo Galilei è il padre del metodo scientifico: non si fidava delle opinioni, voleva prove e misure. Con un piano inclinato e un orologio ad acqua studiò come cadono gli oggetti!")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"anemometro", dove:"#anemometro", indizio:"Lo strumento con le coppette che gira con il vento: fallo girare toccandolo 3 volte!"},
+  {id:"kelvin", dove:"#bulbo", indizio:"Il pallino in fondo al termometro si chiama bulbo: toccalo 3 volte e scopri la temperatura più bassa che esista!"},
+  {id:"galileo", indizio:"Lo scienziato di Pisa, padre del metodo scientifico: 7 lettere, comincia con la G. Scrivilo!"}
+]);
 </script>
 </body>
 </html>

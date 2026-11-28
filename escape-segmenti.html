@@ -244,6 +244,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -739,6 +740,12 @@ const SEGRETI = 3;
 const PAROLE_SEGRETE = [["ciufciuf", () => segreto("ciuf", "Ciuf ciuf! Le prime locomotive andavano a vapore: il \"ciuf\" è il vapore che esce dal camino a ogni colpo di pistone.")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"estremo", dove:".tratta-box", indizio:"Metti la stazione M proprio all'inizio della tratta, sul punto A: cosa succede?"},
+  {id:"semaforo", dove:"#semaforo", indizio:"Il semaforo accanto ai binari ha qualcosa da dirti: toccalo 3 volte!"},
+  {id:"ciuf", indizio:"Il verso del treno a vapore, ripetuto due volte e tutto attaccato. Scrivilo!"}
+]);
 </script>
 </body>
 </html>

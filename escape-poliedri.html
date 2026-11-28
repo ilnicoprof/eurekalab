@@ -243,6 +243,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -796,6 +797,12 @@ const SEGRETI = 3;
 const PAROLE_SEGRETE = [["eulero", () => segreto("eulero", "Leonhard Eulero scoprì la sua regola nel 1750. Era così bravo che continuò a fare matematica anche dopo essere diventato cieco: faceva i calcoli a mente!")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"giro", dove:"[data-vista]", indizio:"Trascina un solido della vetrina con il dito o con il mouse e fagli fare un giro completo su se stesso!"},
+  {id:"archimede", dove:'[data-zona="bilancia"]', indizio:"Metti ogni reperto sia sulla bilancia sia nel cilindro d'acqua: misurali tutti, nessuno escluso!"},
+  {id:"eulero", indizio:"Il matematico svizzero della regola F + V − S = 2: 6 lettere, comincia con la E. Scrivilo!"}
+]);
 </script>
 </body>
 </html>

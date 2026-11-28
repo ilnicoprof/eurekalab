@@ -261,6 +261,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <script src="oggetto-segreto.js?v=d695262a"></script>
 <script>window.HA_GUIDATA = true;</script>
 <script src="guidata.js?v=28812963"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -848,6 +849,13 @@ if(GUIDATA){
 Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  ...(GUIDATA ? [] : [
+    {id:"toc", dove:"#cassaforte", quando:() => !S.risolto[0], indizio:"La cassaforte del magazzino è chiusa… prova a bussare: toccala 3 volte!"},
+    {id:"tara", dove:"#bilancia", indizio:"Prima di pesare la frutta secca tocca 3 volte la bilancia: scoprirai cosa vuol dire «tara»!"}]),
+  {id:"euro", indizio:"La moneta che usiamo in Italia, divisa in 100 centesimi: 4 lettere. Scrivila!"}
+]);
 </script>
 </body>
 </html>

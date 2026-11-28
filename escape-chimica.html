@@ -298,6 +298,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== disegni ===== */
 const SVG = {
@@ -832,6 +833,12 @@ const SEGRETI = 3;
 const PAROLE_SEGRETE = [["h2o", () => segreto("h2o", "H₂O: due atomi di idrogeno e uno di ossigeno che mettono in comune i loro elettroni. Bevi un bicchiere d'acqua, te lo sei meritato!")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"panettone", dove:'.modello[data-m="thomson"]', indizio:"Uno dei modelli dell'atomo assomiglia a un dolce di Natale con l'uvetta. Toccalo 3 volte!"},
+  {id:"elio", dove:".cella.elio", indizio:"Nella tavola periodica cerca il gas dei palloncini, quello che fa venire la voce buffa: toccalo 3 volte!"},
+  {id:"h2o", indizio:"Scrivi la formula della molecola più famosa: 2 atomi di idrogeno e 1 di ossigeno, lettere e numero attaccati!"}
+]);
 </script>
 </body>
 </html>

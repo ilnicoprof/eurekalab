@@ -251,6 +251,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -737,6 +738,12 @@ const PAROLE_SEGRETE = [["neve", () => segreto("neve", "Ogni fiocco di neve ha s
 document.addEventListener("click", e => { if(e.target.closest("#aggiungi") && S.cucchiaini >= SATURA + 3) segreto("mucchio", "Che montagna di sale sul fondo! Una soluzione satura non scioglie più niente: il sale in più resta lì, non importa quanto mescoli."); });
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"elio", dove:"#palloncino", indizio:"Il palloncino all'elio ha voglia di volare: toccalo 3 volte!"},
+  {id:"mucchio", dove:"#aggiungi", indizio:"Nel bicchiere continua ad aggiungere sale anche quando non si scioglie più: almeno 3 cucchiaini in più!"},
+  {id:"neve", indizio:"L'acqua allo stato solido che cade dal cielo d'inverno, a fiocchi: 4 lettere. Scrivila!"}
+]);
 </script>
 </body>
 </html>

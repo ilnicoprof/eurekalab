@@ -259,6 +259,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -796,6 +797,12 @@ const SEGRETI = 3;
 const PAROLE_SEGRETE = [["sinapsi", () => segreto("sinapsi", "Nel tuo encefalo ci sono circa 86 miliardi di neuroni e ognuno può avere migliaia di sinapsi: più collegamenti che stelle nella nostra galassia!")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"righello", dove:"#pista", indizio:"Nella prova del righello prendilo prestissimo: sotto i 15 cm hai i riflessi di un campione!"},
+  {id:"medico", dove:"[data-play]", indizio:"Ascolta tutte e tre le registrazioni del battito, una dopo l'altra, come fa un medico sportivo!"},
+  {id:"sinapsi", indizio:"Il punto dove due neuroni si passano il messaggio: 7 lettere, comincia con la S. Scrivilo!"}
+]);
 </script>
 </body>
 </html>

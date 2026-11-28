@@ -267,6 +267,7 @@ td.op .stella{color:var(--giallo);-webkit-text-stroke:1.2px var(--ink);margin-ri
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -816,6 +817,12 @@ const SEGRETI = 3;
 const PAROLE_SEGRETE = [["monomio", () => segreto("monomio", "Monomio viene dal greco: \"mono\" = uno e \"nomos\" = parte. Un monomio è un'espressione fatta di una parte sola!")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"casco", dove:"#casco", indizio:"Il capocantiere ha lasciato qualcosa di giallo da mettere in testa. Toccalo 3 volte!"},
+  {id:"sacchi", dove:"#bancale", indizio:"Quanto peserà il bancale con i sacchi di cemento? Tocca 3 volte il bancale!"},
+  {id:"monomio", indizio:"Un'espressione fatta di una parte sola, come 3a², si chiama… 7 lettere, comincia con la M. Scrivila!"}
+]);
 </script>
 </body>
 </html>

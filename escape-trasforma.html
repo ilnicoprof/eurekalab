@@ -248,6 +248,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -691,6 +692,12 @@ const PAROLE_SEGRETE = [["lavoisier", () => segreto("lavoisier", "«Nulla si cre
 document.addEventListener("click", e => { if(e.target.closest("[data-int]") && S.intinte.every(Boolean)) segreto("cartine", "Hai provato tutte le cartine: ora hai la tua scala del pH personale, proprio come uno scienziato!"); });
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"triangolo", dove:"#forno", indizio:"Accendi il fornello 3 volte: cosa serve per fare il fuoco?"},
+  {id:"cartine", dove:"[data-int]", indizio:"Intingi tutte le cartine del pH, una per una, prima di rispondere!"},
+  {id:"lavoisier", indizio:"Il chimico francese del «Nulla si crea, nulla si distrugge»: 9 lettere, comincia con la L. Scrivilo!"}
+]);
 </script>
 </body>
 </html>

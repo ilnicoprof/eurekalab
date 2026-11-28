@@ -251,6 +251,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -799,6 +800,13 @@ const SEGRETI = 4;
 const PAROLE_SEGRETE = [["archimede", () => segreto("archimede", "Archimede di Siracusa, più di 2000 anni fa, scoprì che π sta tra 3 + 10/71 e 3 + 1/7 disegnando poligoni con 96 lati dentro e fuori dal cerchio!")]];
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  {id:"pi", dove:"#mozzo", indizio:"Al centro della ruota panoramica c'è un bullone rotondo: è il centro del cerchio. Toccalo 3 volte!"},
+  {id:"rettangolo", dove:"#pizza-svg", indizio:"Al chiosco taglia la pizza nel numero più grande di spicchi (32) e poi mettili in fila: che forma viene fuori?"},
+  {id:"giri", dove:"#giostra-svg", indizio:"Fai girare la giostra tanto, tanto: almeno 3 giri completi, cioè più di 1080°!"},
+  {id:"archimede", indizio:"Il grande matematico di Siracusa che studiò il π ha un nome di 9 lettere che comincia con la A. Scrivilo!"}
+]);
 </script>
 </body>
 </html>

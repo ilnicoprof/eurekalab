@@ -252,6 +252,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <script src="oggetto-segreto.js?v=d695262a"></script>
 <script>window.HA_GUIDATA = true;</script>
 <script src="guidata.js?v=28812963"></script>
+<script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -932,6 +933,14 @@ if(GUIDATA){
 Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  ...(GUIDATA ? [] : [
+    {id:"infinite", dove:".puntina", indizio:"Sulla bacheca di sughero tocca sempre la stessa puntina, 3 volte di fila: quante rette passano per un punto solo?"},
+    {id:"sgabello", dove:"#sgabello", indizio:"Lo sgabello a tre gambe del guardiaparco… traballerà? Toccalo 3 volte!"},
+    {id:"origine", dove:"#origine", indizio:"Sulla cartina del parco c'è il punto O, da dove partono gli assi. Toccalo 3 volte!"}]),
+  {id:"euclide", indizio:"Il matematico greco che scrisse il libro «Elementi» ha un nome di 7 lettere che comincia con la E. Scrivilo!"}
+]);
 </script>
 </body>
 </html>
