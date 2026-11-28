@@ -176,6 +176,119 @@ const GEO = (() => {
   return fig;
 })();
 
+/* figure di geometria solida (sviluppi piani e viste) */
+const SOL = (() => {
+  const INK = "#1E2A44", F = 'font-family="Nunito, Arial, sans-serif"';
+  const svg = (w, h, et, dentro, minimo) => `<svg viewBox="0 0 ${w} ${h}" width="${w}"${minimo ? ` style="min-width:${minimo}px"` : ""} role="img" aria-label="${et}"><rect width="${w}" height="${h}" fill="#FFFFFF"/>${dentro}</svg>`;
+  const lab = (x, y, s, size = 18, extra = "") => `<text x="${x}" y="${y}" ${F} font-size="${size}" font-weight="800" fill="${INK}" text-anchor="middle" dominant-baseline="central" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" ${extra}>${s}</text>`;
+  const pol = (pts, fill = "none", extra = "") => `<polygon points="${pts.map(p => p.map(v => +v.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${INK}" stroke-width="2" stroke-linejoin="round" ${extra}/>`;
+  const seg = (a, b, extra = "") => `<line x1="${+a[0].toFixed(1)}" y1="${+a[1].toFixed(1)}" x2="${+b[0].toFixed(1)}" y2="${+b[1].toFixed(1)}" stroke="${INK}" stroke-width="2" stroke-linecap="round" ${extra}/>`;
+  /* rettangoli in unità di griglia (x0, y0, x1, y1) disegnati con scala k a partire da (ox, oy) */
+  const rett = (r, k, ox, oy, extra = "") => `<rect x="${ox + r[0] * k}" y="${oy + r[1] * k}" width="${(r[2] - r[0]) * k}" height="${(r[3] - r[1]) * k}" fill="#FFFFFF" stroke="${INK}" stroke-width="2" ${extra}/>`;
+  const celle = l => l.map(([r, c]) => [c, r, c + 1, r + 1]);
+  /* proiezione isometrica di un punto 3D */
+  const iso = (o, k) => ([x, y, z]) => [o[0] + (x - y) * k * .866, o[1] + (x + y) * k * .5 - z * k];
+  const fig = {};
+
+  { /* 1: cubo con il segmento che passa per M, e i quattro sviluppi */
+    const cubo = `${pol([[20, 60], [120, 60], [120, 160], [20, 160]])}${pol([[20, 60], [65, 28], [165, 28], [120, 60]])}${pol([[120, 60], [165, 28], [165, 128], [120, 160]])}`
+      + seg([20, 160], [70, 60], 'stroke-width="2.6"') + seg([70, 60], [165, 28], 'stroke-width="2.6"') + `<circle cx="70" cy="60" r="3.5" fill="${INK}"/>` + lab(64, 46, "M", 15);
+    const k = 36;
+    const rete = (lista, linee, ox, oy, nome) => celle(lista).map(r => rett(r, k, ox, oy)).join("")
+      + linee.map(([a, b]) => seg([ox + a[0] * k, oy + a[1] * k], [ox + b[0] * k, oy + b[1] * k], 'stroke-width="2.6"')).join("")
+      + `<circle cx="${ox + 1.5 * k}" cy="${oy + k}" r="3.5" fill="${INK}"/>` + lab(ox + 1.5 * k - 12, oy + k - 13, "M", 13) + lab(ox - 16, oy + 6, nome, 20);
+    const dritta = [[[1, 2], [1.5, 1]], [[1.5, 1], [2, 0]]], spezzata = [[[1, 2], [1.5, 1]], [[2.5, 1], [3, 0]]];
+    fig.s01 = svg(520, 470, "Un cubo con un segmento che va da uno spigolo in basso della faccia davanti al punto medio M dello spigolo in alto, e poi al vertice opposto della faccia sopra; quattro sviluppi piani A, B, C e D",
+      `<g transform="translate(180 0)">${cubo}</g>`
+      + rete([[0, 1], [1, 0], [1, 1], [1, 2], [1, 3], [2, 1]], dritta, 40, 200, "A")
+      + `<g>${rete([[0, 2], [1, 0], [1, 1], [1, 2], [1, 3], [2, 2]], spezzata, 300, 200, "B")}</g>`
+      + rete([[0, 1], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3]], dritta, 40, 360, "C")
+      + rete([[0, 2], [1, 0], [1, 1], [1, 2], [1, 3], [2, 0]], spezzata, 300, 360, "D")); }
+
+  { /* 3: tre disegni: sono sviluppi della piramide? */
+    const tri = (a, b, c) => pol([a, b, c], "#E6EBF2");
+    const q = (x, y, l) => pol([[x, y], [x + l, y], [x + l, y + l], [x, y + l]], "#E6EBF2");
+    const h = 34.6, l = 40;
+    const d1 = q(60, 60, l) + tri([60, 60], [100, 60], [80, 60 - h]) + tri([100, 60], [100, 100], [100 + h, 80]) + tri([60, 100], [100, 100], [80, 100 + h]) + tri([60, 60], [60, 100], [60 - h, 80]);
+    const d2 = q(60, 60, l) + tri([60, 60], [100, 60], [80, 60 - h]) + tri([60, 60], [80, 60 - h], [40, 60 - h]) + tri([60, 100], [100, 100], [80, 100 + h]) + tri([60, 100], [80, 100 + h], [40, 100 + h]);
+    const d3 = q(60, 50, l) + tri([60, 50], [100, 50], [80, 50 - h]) + tri([60, 90], [100, 90], [80, 90 + h]) + tri([60, 90], [80, 90 + h], [40, 90 + h]) + tri([100, 90], [80, 90 + h], [120, 90 + h]);
+    const pannello = (x, dentro, n) => `<rect x="${x}" y="2" width="160" height="196" fill="none" stroke="${INK}" stroke-width="1.5"/><g transform="translate(${x} 10)">${dentro}</g>` + lab(x + 80, 182, "Disegno " + n, 16);
+    const piramide = pol([[40, 92], [110, 76], [150, 96], [80, 114]], "#C9CED6") + pol([[80, 114], [150, 96], [97, 10]], "#AEB6C2") + pol([[40, 92], [80, 114], [97, 10]], "#D7DCE3");
+    fig.s03 = svg(500, 330, "Una piramide a base quadrata con le facce laterali triangoli equilateri, e tre disegni da controllare: Disegno 1, Disegno 2 e Disegno 3",
+      `<g transform="translate(170 200) scale(.85)">${piramide}</g>` + pannello(2, d1, 1) + pannello(170, d2, 2) + pannello(338, d3, 3)); }
+
+  { /* 8: quale sviluppo forma un cubo */
+    const k = 30, rete = (lista, ox, oy, nome) => celle(lista).map(r => rett(r, k, ox, oy)).join("") + `<circle cx="${ox - 26}" cy="${oy + 45}" r="14" fill="#FFFFFF" stroke="${INK}" stroke-width="1.6"/>` + lab(ox - 26, oy + 45, nome, 15);
+    fig.s08 = svg(440, 290, "Quattro sviluppi piani fatti di sei quadrati: A, B, C e D",
+      rete([[0, 1], [1, 0], [1, 1], [1, 2], [2, 0], [3, 0]], 60, 14, "A") + rete([[0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [3, 0]], 280, 14, "B")
+      + rete([[0, 1], [1, 1], [2, 0], [2, 1], [2, 2], [3, 0]], 60, 150, "C") + rete([[0, 1], [1, 0], [1, 1], [1, 2], [2, 0], [2, 2]], 280, 150, "D")); }
+
+  { /* 9: parallelepipedo a base quadrata e quattro sviluppi */
+    const P = iso([95, 70], 34), A3 = (x, y, z) => P([x, y, z]);
+    const box = pol([A3(0, 0, 3), A3(2, 0, 3), A3(2, 2, 3), A3(0, 2, 3)]) + pol([A3(2, 0, 3), A3(2, 2, 3), A3(2, 2, 0), A3(2, 0, 0)]) + pol([A3(0, 2, 3), A3(2, 2, 3), A3(2, 2, 0), A3(0, 2, 0)]);
+    const k = 16, rete = (rs, ox, oy, nome) => rs.map(r => rett(r, k, ox, oy)).join("") + lab(ox - 14, oy + 8, nome, 17);
+    fig.s09 = svg(560, 420, "Un parallelepipedo con le basi quadrate e l'altezza più lunga del lato di base, e quattro sviluppi a, b, c, d",
+      `<rect x="2" y="2" width="190" height="230" fill="none" stroke="${INK}" stroke-width="2"/><g transform="translate(0 30)">${box}</g>`
+      + rete([[5, 0, 7, 2], [5, 2, 7, 5], [0, 5, 2, 7], [2, 5, 5, 7], [5, 5, 7, 7], [7, 5, 10, 7], [7, 7, 10, 9]], 240, 16, "a)")
+      + rete([[0, 0, 2, 2], [2, 0, 5, 2], [5, 0, 7, 2], [7, 0, 10, 2], [2, 2, 5, 4], [2, 4, 5, 6]], 240, 196, "b)")
+      + rete([[2, 0, 4, 3], [2, 3, 4, 5], [4, 3, 7, 5], [7, 3, 9, 5], [0, 5, 2, 8], [2, 5, 4, 8]], 30, 270, "c)")
+      + rete([[4, 0, 6, 3], [4, 3, 6, 5], [6, 3, 9, 5], [9, 3, 11, 5], [0, 5, 2, 8], [2, 5, 4, 8], [4, 5, 6, 8]], 360, 290, "d)"), 440); }
+
+  { /* 11: sviluppi sulla quadrettatura */
+    const k = 14, W = 30, H = 20;
+    const griglia = Array.from({length:W + 1}, (_, i) => `<path d="M${10 + i * k} 10V${10 + H * k}" stroke="#9BD88F" stroke-width="1"/>`).join("") + Array.from({length:H + 1}, (_, i) => `<path d="M10 ${10 + i * k}H${10 + W * k}" stroke="#9BD88F" stroke-width="1"/>`).join("");
+    const rete = (rs, nome, lx, ly) => rs.map(r => `<rect x="${10 + r[0] * k}" y="${10 + r[1] * k}" width="${(r[2] - r[0]) * k}" height="${(r[3] - r[1]) * k}" fill="none" stroke="#C2189B" stroke-width="2.2"/>`).join("") + lab(10 + lx * k, 10 + ly * k, nome, 15, 'fill="#C2189B"');
+    fig.s11 = svg(440, 300, "Cinque disegni A, B, C, D, E sulla quadrettatura",
+      griglia + rete([[2, 0, 5, 2], [0, 2, 2, 7], [2, 2, 5, 7], [5, 2, 7, 7], [2, 7, 5, 10], [2, 10, 5, 13]], "A", 3.5, 4.5)
+      + rete([[13, 1, 15, 4], [10, 4, 13, 8], [13, 4, 15, 8], [7, 8, 10, 10], [10, 8, 13, 10], [10, 10, 13, 14]], "B", 11.5, 9)
+      + rete([[0, 15, 4, 18], [4, 15, 6, 18], [6, 15, 8, 18], [8, 15, 12, 18], [0, 18, 4, 20], [8, 18, 12, 20]], "C", 5, 16.5)
+      + rete([[17, 0, 21, 2], [21, 0, 24, 2], [21, 2, 24, 6], [21, 6, 24, 8], [21, 8, 24, 12], [24, 8, 26, 12]], "D", 22.5, 7)
+      + rete([[27, 11, 29, 14], [17, 14, 21, 17], [21, 14, 23, 17], [23, 14, 27, 17], [27, 14, 29, 17], [23, 17, 27, 19]], "E", 25, 15.5)); }
+
+  { /* 14: scatola con la piramide sopra, e sei disegni */
+    const P = iso([150, 40], 40);
+    const B = (x, y, z) => P([x, y, z]);
+    const scatola = pol([B(0, 0, 1.2), B(3.2, 0, 1.2), B(3.2, 2, 1.2), B(0, 2, 1.2)]) + pol([B(3.2, 0, 1.2), B(3.2, 2, 1.2), B(3.2, 2, 0), B(3.2, 0, 0)]) + pol([B(0, 2, 1.2), B(3.2, 2, 1.2), B(3.2, 2, 0), B(0, 2, 0)]);
+    const cx = 1.6, cy = 1, m = .6, apice = B(cx, cy, 3.1);
+    const pir = pol([B(cx - m, cy + m, 1.2), B(cx + m, cy + m, 1.2), apice]) + pol([B(cx + m, cy - m, 1.2), B(cx + m, cy + m, 1.2), apice]) + seg(B(cx - m, cy - m, 1.2), apice, 'stroke-dasharray="4 4" stroke-width="1.2"');
+    const cella = (i, dentro) => { const x = 10 + (i % 3) * 140, y = 250 + Math.floor(i / 3) * 140; return `<rect x="${x}" y="${y}" width="140" height="140" fill="none" stroke="${INK}" stroke-width="1.2"/>${dentro(x, y)}` + lab(x + 70, y + 126, "Figura " + (i + 1), 14); };
+    const alto = sy => (x, y) => `<rect x="${x + 20}" y="${y + 20}" width="100" height="62" fill="none" stroke="${INK}" stroke-width="2"/><rect x="${x + 50}" y="${y + sy}" width="40" height="26" fill="none" stroke="${INK}" stroke-width="2"/><path d="M${x + 50} ${y + sy}l40 26M${x + 90} ${y + sy}l-40 26" stroke="${INK}" stroke-width="1.5"/>`;
+    const fronte = (a, b) => (x, y) => `<rect x="${x + 20}" y="${y + 60}" width="100" height="48" fill="none" stroke="${INK}" stroke-width="2"/><path d="M${x + a} ${y + 60}L${x + (a + b) / 2} ${y + 12}L${x + b} ${y + 60}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+    fig.s14 = svg(440, 540, "Una scatola a forma di parallelepipedo con sopra, al centro, una piramide a base quadrata; sei disegni numerati da 1 a 6: tre viste dall'alto e tre viste di lato",
+      `<g transform="translate(-10 40)">${scatola + pir}</g>` + [alto(56), alto(38), alto(20), fronte(70, 120), fronte(20, 120), fronte(45, 95)].map((f, i) => cella(i, f)).join("")); }
+
+  { /* 15: le lettere HL e come appaiono */
+    const H = (x, y, s, sx = 1, sy = 1) => `<g transform="translate(${x} ${y}) scale(${sx * s} ${sy * s})"><path d="M-18 -26h9v20h18v-20h9v52h-9v-24h-18v24h-9z" fill="${INK}"/></g>`;
+    const L = (x, y, s, sx = 1, sy = 1) => `<g transform="translate(${x} ${y}) scale(${sx * s} ${sy * s})"><path d="M-14 -26h9v44h19v8h-28z" fill="${INK}"/></g>`;
+    const coppia = (x, y, s, prima, seconda) => prima(x - 22 * s, y, s) + seconda(x + 20 * s, y, s);
+    const imm = (x, a, b, n) => coppia(x, 190, .9, a, b) + lab(x, 240, "Immagine " + n, 15);
+    fig.s15 = svg(480, 260, "La scritta HL sulla porta e quattro immagini: A HL, B LH, C L rovesciata e H, D L capovolta e H",
+      coppia(240, 60, 1.4, H, L) + imm(60, H, L, "A") + imm(180, L, H, "B")
+      + imm(300, (x, y, s) => L(x, y, s, -1, 1), H, "C") + imm(420, (x, y, s) => L(x, y, s, -1, -1), H, "D")); }
+
+  { /* 16: linee di livello: le linee 1000..1500 tagliano AS in xs; i tratti tra due linee sono AB, BC, CD, DE */
+    const cy = 125, S = [370, 125], xs = [40, 135, 185, 220, 295, 340], R = [590, 548, 512, 486, 448, 402], ry = [110, 92, 76, 60, 44, 26];
+    const b = (t, p0, p1, p2, p3) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3;
+    const curve = xs.map((L, i) => { const k = ry[i] * 1.3;
+      return {d:`M${L} ${cy}C${L} ${cy - k} ${R[i]} ${cy - k} ${R[i]} ${cy}C${R[i]} ${cy + k} ${L} ${cy + k} ${L} ${cy}Z`,
+        q:[b(.5, R[i], R[i], L, L), b(.5, cy, cy + k, cy + k, cy)]}; });
+    fig.s16 = svg(620, 250, "Linee di livello di una montagna da 1000 a 1500 metri; il segmento AS va dal punto A a 1000 metri alla vetta S a 1600 metri e taglia le linee nei punti B, C, D, E",
+      `<rect x="1" y="1" width="618" height="248" fill="#F7F9FC" stroke="${INK}" stroke-width="1.2"/>` + curve.map(c => `<path d="${c.d}" fill="none" stroke="${INK}" stroke-width="2"/>`).join("")
+      + seg([xs[0], cy], S, 'stroke-width="1.8"') + xs.slice(1, 5).map(x => `<circle cx="${x}" cy="${cy}" r="3.2" fill="${INK}"/>`).join("") + `<circle cx="${S[0]}" cy="${cy}" r="4" fill="#D7263D"/>`
+      + lab(xs[0] - 14, cy, "A", 16) + ["B", "C", "D", "E"].map((n, i) => lab(xs[i + 1] - 9, cy - 13, n, 15)).join("") + lab(S[0] + 2, cy - 15, "S", 16)
+      + curve.map((c, i) => lab(c.q[0].toFixed(1), c.q[1].toFixed(1), 1000 + i * 100, 12, 'font-style="italic"')).join("")
+      + seg([24, 232], [94, 232], 'stroke-width="2.4"') + lab(59, 219, "1 km", 13), 480); }
+
+  { /* 17: l'armadio visto dal banco e la piantina */
+    const schizzo = pol([[20, 50], [70, 34], [70, 150], [20, 134]]) + pol([[70, 34], [200, 56], [200, 128], [70, 150]]);
+    const piantina = `<rect x="250" y="10" width="220" height="250" fill="none" stroke="#8A93A3" stroke-width="6"/><rect x="315" y="22" width="60" height="30" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>`
+      + lab(345, 37, "armadio", 12) + [["A", 300, 90], ["B", 345, 90], ["C", 390, 90], ["D", 398, 32]].map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${INK}"/>` + lab(n === "D" ? x + 14 : x, n === "D" ? y : y + 16, n, 15)).join("")
+      + `<path d="M470 210V240" stroke="#FFFFFF" stroke-width="8"/><path d="M466 210H440A30 30 0 0 0 466 240" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+    fig.s17 = svg(480, 300, "A sinistra lo schizzo dell'armadio come lo vede l'alunno: una faccia stretta a sinistra e una larga a destra. A destra la piantina dell'aula con l'armadio contro il muro in alto e i punti A, B, C davanti all'armadio e D accanto",
+      schizzo + lab(110, 180, "Schizzo dell'alunno", 13) + piantina + lab(360, 282, "Piantina dell'aula", 13)); }
+  return fig;
+})();
+
 const QUESITI = [
   /* ===== Numeri relativi · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
   {id:"nr-01", classe:"3ª", ambito:"Numeri", capitolo:"Numeri relativi", tipo:"multipla",
@@ -320,5 +433,43 @@ const QUESITI = [
    spiegazione:"La mano è 1/10 dell'altezza: 150 : 10 = 15 cm."},
   {id:"cc-24", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Circonferenza e cerchio", tipo:"numero", giusta:168, unita:"cm",
    testo:"Secondo il modello di Leonardo da Vinci la lunghezza del piede è 1/7 dell'altezza. Quanto dovrebbe essere alta una persona che ha il piede lungo 24 cm?",
-   spiegazione:"Se il piede è 1/7 dell'altezza, l'altezza è 7 volte il piede: 24 · 7 = 168 cm."}
+   spiegazione:"Se il piede è 1/7 dell'altezza, l'altezza è 7 volte il piede: 24 · 7 = 168 cm."},
+  /* ===== Sviluppi piani e viste · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
+  {id:"sv-01", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s01,
+   testo:"La figura rappresenta un cubo ed M è il punto medio dello spigolo. Quale dei seguenti sviluppi piani corrisponde al cubo disegnato?", opzioni:["A", "B", "C", "D"], giusta:0,
+   spiegazione:"Nel cubo il segmento va dalla faccia davanti alla faccia sopra passando per M, il punto medio dello spigolo che le unisce: nello sviluppo le due facce devono toccarsi proprio lungo quello spigolo. In B e in D il secondo tratto è su una faccia attaccata di fianco, quindi non combacia. C non è uno sviluppo del cubo: le due facce sopra si sovrappongono e manca il fondo."},
+  {id:"sv-02", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"vf",
+   testo:"Una scatola a forma di parallelepipedo ha quattro facce rettangolari uguali di dimensioni 6 cm e 10 cm.\nIndica se ciascuna delle seguenti affermazioni è vera (V) o falsa (F).",
+   righe:[{t:"Le altre due facce possono essere due quadrati di 6 cm × 6 cm", v:true}, {t:"Le altre due facce possono essere un quadrato di 6 cm × 6 cm e un rettangolo di 6 cm × 10 cm", v:false},
+     {t:"Le altre due facce possono essere un quadrato di 10 cm × 10 cm e un rettangolo di 6 cm × 10 cm", v:false}, {t:"Le altre due facce possono essere due quadrati di 10 cm × 10 cm", v:true}],
+   spiegazione:"Le facce di un parallelepipedo sono uguali a due a due e opposte. Se quattro facce sono 6 × 10, le due che restano sono uguali tra loro: la scatola può essere 6 × 6 × 10 (basi quadrate di 6 cm) oppure 10 × 10 × 6 (basi quadrate di 10 cm). Un quadrato e un rettangolo insieme sono impossibili."},
+  {id:"sv-03", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"vf", figura:SOL.s03,
+   testo:"La piramide disegnata è formata da 4 triangoli equilateri uguali fra loro e da una base quadrata. Per ciascun disegno indica se è uno sviluppo della piramide (V) oppure no (F).",
+   righe:[{t:"Il disegno 1 è uno sviluppo della piramide", v:true}, {t:"Il disegno 2 è uno sviluppo della piramide", v:false}, {t:"Il disegno 3 è uno sviluppo della piramide", v:true}],
+   spiegazione:"Disegno 1: un triangolo su ogni lato del quadrato, si chiude. Disegno 3: un triangolo sopra, uno sotto e i due di fianco attaccati al triangolo di sotto: chiudendo, vanno sui lati sinistro e destro. Disegno 2: i due triangoli in più sono tutti e due a sinistra, quindi si sovrappongono sul lato sinistro e il lato destro resta aperto."},
+  {id:"sv-08", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s08,
+   testo:"Quale dei seguenti sviluppi piani forma un cubo quando viene piegato?", opzioni:["A", "B", "C", "D"], giusta:2,
+   spiegazione:"Prova a piegare: in C la colonna di tre quadrati fa da fronte, fondo e retro, i due quadrati ai lati della riga diventano le pareti di sinistra e di destra e l'ultimo chiude il coperchio. Negli altri due quadrati finiscono sulla stessa faccia e una faccia resta aperta."},
+  {id:"sv-09", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s09,
+   testo:"Quale sviluppo corrisponde al parallelepipedo disegnato in figura?", opzioni:["d)", "c)", "b)", "a)"], giusta:1,
+   spiegazione:"Il parallelepipedo ha 6 facce: 2 basi quadrate e 4 rettangoli uguali. a) e d) hanno 7 facce. b) ha il numero giusto di facce ma, piegandolo, due rettangoli vanno sulla stessa faccia. c) si chiude perfettamente."},
+  {id:"sv-11", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s11,
+   testo:"Uno solo dei cinque disegni rappresenta lo sviluppo di un parallelepipedo. Quale?", opzioni:["A", "B", "C", "D", "E"], giusta:3,
+   spiegazione:"Le facce di un parallelepipedo sono uguali a due a due. Contando i quadretti: A ha una sola faccia 3 × 5; B ed E hanno tre facce uguali. C ha le facce giuste, ma piegandolo due facce si sovrappongono. D ha due facce 4 × 2, due 3 × 2 e due 3 × 4 e si chiude: è lo sviluppo di un parallelepipedo 2 × 3 × 4."},
+  {id:"sv-14", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s14,
+   testo:"Giovanni osserva da diversi punti di vista la struttura raffigurata: una scatola con sopra, al centro, una piramide. Quali delle figure numerate possono essere rappresentazioni di ciò che vede?",
+   opzioni:["La 1 e la 5.", "La 3 e la 6.", "La 2 e la 4.", "La 2 e la 6."], giusta:3,
+   spiegazione:"La piramide è al centro della scatola. Dall'alto si vede il quadrato della sua base al centro del rettangolo, con le diagonali degli spigoli (figura 2). Di lato si vede un triangolo al centro, più stretto della scatola (figura 6)."},
+  {id:"sv-15", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s15,
+   testo:"Antonella osserva la porta girevole di vetro dell'Hotel Landi, su cui sono impresse le lettere HL. Una persona entra spingendo la porta, che ruota di circa 180°. Antonella vede ancora, in trasparenza, le lettere. Quale immagine vede?",
+   opzioni:["Immagine A", "Immagine B", "Immagine C", "Immagine D"], giusta:2,
+   spiegazione:"La porta gira di mezzo giro attorno al suo asse verticale: Antonella ora guarda le lettere dal retro del vetro, quindi le vede allo specchio. L'ordine si inverte (prima la L, poi la H) e la L ha il piede verso sinistra; nulla si capovolge in alto o in basso."},
+  {id:"sv-16", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s16,
+   testo:"La figura è una rappresentazione semplificata delle linee di livello di una montagna: ogni linea unisce i punti alla stessa altitudine. Il punto A è a 1000 metri e la vetta S a 1600 metri. Un escursionista va da A a S seguendo il segmento AS.\nTra i tratti AB, BC, CD, DE, qual è il più ripido?",
+   opzioni:["AB", "BC", "CD", "DE"], giusta:2,
+   spiegazione:"In ogni tratto si sale di 100 metri (da una linea alla successiva). Il tratto più ripido è quello in cui si sale di 100 metri nella distanza più breve, cioè dove le linee sono più vicine: CD."},
+  {id:"sv-17", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s17,
+   testo:"Un alunno, osservando dal suo banco l'armadio dell'aula, lo ha disegnato come lo vede, cioè in prospettiva. Indica la lettera che corrisponde alla posizione dell'alunno rispetto all'armadio.",
+   opzioni:["A", "B", "C", "D"], giusta:0,
+   spiegazione:"Nello schizzo si vedono il davanti dell'armadio (la faccia larga) e, a sinistra, il fianco sinistro (la faccia stretta). Per vedere il fianco sinistro bisogna stare davanti all'armadio ma spostati verso sinistra: il punto A. Da B si vede solo il davanti, da C il fianco destro, da D quasi solo il fianco destro."}
 ];
