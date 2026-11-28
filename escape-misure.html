@@ -263,6 +263,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -336,8 +338,16 @@ function generaConversioni(){
 const CONV = generaConversioni();
 const STELLA3 = rnd(0, 1);   // la stella è sempre su una lunghezza: si contano i gradini della scala
 
-const CODICE = [STELLA1 + 1, MEDIA, CONV[STELLA3].gradini];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const pagine = mescola(["OSSERVO", "MI CHIEDO", "IPOTESI", "ESPERIMENTO"]);
+  const cerca = pesca(["IPOTESI", "ESPERIMENTO"], 1)[0];
+  const si = pesca(["L'ALTEZZA DI SARA", "LA TEMPERATURA", "IL TEMPO DI UNA CORSA"], 1)[0], no = pesca(["LA SIMPATIA", "LA PAURA", "LA FELICITÀ"], 1)[0];
+  return {pagine, cerca, pagina:pagine.indexOf(cerca) + 1, gradi:rnd(2, 9), si, no, spanne:rnd(3, 8)};
+})();
+const CODICE = GUIDATA ? [G.pagina, G.gradi, G.spanne] : [STELLA1 + 1, MEDIA, CONV[STELLA3].gradini];
+const INDIZI = GUIDATA ? ["Su quale pagina del diario c'è la parola cercata?", "Quanti gradi segna il termometro?", "Quante spanne è lungo il banco?"] : [
   "In che tappa del metodo scientifico va la pagina con la stella?",
   "Qual è la media dei tre tempi dell'anemometro?",
   "Quanti gradini della scala separano le unità della conversione con la stella?"
@@ -353,7 +363,8 @@ const S = {
   pag: [null, null, null, null], sbagliate1:new Set(), sfogliato:false,
   scelte2: {}, media:"", sbagliate2:new Set(), alzato:false,
   conv: CONV.map(() => ""), sbagliate3:new Set(), sceso:false,
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -720,7 +731,7 @@ function scendi(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della cabina è aperta: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato il metodo scientifico, sensibilità e portata degli strumenti, gli errori e la media, le equivalenze tra le unità di misura.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("misure")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della cabina è aperta: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai seguito i passi dello scienziato, hai scelto gli strumenti giusti e hai misurato contando!" : `Hai ripassato il metodo scientifico, sensibilità e portata degli strumenti, gli errori e la media, le equivalenze tra le unità di misura.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("misure")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("misure"));
     return;
@@ -731,6 +742,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -739,7 +751,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -772,7 +784,86 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#EAF3FB";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const testoG = (x, y, testo, size = 17, fill = INK_G, anchor = "middle") => `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">${testo}</text>`;
+const quadroG = (h, etichetta, dentro, fondo = FONDO_G) => `<svg viewBox="0 0 300 ${h}" role="img" aria-label="${etichetta}"><rect x="2" y="2" width="296" height="${h - 4}" rx="14" fill="${fondo}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+/* il diario: quattro pagine numerate, una per riga */
+function figDiarioG(){
+  return quadroG(210, "Il diario del meteorologo con 4 pagine numerate", G.pagine.map((w, i) => {
+    const y = 14 + i * 47;
+    return `<rect x="16" y="${y}" width="268" height="40" rx="8" fill="#FFFDF5" stroke="${INK_G}" stroke-width="2"/>
+      <circle cx="40" cy="${y + 20}" r="14" fill="#FFD23F" stroke="${INK_G}" stroke-width="2"/>${testoG(40, y + 20, i + 1)}
+      ${testoG(70, y + 20, w, 17, INK_G, "start")}`;
+  }).join(""), "#F4EBDC");
+}
+/* il termometro sdraiato: tacche da 0 a 10 °C */
+function figTermometroG(){
+  const X = v => 46 + v * 22;
+  const tacche = Array.from({length:11}, (_, v) => `<path d="M${X(v)} 92V104" stroke="${INK_G}" stroke-width="2"/><text x="${X(v)}" y="120" text-anchor="middle" dominant-baseline="central" ${FONT_G} font-size="15" fill="${INK_G}">${v}</text>`).join("");
+  return quadroG(160, `Un termometro che segna ${G.gradi} gradi`,
+    `<rect x="30" y="58" width="${X(10) - 30 + 14}" height="26" rx="13" fill="#FFFFFF" stroke="${INK_G}" stroke-width="2.5"/>
+     <circle cx="30" cy="71" r="19" fill="${ROSSO_G}" stroke="${INK_G}" stroke-width="2.5"/>
+     <rect x="30" y="65" width="${X(G.gradi) - 30}" height="12" fill="${ROSSO_G}"/>
+     <path d="M${X(G.gradi)} 52V88" stroke="${INK_G}" stroke-width="2" stroke-dasharray="4 3"/>${tacche}
+     ${testoG(150, 146, "°C", 15)}`);
+}
+/* il banco misurato a spanne */
+function figBancoG(){
+  const n = G.spanne, x0 = 24, w = 252 / n;
+  const archi = Array.from({length:n}, (_, i) => { const a = x0 + i * w, b = a + w, c = i % 2 ? BLU_G : ROSSO_G;
+    return `<path d="M${a.toFixed(1)} 96Q${((a + b) / 2).toFixed(1)} ${(96 - Math.min(40, w * .9)).toFixed(1)} ${b.toFixed(1)} 96" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="${a.toFixed(1)}" cy="96" r="4" fill="${INK_G}"/>`; }).join("");
+  return quadroG(160, `Il banco misurato con ${n} spanne`,
+    `<rect x="${x0}" y="96" width="252" height="18" rx="3" fill="#C9935A" stroke="${INK_G}" stroke-width="2"/>
+     <path d="M${x0 + 10} 114V146M${x0 + 242} 114V146" stroke="#7A5428" stroke-width="6"/>${archi}<circle cx="${x0 + 252}" cy="96" r="4" fill="${INK_G}"/>
+     ${testoG(150, 132, "BANCO", 15, "#5A3E1E")}`);
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("GALILEO", "MENDEL"), s2 = Guidata.scelte("OSSERVA", "INDOVINA"), s3 = Guidata.scelte("IPOTESI", "ESPERIMENTO"),
+      s4 = Guidata.scelte("ESPERIMENTO", "IPOTESI", "ESERCIZIO"), s5 = Guidata.vicini(G.pagina);
+    S.g[0].passi = [
+      {testo:"Il primo scienziato a usare il metodo scientifico è stato…", ...s1, aiuto:"Galileo Galilei guardava il cielo con il cannocchiale."},
+      {testo:"Prima di tutto lo scienziato non tira a indovinare: guarda bene. Lo scienziato…", ...s2, aiuto:"Lo scienziato guarda con attenzione: osserva."},
+      {testo:"Penso a una risposta alla mia domanda: è l'…", ...s3, aiuto:"La risposta che penso, prima di provare, è l'ipotesi."},
+      {testo:"Faccio una prova per vedere se ho ragione: è l'…", ...s4, aiuto:"La prova dello scienziato si chiama esperimento."},
+      {testo:`Su quale pagina del diario c'è la parola ${G.cerca}?`, figura:figDiarioG(), ...s5, aiuto:`Cerca la parola ${G.cerca} e leggi il numero nel cerchio giallo.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"Il diario del meteorologo", intro:"Nel diario il meteorologo scrive i passi dello scienziato. Leggi e rispondi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figDiarioG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("IL RIGHELLO", "LA BILANCIA", "IL CRONOMETRO"), s2 = Guidata.scelte("LA BILANCIA", "IL RIGHELLO", "IL TERMOMETRO"),
+      s3 = Guidata.scelte("IL TERMOMETRO", "IL CRONOMETRO", "LA BILANCIA"), s4 = Guidata.vicini(G.gradi, 1, n => n + " °C");
+    S.g[1].passi = [
+      {testo:"Per misurare quanto è lunga una cosa uso…", ...s1, aiuto:"Le lunghezze si misurano con il righello."},
+      {testo:"Per misurare la massa della farina uso…", ...s2, aiuto:"Per pesare uso la bilancia."},
+      {testo:"Per misurare se fa caldo o freddo uso…", ...s3, aiuto:"La temperatura si misura con il termometro."},
+      {testo:"Leggi il termometro della stazione meteo. Quanti gradi segna?", figura:figTermometroG(), ...s4, aiuto:"Segui la linea rossa fino alla fine e leggi il numero sotto."}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il banco degli strumenti", intro:"Sul banco ci sono gli strumenti per misurare. Scegli quello giusto.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figTermometroG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte(G.si, G.no), s2 = Guidata.scelte("UN'UNITÀ DI MISURA", "UNA LETTERA"), s3 = Guidata.scelte("6 kg", "1 kg", "0 kg"), s4 = Guidata.vicini(G.spanne);
+    S.g[2].passi = [
+      {testo:"Quale di queste cose si può misurare?", ...s1, aiuto:"Si può misurare se posso dirla con un numero e un'unità, come 140 cm."},
+      {testo:"Sara è alta 140 cm. Una misura ha un numero e…", ...s2, aiuto:"140 è il numero, cm è l'unità di misura."},
+      {testo:"Lo zaino ha una massa di 6 kg. Sulla Luna la sua massa è…", ...s3, aiuto:"La massa è quanta materia c'è: è uguale dappertutto, anche sulla Luna."},
+      {testo:"Misurare vuol dire contare quante volte una cosa piccola sta in una grande. Quante spanne è lungo il banco?", figura:figBancoG(), ...s4, aiuto:"Conta gli archi colorati con il dito: ogni arco è una spanna."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Le grandezze e le misure", intro:"Le cose che si possono misurare si chiamano grandezze. Rispondi e misura.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figBancoG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -781,14 +872,20 @@ document.addEventListener("click", e => {
 
 
 /* segreti: scrivere "galileo", toccare 3 volte l'anemometro, toccare 3 volte il bulbo del termometro */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono l'anemometro e il bulbo: resta la parola segreta */
 const PAROLE_SEGRETE = [["galileo", () => segreto("galileo", "Galileo Galilei è il padre del metodo scientifico: non si fidava delle opinioni, voleva prove e misure. Con un piano inclinato e un orologio ad acqua studiò come cadono gli oggetti!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei sul tetto della scuola a vedere la stazione meteo. Il vento chiude la porta della cabina! Il lucchetto ha 3 numeri. Fai i 3 giochi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"anemometro", dove:"#anemometro", indizio:"Lo strumento con le coppette che gira con il vento: fallo girare toccandolo 3 volte!"},
-  {id:"kelvin", dove:"#bulbo", indizio:"Il pallino in fondo al termometro si chiama bulbo: toccalo 3 volte e scopri la temperatura più bassa che esista!"},
+  ...(GUIDATA ? [] : [
+    {id:"anemometro", dove:"#anemometro", indizio:"Lo strumento con le coppette che gira con il vento: fallo girare toccandolo 3 volte!"},
+    {id:"kelvin", dove:"#bulbo", indizio:"Il pallino in fondo al termometro si chiama bulbo: toccalo 3 volte e scopri la temperatura più bassa che esista!"}]),
   {id:"galileo", indizio:"Lo scienziato di Pisa, padre del metodo scientifico: 7 lettere, comincia con la G. Scrivilo!"}
 ]);
 </script>
