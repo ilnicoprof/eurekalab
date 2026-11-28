@@ -31,8 +31,8 @@ html.maiuscolo .wrap input,html.maiuscolo .wrap textarea{text-transform:none}
 .g-domanda{font-size:1.35rem;font-weight:800;line-height:1.35}
 .g-figura{justify-self:center;width:100%;max-width:440px}
 .g-figura svg{display:block;width:100%;height:auto}
-.g-opzioni{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-.g-opz{all:unset;box-sizing:border-box;cursor:pointer;min-height:66px;padding:10px 14px;display:grid;place-items:center;text-align:center;border-radius:16px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font-size:1.45rem;font-weight:800;box-shadow:4px 4px 0 var(--ink)}
+.g-opzioni{display:flex;flex-wrap:wrap;gap:12px}
+.g-opz{all:unset;box-sizing:border-box;flex:1 1 auto;min-width:130px;cursor:pointer;min-height:66px;padding:10px 14px;display:grid;place-items:center;text-align:center;border-radius:16px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font-size:1.45rem;font-weight:800;box-shadow:4px 4px 0 var(--ink)}
 .g-opz:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .g-opz:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .g-opz.giusta{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}

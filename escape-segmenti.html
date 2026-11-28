@@ -244,6 +244,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -323,8 +325,15 @@ function generaProblemi(){
 const PROBLEMI = generaProblemi();
 const STELLA3 = rnd(0, 2);
 
-const CODICE = [TESSERE.filter(t => t.cat === STELLA1).length, TRATTA / 4, PROBLEMI[STELLA3].minore];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  let a, c; do { a = rnd(2, 6); c = rnd(2, 6); } while(a + c > 9 || a === c);
+  const lungo = rnd(6, 9), corto = rnd(2, lungo - 3), L = rnd(5, 9);
+  return {pezzi:rnd(3, 7), b:rnd(3, 9), a, c, rossoLungo:Math.random() < .5, lungo, corto, L, s:rnd(2, L - 2), m:rnd(2, 6)};
+})();
+const CODICE = GUIDATA ? [G.pezzi, G.a + G.c, G.m] : [TESSERE.filter(t => t.cat === STELLA1).length, TRATTA / 4, PROBLEMI[STELLA3].minore];
+const INDIZI = GUIDATA ? ["Quanti pezzi dritti ha il binario a zig-zag?", "Quanto è lunga la tratta AC?", "Quanto è lunga ogni metà della galleria?"] : [
   "Quante tessere vanno nel vassoio con la stella?",
   "Quanto è lunga la galleria, cioè un quarto della tratta?",
   "Quanto misura CD nel problema con la stella?"
@@ -340,7 +349,8 @@ const S = {
   cat1: TESSERE.map(() => null), sbagliate1:new Set(),
   tratta:[], medio:null, galleria:"", sbagliate2:new Set(), partito:false,
   risp3: PROBLEMI.map(() => ({cd:"", ab:""})), sbagliati3:new Set(),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -675,7 +685,7 @@ document.addEventListener("click", e => {
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della sala del plastico è aperta: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato segmenti consecutivi e adiacenti, spezzate, somma di segmenti, punto medio, sottomultipli e i problemi con somma, differenza e multipli.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("segmenti")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della sala del plastico è aperta: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto i segmenti, li hai misurati con il righello e hai trovato la somma, la differenza e il punto medio!" : `Hai ripassato segmenti consecutivi e adiacenti, spezzate, somma di segmenti, punto medio, sottomultipli e i problemi con somma, differenza e multipli.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("segmenti")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("segmenti"));
     return;
@@ -686,6 +696,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -694,7 +705,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -727,7 +738,98 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#F4EBDC";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+/* scritte con il contorno bianco, così si leggono anche sopra i binari */
+const scrittaG = (x, y, testo, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${FONT_G} font-size="17" fill="${extra.includes("fill=") ? "" : INK_G}" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" ${extra}>${testo}</text>`.replace(' fill=""', "");
+const pallinoG = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="${INK_G}" stroke="#FFFFFF" stroke-width="2"/>`;
+const binarioG = (x1, y1, x2, y2, col, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="6" stroke-linecap="round" ${extra}/>`;
+const quadroG = (h, etichetta, dentro) => `<svg viewBox="0 0 300 ${h}" role="img" aria-label="${etichetta}"><rect x="2" y="2" width="296" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+function figSegmentoG(){
+  return quadroG(160, "Un pezzo di binario dritto da A a B", binarioG(60, 80, 240, 80, ROSSO_G) + pallinoG(60, 80) + pallinoG(240, 80) + scrittaG(60, 110, "A") + scrittaG(240, 110, "B"));
+}
+function figConsecutiviG(){
+  return quadroG(160, "Due binari AB e BC che si toccano", binarioG(50, 120, 150, 48, ROSSO_G) + binarioG(150, 48, 250, 120, BLU_G)
+    + [[50, 120], [150, 48], [250, 120]].map(([x, y]) => pallinoG(x, y)).join("") + scrittaG(50, 143, "A") + scrittaG(150, 24, "B") + scrittaG(250, 143, "C"));
+}
+function figSpezzataG(){
+  const n = G.pezzi, pts = Array.from({length:n + 1}, (_, i) => [Math.round(26 + i * 248 / n), i % 2 ? 48 : 112]);
+  return quadroG(160, `Un binario a zig-zag con ${n} pezzi dritti`, pts.slice(1).map((q, i) => binarioG(pts[i][0], pts[i][1], q[0], q[1], i % 2 ? BLU_G : ROSSO_G)).join("")
+    + pts.map(([x, y], i) => pallinoG(x, y) + scrittaG(x, y === 48 ? 25 : 136, "ABCDEFGH"[i])).join(""));
+}
+function figRighelloG(){
+  const X = v => 30 + v * 24, b = G.b;
+  const tacche = Array.from({length:11}, (_, v) => `<path d="M${X(v)} 96V108" stroke="${INK_G}" stroke-width="2"/><text x="${X(v)}" y="124" text-anchor="middle" dominant-baseline="central" ${FONT_G} font-size="15" fill="${INK_G}">${v}</text>`).join("");
+  return quadroG(160, `Un binario AB sopra il righello: A è sullo 0`,
+    `<rect x="16" y="96" width="268" height="44" rx="6" fill="#FFE9A8" stroke="${INK_G}" stroke-width="2"/>${tacche}`
+    + `<path d="M${X(0)} 64V96M${X(b)} 64V96" stroke="${INK_G}" stroke-width="1.5" stroke-dasharray="4 4"/>`
+    + binarioG(X(0), 64, X(b), 64, ROSSO_G) + pallinoG(X(0), 64) + pallinoG(X(b), 64) + scrittaG(X(0), 40, "A") + scrittaG(X(b), 40, "B"));
+}
+function figSommaG(){
+  const u = 28, x0 = Math.round(150 - (G.a + G.c) * u / 2), xa = x0 + G.a * u, xc = xa + G.c * u, y = 88;
+  return quadroG(160, `I binari AB di ${G.a} cm e BC di ${G.c} cm in fila`, binarioG(x0, y, xa, y, ROSSO_G) + binarioG(xa, y, xc, y, BLU_G)
+    + [x0, xa, xc].map(x => pallinoG(x, y)).join("") + scrittaG((x0 + xa) / 2, 58, `${G.a} cm`, `fill="${ROSSO_G}"`) + scrittaG((xa + xc) / 2, 58, `${G.c} cm`, `fill="${BLU_G}"`)
+    + scrittaG(x0, 116, "A") + scrittaG(xa, 116, "B") + scrittaG(xc, 116, "C"));
+}
+function figDueG(){
+  const u = 26, x0 = 40, lr = G.rossoLungo ? G.lungo : G.corto, lb = G.rossoLungo ? G.corto : G.lungo;
+  return quadroG(160, "Due binari: uno rosso e uno blu", `<path d="M${x0} 20V146" stroke="${INK_G}" stroke-width="1.5" stroke-dasharray="4 4"/>`
+    + binarioG(x0, 60, x0 + lr * u, 60, ROSSO_G) + binarioG(x0, 122, x0 + lb * u, 122, BLU_G)
+    + `<text x="${x0 + 6}" y="38" dominant-baseline="central" ${FONT_G} font-size="15" fill="${ROSSO_G}">ROSSO</text><text x="${x0 + 6}" y="100" dominant-baseline="central" ${FONT_G} font-size="15" fill="${BLU_G}">BLU</text>`);
+}
+function figAvanzaG(){
+  const u = 26, x0 = Math.round(150 - G.L * u / 2), xs = x0 + G.s * u, xl = x0 + G.L * u;
+  return quadroG(160, `Un binario di ${G.L} cm e uno di ${G.s} cm sopra`, `<path d="M${xs} 60V110" stroke="${INK_G}" stroke-width="1.5" stroke-dasharray="4 4"/>`
+    + binarioG(x0, 110, xl, 110, BLU_G) + binarioG(x0, 60, xs, 60, ROSSO_G) + `<line x1="${xs + 6}" y1="60" x2="${xl}" y2="60" stroke="${INK_G}" stroke-width="3" stroke-dasharray="6 5"/>`
+    + scrittaG((x0 + xl) / 2, 136, `${G.L} cm`, `fill="${BLU_G}"`) + scrittaG((x0 + xs) / 2, 36, `${G.s} cm`, `fill="${ROSSO_G}"`) + scrittaG((xs + xl) / 2, 36, "?"));
+}
+function figMedioG(){
+  const L = 2 * G.m, w = Math.min(30, Math.floor(252 / L)), x0 = Math.round(150 - L * w / 2), xm = x0 + G.m * w, xb = x0 + L * w;
+  const celle = Array.from({length:L}, (_, i) => `<rect x="${x0 + i * w}" y="${100 - w}" width="${w}" height="${w}" fill="${i < G.m ? "#FFD0CC" : "#CFE0FF"}" stroke="${INK_G}" stroke-width="1.2"/>`).join("");
+  return quadroG(160, `La galleria AB lunga ${L} quadretti con il punto medio M`, celle + binarioG(x0, 112, xb, 112, INK_G)
+    + [x0, xm, xb].map(x => pallinoG(x, 112)).join("") + scrittaG(x0, 138, "A") + scrittaG(xm, 138, "M") + scrittaG(xb, 138, "B"));
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("SEGMENTO", "PUNTO", "CERCHIO"), s2 = Guidata.scelte("ESTREMI", "ANGOLI"), s3 = Guidata.scelte("B", "A", "C"), s4 = Guidata.vicini(G.pezzi);
+    S.g[0].passi = [
+      {testo:"Un pezzo di binario dritto, con un inizio e una fine, è un…", figura:figSegmentoG(), ...s1, aiuto:"Una linea dritta con un inizio e una fine si chiama segmento."},
+      {testo:"I punti A e B, alle punte del binario, si chiamano…", figura:figSegmentoG(), ...s2, aiuto:"I due punti alle punte del segmento sono gli estremi."},
+      {testo:"I binari AB e BC si toccano nel punto…", figura:figConsecutiviG(), ...s3, aiuto:"Guarda dove si incontrano il binario rosso e quello blu."},
+      {testo:"Questo binario fa uno zig-zag. Quanti pezzi dritti (segmenti) ha?", figura:figSpezzataG(), ...s4, aiuto:"Conta i pezzi con il dito: sono rossi e blu, uno dopo l'altro."}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"Il quadro dei binari", intro:"Sul quadro ci sono pezzi di binario dritti: sono segmenti. Guarda e rispondi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figSpezzataG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const cm = n => n + " cm", s1 = Guidata.scelte("A", "B"), s2 = Guidata.vicini(G.b, 1, cm), s3 = Guidata.vicini(G.a + G.c, 1, cm);
+    S.g[1].passi = [
+      {testo:"Per misurare il binario AB, lo 0 del righello va sul punto…", figura:figRighelloG(), ...s1, aiuto:"Per misurare metto lo 0 del righello all'inizio, sul punto A."},
+      {testo:"Leggi il numero sotto B. Quanto è lungo il binario AB?", figura:figRighelloG(), ...s2, aiuto:"Scendi con il dito da B fino al righello e leggi il numero."},
+      {testo:"Metti in fila i binari AB e BC. Quanto è lunga tutta la tratta da A a C?", figura:figSommaG(), ...s3, aiuto:`È la somma: ${G.a} + ${G.c}.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"La nuova tratta", intro:"Per la nuova tratta servono binari della lunghezza giusta. Misura con il righello.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figSommaG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte(G.rossoLungo ? "ROSSO" : "BLU", G.rossoLungo ? "BLU" : "ROSSO"), s2 = Guidata.vicini(G.L - G.s, 1, n => n + " cm"), s3 = Guidata.vicini(G.m, 1, n => n + " quadretti");
+    S.g[2].passi = [
+      {testo:"Quale binario è più lungo?", figura:figDueG(), ...s1, aiuto:"Partono dalla stessa linea: il più lungo arriva più lontano."},
+      {testo:`Il binario blu è lungo ${G.L} cm, quello rosso ${G.s} cm. Quanto avanza (il pezzo con il punto di domanda)?`, figura:figAvanzaG(), ...s2, aiuto:`È la differenza: ${G.L} − ${G.s}.`},
+      {testo:`La galleria AB è lunga ${2 * G.m} quadretti. Il punto medio M la taglia in due parti uguali. Quanto è lunga ogni parte?`, figura:figMedioG(), ...s3, aiuto:"Conta i quadretti rosa, da A fino a M."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"I problemi del capostazione", intro:"Il capostazione deve confrontare i binari. Aiutalo!",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figMedioG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -736,14 +838,20 @@ document.addEventListener("click", e => {
 
 
 /* segreti: toccare 3 volte il semaforo, scrivere "ciufciuf", mettere la stazione M esattamente su A */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono la stazione M e il semaforo: resta la parola segreta */
 const PAROLE_SEGRETE = [["ciufciuf", () => segreto("ciuf", "Ciuf ciuf! Le prime locomotive andavano a vapore: il \"ciuf\" è il vapore che esce dal camino a ogni colpo di pistone.")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei al museo dei trasporti, nella sala del plastico dei treni. Il custode chiude la porta a chiave! Il lucchetto ha 3 numeri. Fai i 3 giochi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"estremo", dove:".tratta-box", indizio:"Metti la stazione M proprio all'inizio della tratta, sul punto A: cosa succede?"},
-  {id:"semaforo", dove:"#semaforo", indizio:"Il semaforo accanto ai binari ha qualcosa da dirti: toccalo 3 volte!"},
+  ...(GUIDATA ? [] : [
+    {id:"estremo", dove:".tratta-box", indizio:"Metti la stazione M proprio all'inizio della tratta, sul punto A: cosa succede?"},
+    {id:"semaforo", dove:"#semaforo", indizio:"Il semaforo accanto ai binari ha qualcosa da dirti: toccalo 3 volte!"}]),
   {id:"ciuf", indizio:"Il verso del treno a vapore, ripetuto due volte e tutto attaccato. Scrivilo!"}
 ]);
 </script>
