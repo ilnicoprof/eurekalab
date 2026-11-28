@@ -146,13 +146,16 @@ textarea.campo{width:100%;min-height:110px;font-family:var(--f-body);font-size:1
   <p class="fonte" style="margin:18px 0 0;font-size:.85rem;color:var(--ink-soft)">Quesiti tratti e adattati dalle prove <a href="https://www.invalsi.it" target="_blank" rel="noopener">INVALSI</a> (Istituto nazionale per la valutazione del sistema educativo di istruzione e di formazione); le figure sono ridisegnate.</p>
 </div>
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
-<script src="invalsi.js?v=d1d7a182"></script>
+<script src="invalsi.js?v=559e80fb"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const testoHtml = s => esc(s).replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\n/g, "<br>");
 const mescola = a => { const b = [...a]; for(let i = b.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]] = [b[j],b[i]]; } return b; };
-const numero = v => { const t = String(v ?? "").trim().replace(/\s/g, "").replace(",", "."); return t === "" || isNaN(+t) ? NaN : +t; };
+/* legge i numeri scritti all'italiana: 450.000 o 450 000 (punti e spazi delle migliaia) e 0,3 (virgola decimale) */
+const numero = v => { let t = String(v ?? "").trim().replace(/\s/g, "");
+  if(/^[-+−]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, "");
+  t = t.replace("−", "-").replace(",", "."); return t === "" || isNaN(+t) ? NaN : +t; };
 const uguale = (a, b) => { const x = numero(a), y = numero(b); return !isNaN(x) && !isNaN(y) ? Math.abs(x - y) < 1e-9 : String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase(); };
 const LETTERE = "ABCDEFGH";
 const CLASSI = ["1ª", "2ª", "3ª"];

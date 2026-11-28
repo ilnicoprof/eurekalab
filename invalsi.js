@@ -289,6 +289,120 @@ const SOL = (() => {
   return fig;
 })();
 
+/* figure dei solidi (volumi e superfici), in proiezione obliqua */
+const VOL = (() => {
+  const INK = "#1E2A44", F = 'font-family="Nunito, Arial, sans-serif"', G1 = "#E6EBF2", G2 = "#C9D1DC", G3 = "#AEB8C6";
+  const svg = (w, h, et, dentro, minimo) => `<svg viewBox="0 0 ${w} ${h}" width="${w}"${minimo ? ` style="min-width:${minimo}px"` : ""} role="img" aria-label="${et}"><rect width="${w}" height="${h}" fill="#FFFFFF"/>${dentro}</svg>`;
+  const lab = (x, y, s, size = 16, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" ${F} font-size="${size}" font-weight="800" fill="${INK}" text-anchor="middle" dominant-baseline="central" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" ${extra}>${s}</text>`;
+  const pol = (pts, fill = "none", extra = "") => `<polygon points="${pts.map(p => p.map(v => +v.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" ${extra}/>`;
+  const seg = (a, b, extra = "") => `<line x1="${+a[0].toFixed(1)}" y1="${+a[1].toFixed(1)}" x2="${+b[0].toFixed(1)}" y2="${+b[1].toFixed(1)}" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" ${extra}/>`;
+  /* proiezione obliqua: x a destra, y in profondità (in alto a destra), z in alto */
+  const ob = (ox, oy, k) => ([x, y, z]) => [ox + x * k + y * k * .5, oy - z * k - y * k * .4];
+  const sposta = (p, dx, dy) => [p[0] + dx, p[1] + dy];
+  /* un blocco di mattoncini w × d × h con tutte le linee dei cubetti */
+  function blocco(o, w, d, h, extra = ""){
+    let s = "";
+    for(let x = 0; x < w; x++) for(let z = 0; z < h; z++) s += pol([o([x, 0, z]), o([x + 1, 0, z]), o([x + 1, 0, z + 1]), o([x, 0, z + 1])], G1, extra);
+    for(let x = 0; x < w; x++) for(let y = 0; y < d; y++) s += pol([o([x, y, h]), o([x + 1, y, h]), o([x + 1, y + 1, h]), o([x, y + 1, h])], "#FFFFFF", extra);
+    for(let y = 0; y < d; y++) for(let z = 0; z < h; z++) s += pol([o([w, y, z]), o([w, y + 1, z]), o([w, y + 1, z + 1]), o([w, y, z + 1])], G2, extra);
+    return s;
+  }
+  const contorno = (o, w, d, h) => pol([o([0, 0, 0]), o([w, 0, 0]), o([w, 0, h]), o([0, 0, h])]) + pol([o([0, 0, h]), o([w, 0, h]), o([w, d, h]), o([0, d, h])]) + pol([o([w, 0, 0]), o([w, d, 0]), o([w, d, h]), o([w, 0, h])]);
+  const fig = {};
+
+  { /* 1: cubo di spigolo a con un cubetto di spigolo b tolto da uno spigolo in alto */
+    const a = 4, b = 1.6, o = ob(40, 250, 40), c = a - b;
+    fig.v01 = svg(300, 290, "Un cubo di spigolo a dal quale è stato tolto, in un angolo in alto, un cubetto di spigolo b",
+      pol([o([c, b, c]), o([a, b, c]), o([a, b, a]), o([c, b, a])], G3) + pol([o([c, 0, c]), o([c, b, c]), o([c, b, a]), o([c, 0, a])], G2) + pol([o([c, 0, c]), o([a, 0, c]), o([a, b, c]), o([c, b, c])], "#FFFFFF")
+      + pol([[0, 0], [a, 0], [a, c], [c, c], [c, a], [0, a]].map(([x, z]) => o([x, 0, z])), G1)
+      + pol([[0, 0], [c, 0], [c, b], [a, b], [a, a], [0, a]].map(([x, y]) => o([x, y, a])), "#FFFFFF")
+      + pol([[0, 0], [a, 0], [a, a], [b, a], [b, c], [0, c]].map(([y, z]) => o([a, y, z])), G2)
+      + lab(...sposta(o([a / 2, 0, 0]), 0, 16), "a", 18, 'font-style="italic"') + lab(...sposta(o([0, 0, a / 2]), -14, 0), "a", 18, 'font-style="italic"') + lab(...sposta(o([a, a / 2, 0]), 16, 8), "a", 18, 'font-style="italic"')
+      + lab(...sposta(o([c + b / 2, 0, c]), 0, 13), "b", 16, 'font-style="italic"') + lab(...sposta(o([c, 0, c + b / 2]), -12, 0), "b", 16, 'font-style="italic"')); }
+
+  { /* 5: il rullo */
+    fig.v05 = svg(320, 170, "Un rullo cilindrico di raggio 10 cm e lunghezza 120 cm con il manico",
+      `<path d="M60 40H220M60 120H220" stroke="${INK}" stroke-width="2"/><ellipse cx="220" cy="80" rx="20" ry="40" fill="${G1}" stroke="${INK}" stroke-width="2"/><path d="M60 40A20 40 0 0 0 60 120" fill="none" stroke="${INK}" stroke-width="2"/>`
+      + `<circle cx="220" cy="80" r="3" fill="${INK}"/>` + seg([220, 80], [300, 150], 'stroke-width="4"') + seg([220, 80], [220, 40], 'stroke-dasharray="4 3"') + lab(266, 54, "10 cm", 13) + lab(140, 24, "120 cm", 14)); }
+
+  { /* 6: il cubo verniciato tagliato in 27 cubetti */
+    const o = ob(40, 220, 50);
+    fig.v06 = svg(290, 250, "Un cubo verniciato diviso dalle linee tratteggiate in 3 × 3 × 3 cubetti", blocco(o, 3, 3, 3, 'stroke-dasharray="5 4"') + contorno(o, 3, 3, 3)); }
+
+  { /* 8: il cartoncino con gli angoli tagliati */
+    const k = 18, x0 = 40, y0 = 20;
+    const angoli = [[0, 0], [9, 0], [0, 9], [9, 9]].map(([x, y]) => `<rect x="${x0 + x * k}" y="${y0 + y * k}" width="${k}" height="${k}" fill="${G3}" stroke="${INK}" stroke-width="1.5"/>`).join("");
+    fig.v08 = svg(300, 230, "Un quadrato di cartoncino di lato 10 cm con un quadratino di lato 1 cm tagliato in ogni angolo; le linee tratteggiate sono le pieghe",
+      `<rect x="${x0}" y="${y0}" width="${10 * k}" height="${10 * k}" fill="${G1}" stroke="${INK}" stroke-width="2"/>` + angoli
+      + `<rect x="${x0 + k}" y="${y0 + k}" width="${8 * k}" height="${8 * k}" fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="5 4"/>`
+      + lab(x0 + 5 * k, y0 + 10 * k + 16, "10 cm", 14) + lab(x0 + 10 * k + 30, y0 + k / 2, "1 cm", 13)); }
+
+  { /* 14: il solido di rotazione */
+    fig.v14 = svg(220, 300, "Un solido formato da un cilindro con sotto un cono a punta in giù e, in alto, un incavo a forma di cono",
+      `<path d="M40 50V180L110 280L180 180V50" fill="${G1}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="110" cy="50" rx="70" ry="18" fill="${G2}" stroke="${INK}" stroke-width="2"/>`
+      + `<path d="M40 50L110 150L180 50" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="6 4"/><path d="M40 180A70 18 0 0 0 180 180" fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="6 4"/>`); }
+
+  { /* 17: quattro blocchi di mattoncini */
+    const nome = (x, y, n) => `<circle cx="${x}" cy="${y}" r="13" fill="#FFFFFF" stroke="${INK}" stroke-width="1.5"/>` + lab(x, y, n, 14);
+    const b = (x, y, w, d, h, n) => blocco(ob(x, y, 26), w, d, h) + nome(x - 18, y - 104, n);
+    fig.v17 = svg(560, 310, "Quattro blocchi di mattoncini uguali: A, B, C e D", b(50, 130, 2, 2, 2, "A") + b(330, 130, 3, 4, 1, "B") + b(50, 290, 6, 1, 2, "C") + b(330, 290, 3, 2, 2, "D"), 440); }
+
+  { /* 19: il prisma triangolare e quattro figure da piegare */
+    const k = 34, L = 3.4, h = .866, P = (ox, oy) => ([x, y]) => [ox + x * k, oy + y * k];
+    const r = (f, x0, y0, x1, y1) => pol([f([x0, y0]), f([x1, y0]), f([x1, y1]), f([x0, y1])], "#FFFFFF");
+    const tr = (f, a, b, c) => pol([f(a), f(b), f(c)], G1);
+    const fA = P(110, 112), nA = [-.5, -h], nB = [.5, -h];
+    const A = r(fA, 0, 0, L, 1) + tr(fA, [0, 0], [0, 1], [-h, .5]) + tr(fA, [L, 0], [L, 1], [L + h, .5])
+      + pol([fA([0, 0]), fA([-h, .5]), fA([-h + nA[0] * L, .5 + nA[1] * L]), fA([nA[0] * L, nA[1] * L])], "#FFFFFF")
+      + pol([fA([L, 0]), fA([L + h, .5]), fA([L + h + nB[0] * L, .5 + nB[1] * L]), fA([L + nB[0] * L, nB[1] * L])], "#FFFFFF");
+    const fB = P(80, 180), B = [0, 1, 2].map(i => r(fB, 0, i, L, i + 1)).join("") + tr(fB, [L, 0], [L, 1], [L + h, .5]) + tr(fB, [L, 1], [L, 2], [L + h, 1.5]);
+    const fC = P(330, 180), C = r(fC, 0, 0, L, 1) + r(fC, L, 0, 2 * L, 1) + r(fC, 0, 1, L, 2)
+      + tr(fC, [0, 0], [0, 1], [-h, .5]) + tr(fC, [0, 1], [0, 2], [-h, 1.5]) + tr(fC, [2 * L, 0], [2 * L, 1], [2 * L + h, .5]);
+    const fD = P(80, 310), D = [0, 1, 2].map(i => r(fD, 0, i, L, i + 1)).join("") + tr(fD, [L, 0], [L, 1], [L + h, .5]) + tr(fD, [0, 2], [0, 3], [-h, 2.5]);
+    const o = ob(400, 120, 30), dash = 'stroke-dasharray="5 4" stroke-width="1.3"';
+    const pr = pol([o([0, 0, 0]), o([1.4, 0, 0]), o([.7, 0, 1.2])], G1) + pol([o([1.4, 0, 0]), o([1.4, 3, 0]), o([.7, 3, 1.2]), o([.7, 0, 1.2])], G2)
+      + seg(o([0, 0, 0]), o([0, 3, 0]), dash) + seg(o([0, 3, 0]), o([1.4, 3, 0]), dash) + seg(o([0, 3, 0]), o([.7, 3, 1.2]), dash);
+    const nome = (x, y, n) => `<circle cx="${x}" cy="${y}" r="13" fill="#FFFFFF" stroke="${INK}" stroke-width="1.5"/>` + lab(x, y, n, 14);
+    fig.v19 = svg(620, 430, "Un prisma a base triangolare e quattro figure A, B, C, D fatte di rettangoli e triangoli",
+      pr + A + B + C + D + nome(24, 116, "A") + nome(24, 230, "B") + nome(270, 230, "C") + nome(24, 360, "D"), 470); }
+
+  { /* 20: lo sviluppo della scatola con le misure */
+    const k = 30, x0 = 30, y0 = 40, R = (x, y, w, h) => `<rect x="${x0 + x * k}" y="${y0 + y * k}" width="${w * k}" height="${h * k}" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>`;
+    fig.v20 = svg(500, 290, "Lo sviluppo di una scatola: al centro un rettangolo di 5 cm per 3 cm, sopra e sotto due rettangoli alti 2 cm, ai lati due rettangoli larghi 2 cm e, a destra, un altro rettangolo di 5 cm per 3 cm",
+      R(2, 0, 5, 2) + R(0, 2, 2, 3) + R(2, 2, 5, 3) + R(7, 2, 2, 3) + R(9, 2, 5, 3) + R(2, 5, 5, 2)
+      + lab(x0 + 4.5 * k, y0 - 14, "5 cm", 14) + lab(x0 + k, y0 + 2 * k - 14, "2 cm", 14) + lab(x0 + 7 * k + 28, y0 + k, "2 cm", 14) + lab(x0 + 14 * k + 28, y0 + 3.5 * k, "3 cm", 14)
+      + lab(x0 + 11.5 * k, y0 + 5 * k + 16, "5 cm", 14) + lab(x0 + 7 * k + 28, y0 + 6 * k, "2 cm", 14), 380); }
+
+  { /* 21: la siringa */
+    fig.v21 = svg(420, 170, "Una siringa: la colonna di liquido è lunga h e la sua sezione circolare ha area A",
+      `<rect x="70" y="60" width="260" height="50" rx="4" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/><rect x="140" y="62" width="188" height="46" fill="${G2}"/>`
+      + `<ellipse cx="140" cy="85" rx="10" ry="23" fill="${G1}" stroke="${INK}" stroke-width="1.6"/><path d="M330 78H370V92H330" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>`
+      + `<path d="M130 85H20M20 60V110" stroke="${INK}" stroke-width="4"/><path d="M60 50V120" stroke="${INK}" stroke-width="4"/>`
+      + `<path d="M142 122V130H328V122" fill="none" stroke="${INK}" stroke-width="1.6"/>` + lab(235, 146, "h", 17, 'font-style="italic"') + seg([126, 40], [138, 66], 'stroke-width="1.4"') + lab(120, 28, "A", 17, 'font-style="italic"')); }
+
+  { /* 22: i quattro contenitori */
+    const dash = 'stroke-dasharray="4 3" stroke-width="1.2"';
+    const scatola = (x, y, w, d, h, k, nome, lw, ld) => { const o = ob(x, y, k);
+      return contorno(o, w, d, h) + seg(o([0, 0, 0]), o([0, d, 0]), dash) + seg(o([0, d, 0]), o([w, d, 0]), dash) + seg(o([0, d, 0]), o([0, d, h]), dash)
+        + lab(...sposta(o([w / 2, 0, 0]), 0, 14), lw, 13) + lab(...sposta(o([0, 0, h / 2]), -28, 0), "20 cm", 13) + lab(...sposta(o([w, d / 2, 0]), 30, 4), ld, 13) + lab(x - 30, o([0, 0, h])[1] - 14, nome, 16); };
+    const k = 5.5;
+    const cil = (x, y) => `<path d="M${x} ${y}V${y + 110}M${x + 110} ${y}V${y + 110}" stroke="${INK}" stroke-width="1.8"/><ellipse cx="${x + 55}" cy="${y}" rx="55" ry="14" fill="none" stroke="${INK}" stroke-width="1.8"/><path d="M${x} ${y + 110}A55 14 0 0 0 ${x + 110} ${y + 110}" fill="none" stroke="${INK}" stroke-width="1.8"/><path d="M${x} ${y + 110}A55 14 0 0 1 ${x + 110} ${y + 110}" fill="none" stroke="${INK}" ${dash}/>`
+      + seg([x + 55, y + 110], [x + 110, y + 110], 'stroke-width="2.4"') + `<circle cx="${x + 55}" cy="${y + 110}" r="3" fill="${INK}"/>` + lab(x + 140, y + 110, "10 cm", 13) + lab(x - 28, y + 55, "20 cm", 13) + lab(x - 30, y - 14, "D", 16);
+    fig.v22 = svg(520, 420, "Quattro contenitori alti 20 cm: A parallelepipedo con base 20 cm per 10 cm; B parallelepipedo con base 15 cm per 15 cm; C cubo di 20 cm; D cilindro con raggio di base 10 cm",
+      scatola(70, 160, 20, 10, 20, k, "A", "20 cm", "10 cm") + scatola(330, 160, 15, 15, 20, k, "B", "15 cm", "15 cm") + scatola(70, 390, 20, 20, 20, k, "C", "20 cm", "20 cm") + cil(330, 262), 440); }
+
+  { /* 24: il cuneo */
+    const o = ob(50, 240, 18), a = 5, b = 12, d = 10;
+    fig.v24 = svg(400, 280, "Un cuneo di legno: un prisma con base a triangolo rettangolo di cateti a e b = 12 cm e ipotenusa c = 13 cm, profondo d = 10 cm",
+      pol([o([0, 0, 0]), o([b, 0, a]), o([b, d, a]), o([0, d, 0])], G1) + pol([o([0, 0, 0]), o([b, 0, 0]), o([b, 0, a])], G2) + pol([o([b, 0, 0]), o([b, d, 0]), o([b, d, a]), o([b, 0, a])], G3)
+      + lab(...sposta(o([b / 2, 0, 0]), 0, 15), "b = 12 cm", 14) + lab(...sposta(o([b, 0, a / 2]), -14, 4), "a", 16, 'font-style="italic"') + seg([128, 160], o([b / 2, 0, a / 2]), 'stroke-width="1.2"') + lab(100, 150, "c = 13 cm", 14)
+      + lab(276, 88, "d = 10 cm", 14)); }
+
+  { /* 25: tre cubi in fila */
+    fig.v25 = svg(300, 140, "Tre cubi uguali di spigolo a incollati in fila", blocco(ob(40, 120, 60), 3, 1, 1) + lab(26, 90, "a", 17, 'font-style="italic"')); }
+  return fig;
+})();
+
 const QUESITI = [
   /* ===== Numeri relativi · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
   {id:"nr-01", classe:"3ª", ambito:"Numeri", capitolo:"Numeri relativi", tipo:"multipla",
@@ -471,5 +585,100 @@ const QUESITI = [
   {id:"sv-17", classe:"3ª", ambito:"Spazio e figure", capitolo:"Sviluppi piani e viste", tipo:"multipla", figura:SOL.s17,
    testo:"Un alunno, osservando dal suo banco l'armadio dell'aula, lo ha disegnato come lo vede, cioè in prospettiva. Indica la lettera che corrisponde alla posizione dell'alunno rispetto all'armadio.",
    opzioni:["A", "B", "C", "D"], giusta:0,
-   spiegazione:"Nello schizzo si vedono il davanti dell'armadio (la faccia larga) e, a sinistra, il fianco sinistro (la faccia stretta). Per vedere il fianco sinistro bisogna stare davanti all'armadio ma spostati verso sinistra: il punto A. Da B si vede solo il davanti, da C il fianco destro, da D quasi solo il fianco destro."}
+   spiegazione:"Nello schizzo si vedono il davanti dell'armadio (la faccia larga) e, a sinistra, il fianco sinistro (la faccia stretta). Per vedere il fianco sinistro bisogna stare davanti all'armadio ma spostati verso sinistra: il punto A. Da B si vede solo il davanti, da C il fianco destro, da D quasi solo il fianco destro."},
+  /* ===== Solidi · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
+  {id:"so-01", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v01,
+   testo:"In figura è rappresentato un solido ottenuto da un cubo grande dal quale è stato tolto un cubo più piccolo. Quale espressione permette di calcolare il volume del solido ottenuto?",
+   opzioni:["6a^2 − 3b^2", "3a^2 − 3b^2", "(a − b)^3", "a^3 − b^3"], giusta:3,
+   spiegazione:"Il volume del cubo grande è a³; togliendo il cubetto si toglie il suo volume b³. Resta a³ − b³. Attenzione: (a − b)³ è il volume di un cubo di spigolo a − b, un'altra cosa."},
+  {id:"so-02", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Per scavare le gallerie della metropolitana si usa una grande macchina cilindrica. La galleria che scava ha un diametro di 6,80 m. Oggi la macchina ha scavato un tratto lungo 10 metri.\nIl volume di terra che è stato rimosso è…",
+   opzioni:["circa 70 m^3", "circa 120 m^3", "circa 360 m^3", "circa 470 m^3"], giusta:2,
+   spiegazione:"Il tratto scavato è un cilindro: raggio 3,40 m, altezza 10 m. V = 3,14 · 3,4² · 10 ≈ 363 m³, cioè circa 360 m³."},
+  {id:"so-03", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"numero", giusta:450000, unita:"kg",
+   testo:"Ieri la macchina per scavare le gallerie ha spostato circa 250 m^3 di terra. La densità della terra è circa 1800 kg/m^3. Quanto pesa la terra spostata ieri?",
+   spiegazione:"Peso = volume · densità = 250 · 1800 = 450 000 kg (450 tonnellate)."},
+  {id:"so-04", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Vuoi costruire un portapenne di forma cilindrica, di volume 192π cm^3. Se il diametro di base misura 8 cm, quanto sarà alto il portapenne?", opzioni:["3 cm", "6 cm", "9 cm", "12 cm"], giusta:3,
+   spiegazione:"Il raggio è 4 cm, l'area di base è π · 4² = 16π cm². Altezza = volume : area di base = 192π : 16π = 12 cm."},
+  {id:"so-05", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Un cono ha il diametro di base di 12 cm e l'altezza di 6 cm. Il volume del cono è…", opzioni:["24 cm^3", "24π cm^3", "72 cm^3", "72π cm^3"], giusta:3,
+   spiegazione:"Il raggio è la metà del diametro: 6 cm. V = (π · r² · h) : 3 = (π · 36 · 6) : 3 = 216π : 3 = 72π cm³."},
+  {id:"so-06", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v05,
+   testo:"Un rullo cilindrico con raggio di base 10 cm e lunghezza 120 cm serve a compattare la ghiaia di una stradina. Dopo 10 giri del rullo, sempre nella stessa direzione e senza tornare indietro, quanta superficie della stradina è stata schiacciata?",
+   opzioni:["7,5 m^2 circa", "6,28 m^2 circa", "15 m^2 circa", "12 m^2 circa"], giusta:0,
+   spiegazione:"A ogni giro il rullo schiaccia una striscia grande quanto la sua superficie laterale: 2 · 3,14 · 0,1 m · 1,2 m ≈ 0,754 m². In 10 giri: circa 7,5 m²."},
+  {id:"so-07", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"completa", figura:VOL.v06, giuste:["1", "6", "8"],
+   testo:"La superficie del cubo di legno in figura è stata tutta verniciata. Poi il cubo viene segato lungo le linee tratteggiate. Completa: quanti cubetti hanno…\n0 facce verniciate: ___\n1 faccia verniciata: ___\n2 facce verniciate: 12\n3 facce verniciate: ___",
+   spiegazione:"Il cubo è diviso in 3 × 3 × 3 = 27 cubetti. 3 facce: gli 8 cubetti degli angoli. 2 facce: i 12 in mezzo agli spigoli. 1 faccia: quello al centro di ogni faccia, cioè 6. 0 facce: quello nascosto al centro, 1. Controllo: 8 + 12 + 6 + 1 = 27."},
+  {id:"so-08", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Un barattolo di pelati da 0,4 kg è alto 11 cm e ha la base di 6 cm di diametro. Qual è il volume del barattolo?", opzioni:["circa 100 cm^3", "circa 200 cm^3", "circa 300 cm^3", "circa 400 cm^3"], giusta:2,
+   spiegazione:"Raggio 3 cm: V = 3,14 · 3² · 11 ≈ 311 cm³, circa 300 cm³. Il peso di 0,4 kg non serve: è un dato in più."},
+  {id:"so-09", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v08,
+   testo:"Da un cartoncino si ritaglia un quadrato di lato 10 cm. Da ogni angolo si toglie un quadratino di lato 1 cm, poi si ripiegano le strisce laterali per costruire una scatola. Qual è la capacità della scatola?",
+   opzioni:["64 cm^3", "90 cm^2", "96 cm^2", "100 cm^3"], giusta:0,
+   spiegazione:"Il fondo della scatola è un quadrato di 10 − 1 − 1 = 8 cm di lato; l'altezza è 1 cm. Capacità: 8 · 8 · 1 = 64 cm³. Le risposte in cm² non possono essere un volume."},
+  {id:"so-10", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Qual è il rapporto tra il volume di un cubo di spigolo a e il volume di un cubo di spigolo 2a?", opzioni:["1/2", "1/8", "2", "1/4"], giusta:1,
+   spiegazione:"a³ : (2a)³ = a³ : 8a³ = 1/8. Raddoppiando lo spigolo, il volume diventa 8 volte più grande."},
+  {id:"so-11", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Qual è il numero massimo di cubi da 2 cm di lato che entrano in un cubo di 6 cm di lato?", opzioni:["3 cubi", "12 cubi", "27 cubi", "9 cubi"], giusta:2,
+   spiegazione:"Su ogni spigolo ci stanno 6 : 2 = 3 cubetti: in tutto 3 · 3 · 3 = 27. Oppure: 216 cm³ : 8 cm³ = 27."},
+  {id:"so-12", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Se lo spigolo di un cubo è lungo 1 cm, puoi affermare che…",
+   opzioni:["il volume e l'area laterale sono confrontabili.", "l'area totale è i 2/3 dell'area laterale.", "l'area totale è quattro volte l'area di base.", "l'area di base è 1/6 dell'area totale."], giusta:3,
+   spiegazione:"Area di base 1 cm², area laterale 4 cm², area totale 6 cm²: la base è 1/6 del totale. Volume e area sono grandezze diverse (cm³ e cm²): non si possono confrontare."},
+  {id:"so-13", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"1500 cm^3 può essere il volume di…", opzioni:["una penna stilografica.", "una bottiglia d'acqua.", "una valigia da aereo.", "un CD-ROM."], giusta:1,
+   spiegazione:"1000 cm³ = 1 litro, quindi 1500 cm³ = 1,5 litri: proprio una bottiglia d'acqua."},
+  {id:"so-14", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Un cubo e una piramide a base quadrata sono equivalenti (hanno lo stesso volume) e le loro basi hanno la stessa area. Se ne deduce che…",
+   opzioni:["il cubo e la piramide hanno la stessa altezza", "l'altezza del cubo è il triplo di quella della piramide", "l'altezza della piramide è il triplo di quella del cubo", "non è possibile stabilire le altezze con i dati a disposizione"], giusta:2,
+   spiegazione:"Volume del cubo = B · h; volume della piramide = B · h' : 3. Se sono uguali con la stessa base, h' : 3 = h, cioè h' = 3h: la piramide è alta il triplo."},
+  {id:"so-15", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v14,
+   testo:"Il solido in figura è il risultato di una rotazione…",
+   opzioni:["di un trapezio rettangolo intorno alla base maggiore", "di un parallelogramma attorno alla base", "di un triangolo rettangolo attorno all'ipotenusa", "di un trapezio rettangolo intorno alla base minore"], giusta:1,
+   spiegazione:"Taglia il solido a metà lungo l'asse: si vede un parallelogramma con un lato sull'asse. Il lato opposto, girando, forma il cilindro; i due lati obliqui (paralleli) formano il cono sotto e l'incavo a cono sopra."},
+  {id:"so-16", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Un prisma retto a base triangolare ha l'area di base di 15 cm^2 e l'altezza di 12 cm. Il suo volume è…", opzioni:["180 cm^3", "90 cm^3", "60 cm^3", "24 cm^3"], giusta:0,
+   spiegazione:"Il volume di un prisma è area di base · altezza: 15 · 12 = 180 cm³ (non si divide per 2 né per 3)."},
+  {id:"so-17", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v17,
+   testo:"Tutti i mattoncini sono della stessa grandezza. Quale blocco di mattoncini ha un volume diverso dagli altri?", opzioni:["A", "B", "C", "D"], giusta:0,
+   spiegazione:"Conta i mattoncini: A = 2 · 2 · 2 = 8; B = 3 · 4 · 1 = 12; C = 6 · 1 · 2 = 12; D = 3 · 2 · 2 = 12. A è il solo diverso."},
+  {id:"so-18", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla",
+   testo:"Delle arance vengono imballate nelle cassette. Il diametro medio delle arance è 6 cm e le cassette sono lunghe 60 cm, larghe 36 cm e profonde 24 cm. Qual è la MIGLIORE approssimazione del numero di arance in una cassetta?",
+   opzioni:["30", "240", "360", "1.920"], giusta:1,
+   spiegazione:"Ogni arancia occupa circa un cubetto di 6 cm. In lunghezza ne stanno 60 : 6 = 10, in larghezza 36 : 6 = 6, in profondità 24 : 6 = 4: 10 · 6 · 4 = 240."},
+  {id:"so-19", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v19,
+   testo:"Quale delle figure A, B, C, D potrebbe essere piegata per costruire un solido uguale al prisma a base triangolare disegnato in alto a destra?", opzioni:["A", "B", "C", "D"], giusta:3,
+   spiegazione:"Servono 3 rettangoli (le facce laterali) e 2 triangoli (le basi), uno per parte. In D i triangoli sono alle due estremità opposte. In B sono dalla stessa parte; C ha tre triangoli; in A i due rettangoli in più finiscono sulla stessa faccia."},
+  {id:"so-20", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"numero", figura:VOL.v20, giusta:30, unita:"cm^3",
+   testo:"Una scatola a forma di parallelepipedo viene costruita piegando la figura. Qual è il volume della scatola?",
+   spiegazione:"Piegando, la scatola ha base 5 cm × 3 cm e altezza 2 cm: V = 5 · 3 · 2 = 30 cm³."},
+  {id:"so-21", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Solidi", tipo:"multipla", figura:VOL.v21,
+   testo:"La colonna di liquido nella siringa è lunga h e il volume del liquido è V. Quale formula permette di calcolare l'area A della sezione della siringa conoscendo h e V?",
+   opzioni:["A = V : h", "A = V · h", "A = h : V", "A = V − h"], giusta:0,
+   spiegazione:"La colonna di liquido è un cilindro: V = A · h. Per trovare A si divide il volume per la lunghezza: A = V : h."},
+  {id:"so-22", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Solidi", tipo:"multipla", figura:VOL.v21,
+   testo:"Lo stesso volume V di liquido viene messo in una seconda siringa e la lunghezza della colonna di liquido diventa il doppio. L'area della sezione di questa siringa, rispetto alla prima, è…",
+   opzioni:["il doppio", "un quarto", "la metà", "il quadruplo"], giusta:2,
+   spiegazione:"A = V : h. Con lo stesso volume e h doppia, A diventa la metà: area della sezione e lunghezza della colonna sono inversamente proporzionali."},
+  {id:"so-23", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v22,
+   testo:"Si versa 1 litro di acqua in ognuno dei contenitori rappresentati. In quale contenitore l'acqua raggiungerà il livello più alto?",
+   opzioni:["Nel contenitore A", "Nel contenitore B", "Nel contenitore C", "Nel contenitore D"], giusta:0,
+   spiegazione:"Lo stesso volume sale di più dove la base è più piccola. Basi: A 20 · 10 = 200 cm², B 15 · 15 = 225 cm², C 20 · 20 = 400 cm², D 3,14 · 10² ≈ 314 cm². La più piccola è A: 1000 cm³ : 200 cm² = 5 cm."},
+  {id:"so-24", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Solidi", tipo:"multipla",
+   testo:"Il volume del parallelepipedo rettangolo si trova con la formula V = a · b · c, dove a, b e c sono le misure degli spigoli. Lo spigolo c di un parallelepipedo misura 5 cm e il volume è 45 cm^3. Quale formula esprime la relazione tra le misure degli spigoli a e b?",
+   opzioni:["a + b = 9", "a · b = 9", "a + 9 = b", "a · 9 = b"], giusta:1,
+   spiegazione:"45 = a · b · 5, quindi a · b = 45 : 5 = 9."},
+  {id:"so-25", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v24,
+   testo:"Per tenere aperte le porte si usano dei cunei di legno come quello in figura. Lo spigolo a è perpendicolare allo spigolo b e allo spigolo d. Due cunei uguali vengono incollati in modo da formare un parallelepipedo rettangolo. Quali sono le dimensioni del parallelepipedo?",
+   opzioni:["12 cm; 10 cm; 5 cm", "13 cm; 12 cm; 5 cm", "26 cm; 24 cm; 10 cm", "24 cm; 20 cm; 10 cm"], giusta:0,
+   spiegazione:"Il fianco del cuneo è un triangolo rettangolo con ipotenusa c = 13 cm e cateto b = 12 cm: l'altro cateto è a = √(13² − 12²) = √25 = 5 cm. Due cunei uniti lungo la faccia inclinata formano un parallelepipedo 12 × 10 × 5 cm."},
+  {id:"so-26", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"numero", figura:VOL.v24, giusta:130, unita:"cm^2",
+   testo:"Qual è l'area della superficie inclinata del cuneo in figura?",
+   spiegazione:"La superficie inclinata è un rettangolo con lati c = 13 cm e d = 10 cm: 13 · 10 = 130 cm²."},
+  {id:"so-27", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v25,
+   testo:"Per formare il parallelepipedo in figura si incollano tra loro tre cubi uguali di spigolo a. Qual è la superficie totale del parallelepipedo così ottenuto?", opzioni:["6a^2", "7a^2", "14a^2", "18a^2"], giusta:2,
+   spiegazione:"Tre cubi separati hanno 3 · 6 = 18 facce. Incollandoli, 4 facce restano nascoste (2 per ogni incollatura): 18 − 4 = 14 facce, cioè 14a²."}
 ];
