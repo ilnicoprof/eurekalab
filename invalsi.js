@@ -403,6 +403,59 @@ const VOL = (() => {
   return fig;
 })();
 
+/* figure di equazioni e relazioni */
+const REL = (() => {
+  const INK = "#1E2A44", F = 'font-family="Nunito, Arial, sans-serif"', G1 = "#E6EBF2";
+  const svg = (w, h, et, dentro, minimo) => `<svg viewBox="0 0 ${w} ${h}" width="${w}"${minimo ? ` style="min-width:${minimo}px"` : ""} role="img" aria-label="${et}"><rect width="${w}" height="${h}" fill="#FFFFFF"/>${dentro}</svg>`;
+  const lab = (x, y, s, size = 16, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" ${F} font-size="${size}" font-weight="800" fill="${INK}" text-anchor="middle" dominant-baseline="central" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" ${extra}>${s}</text>`;
+  const pol = (pts, fill = "none", extra = "") => `<polygon points="${pts.map(p => p.map(v => +v.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${INK}" stroke-width="2" stroke-linejoin="round" ${extra}/>`;
+  const seg = (a, b, extra = "") => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${INK}" stroke-width="2" stroke-linecap="round" ${extra}/>`;
+  const fig = {};
+
+  /* 5: triangolo isoscele con lato obliquo a e base 3 */
+  fig.r05 = svg(220, 230, "Triangolo isoscele con i due lati obliqui lunghi a e la base lunga 3",
+    pol([[40, 190], [180, 190], [110, 20]], G1) + lab(62, 100, "a", 18, 'font-style="italic"') + lab(158, 100, "a", 18, 'font-style="italic"') + lab(110, 212, "3", 18));
+
+  /* 30: tabella x / y */
+  { const xs = [1, 2, 3, 4, 5], ys = [1, 3, 5, 7, 9], W = 52, H = 36;
+    const cella = (x, y, s, fondo, it) => `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="${fondo}" stroke="${INK}" stroke-width="1.5"/>` + lab(x + W / 2, y + H / 2, s, 17, it ? 'font-style="italic"' : 'font-weight="700"');
+    fig.r30 = svg(316, 76, "Tabella: per x uguale a 1, 2, 3, 4, 5 la y vale 1, 3, 5, 7, 9",
+      cella(2, 2, "x", G1, true) + cella(2, 38, "y", G1, true) + xs.map((v, i) => cella(54 + i * W, 2, v, "#FFFFFF")).join("") + ys.map((v, i) => cella(54 + i * W, 38, v, "#FFFFFF")).join("")); }
+
+  /* 31: la cornice a forma di ottagono */
+  fig.r31 = svg(340, 236, "Una cornice a forma di ottagono: i lati in alto e in basso sono lunghi 3y, gli altri sei lati sono lunghi y",
+    pol([[100, 32], [240, 32], [280, 72], [280, 152], [240, 192], [100, 192], [60, 152], [60, 72]], G1)
+    + lab(170, 214, "3y", 17, 'font-style="italic"') + lab(170, 16, "3y", 17, 'font-style="italic"') + lab(298, 112, "y", 17, 'font-style="italic"') + lab(274, 184, "y", 17, 'font-style="italic"'));
+
+  /* 32: lo schema x + 3 + x = 53 */
+  { const a = 40, b = 160, c = 196, d = 316;
+    fig.r32 = svg(360, 130, "Schema: un segmento lungo 53 è diviso in tre parti: x, 3 e x",
+      `<path d="M${a} 54V46Q${a} 40 ${a + 8} 40H${(a + d) / 2 - 8}Q${(a + d) / 2} 40 ${(a + d) / 2} 30Q${(a + d) / 2} 40 ${(a + d) / 2 + 8} 40H${d - 8}Q${d} 40 ${d} 46V54" fill="none" stroke="${INK}" stroke-width="2"/>`
+      + seg([a, 74], [d, 74], 'stroke-width="2.6"') + [a, b, c, d].map(x => seg([x, 64], [x, 84])).join("")
+      + lab((a + d) / 2, 16, "53", 17) + lab((a + b) / 2, 100, "x", 18, 'font-style="italic"') + lab((b + c) / 2, 100, "3", 18) + lab((c + d) / 2, 100, "x", 18, 'font-style="italic"')); }
+
+  /* 33: il grafico dei km e delle kcal (fino all'ottavo km) */
+  { const X = v => 60 + v * 40, Y = v => 300 - v * 0.55;
+    const punti = [60, 120, 180, 210, 240, 270, 300, 330];
+    let g = "";
+    for(let v = 1; v <= 10; v++) g += `<path d="M${X(v)} ${Y(480)}V${Y(0)}" stroke="#C9D1DC" stroke-width="1" stroke-dasharray="4 4"/>`;
+    for(let v = 30; v <= 480; v += 30) g += `<path d="M${X(0)} ${Y(v)}H${X(10.3)}" stroke="#C9D1DC" stroke-width="1" stroke-dasharray="4 4"/>`;
+    const assi = `<path d="M${X(0)} ${Y(0)}H${X(10.6)}M${X(0)} ${Y(0)}V${Y(500)}" stroke="${INK}" stroke-width="2"/>`;
+    const tacX = Array.from({length:11}, (_, v) => lab(X(v), Y(0) + 14, v, 13)).join(""), tacY = Array.from({length:8}, (_, i) => lab(X(0) - 22, Y((i + 1) * 60), (i + 1) * 60, 12)).join("");
+    const croci = punti.map((k, i) => `<path d="M${X(i + 1) - 5} ${Y(k) - 5}l10 10M${X(i + 1) + 5} ${Y(k) - 5}l-10 10" stroke="${INK}" stroke-width="2.4"/>`).join("");
+    fig.r33 = svg(520, 340, "Grafico: sull'asse orizzontale i chilometri da 0 a 10, su quello verticale le kcal. Le crocette dei primi 8 km sono a 60, 120, 180, 210, 240, 270, 300, 330 kcal",
+      g + assi + tacX + tacY + croci + lab(X(10.6), Y(0) - 16, "km", 13) + lab(X(0) + 26, Y(500), "kcal", 13), 420); }
+
+  /* 34: le mollette di Luisa e di Giovanna */
+  { const telo = (x, w) => `<rect x="${x}" y="40" width="${w}" height="120" fill="${G1}" stroke="${INK}" stroke-width="1.6"/><path d="M${x + 8} 40V160M${x + w - 8} 40V160" stroke="#9AA5B4" stroke-width="2"/>`;
+    const molletta = x => `<rect x="${x - 4}" y="24" width="8" height="26" rx="2" fill="#C9935A" stroke="${INK}" stroke-width="1.4"/>`;
+    const filo = (x0, x1) => `<path d="M${x0} 34H${x1}" stroke="${INK}" stroke-width="2"/>`;
+    fig.r34 = svg(520, 200, "Luisa stende due teli usando due mollette per ogni telo: 4 mollette. Giovanna stende due teli accostati, con una molletta in comune nel mezzo: 3 mollette",
+      filo(10, 250) + telo(30, 90) + telo(140, 90) + [36, 114, 146, 224].map(molletta).join("") + lab(130, 184, "Luisa", 15)
+      + filo(270, 510) + telo(290, 100) + telo(390, 100) + [296, 390, 484].map(molletta).join("") + lab(390, 184, "Giovanna", 15), 420); }
+  return fig;
+})();
+
 const QUESITI = [
   /* ===== Numeri relativi · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
   {id:"nr-01", classe:"3ª", ambito:"Numeri", capitolo:"Numeri relativi", tipo:"multipla",
@@ -680,5 +733,141 @@ const QUESITI = [
    spiegazione:"La superficie inclinata è un rettangolo con lati c = 13 cm e d = 10 cm: 13 · 10 = 130 cm²."},
   {id:"so-27", classe:"3ª", ambito:"Spazio e figure", capitolo:"Solidi", tipo:"multipla", figura:VOL.v25,
    testo:"Per formare il parallelepipedo in figura si incollano tra loro tre cubi uguali di spigolo a. Qual è la superficie totale del parallelepipedo così ottenuto?", opzioni:["6a^2", "7a^2", "14a^2", "18a^2"], giusta:2,
-   spiegazione:"Tre cubi separati hanno 3 · 6 = 18 facce. Incollandoli, 4 facce restano nascoste (2 per ogni incollatura): 18 − 4 = 14 facce, cioè 14a²."}
+   spiegazione:"Tre cubi separati hanno 3 · 6 = 18 facce. Incollandoli, 4 facce restano nascoste (2 per ogni incollatura): 18 − 4 = 14 facce, cioè 14a²."},
+  /* ===== Equazioni e relazioni · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
+  {id:"er-01", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Se x è un numero compreso tra 6 e 9, allora il numero (x + 5) fra quali numeri è compreso?", opzioni:["1 e 4", "10 e 13", "11 e 14", "30 e 45"], giusta:2,
+   spiegazione:"Si aggiunge 5 a entrambi gli estremi: 6 + 5 = 11 e 9 + 5 = 14."},
+  {id:"er-02", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Qual è il valore di x che soddisfa l'equazione 3(2x − 1) + 2x = 21?", opzioni:["−3", "−11/4", "11/4", "3"], giusta:3,
+   spiegazione:"6x − 3 + 2x = 21 → 8x = 24 → x = 3. Prova: 3 · (6 − 1) + 6 = 15 + 6 = 21."},
+  {id:"er-03", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"n è un numero. Quando n è moltiplicato per 7 e aumentato di 6, si ottiene 41. Quale equazione rappresenta questa relazione?", opzioni:["7n + 6 = 41", "7n − 6 = 41", "7n · 6 = 41", "7(n + 6) = 41"], giusta:0,
+   spiegazione:"Prima si moltiplica n per 7 (7n), poi si aggiunge 6: 7n + 6 = 41."},
+  {id:"er-04", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Un numero m aumentato di 10 e moltiplicato per 3 dà 121. Quale equazione rappresenta questa relazione?", opzioni:["3(m + 10) = 121", "m + 10 · 3 = 121", "3m + 10 = 121", "m + 30 = 121"], giusta:0,
+   spiegazione:"Prima si fa m + 10, poi si moltiplica tutto per 3: servono le parentesi, 3(m + 10) = 121."},
+  {id:"er-05", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla", figura:REL.r05,
+   testo:"Quale formula esprime il perimetro p del triangolo isoscele in figura in funzione di a?", opzioni:["p = a + 3", "p = 3a", "p = 2a + 3", "p = 2(a + 3)"], giusta:2,
+   spiegazione:"Il triangolo ha due lati uguali lunghi a e la base lunga 3: p = a + a + 3 = 2a + 3."},
+  {id:"er-06", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Nel risolvere l'equazione della riga 1 è stato commesso un errore.\n(1)  −10x − 2 + 4x − 4 = 0\n(2)  −10x + 4x = 2 + 4\n(3)  6x = 6\n(4)  x = 6/6\n(5)  x = 1\nIn quale passaggio è stato commesso l'errore?",
+   opzioni:["Nel passaggio dalla riga 1 alla riga 2.", "Nel passaggio dalla riga 2 alla riga 3.", "Nel passaggio dalla riga 3 alla riga 4.", "Nel passaggio dalla riga 4 alla riga 5."], giusta:1,
+   spiegazione:"−10x + 4x fa −6x, non 6x: la riga 3 doveva essere −6x = 6, e quindi x = −1."},
+  {id:"er-07", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Ogni settimana Giorgio dedica allo studio (St) 5 ore in più rispetto alle ore dedicate allo sport (Sp). Quale espressione indica il numero di ore che Giorgio dedica allo studio?", opzioni:["St = 5 − Sp", "Sp = 5 − St", "St = Sp + 5", "Sp = St + 5"], giusta:2,
+   spiegazione:"Le ore di studio sono quelle di sport più 5: St = Sp + 5."},
+  {id:"er-08", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Quale equazione ha la stessa soluzione dell'equazione 2x − 6 = x − 8?", opzioni:["4(x − 2) = 3x − 10", "4x + 8 = 2x + 10", "7x + 12 = 6x + 14", "2(x − 6) = 2(x − 4)"], giusta:0,
+   spiegazione:"2x − 6 = x − 8 ha soluzione x = −2. Solo la prima ha la stessa: 4x − 8 = 3x − 10 → x = −2. Le altre danno x = 1, x = 2 e nessuna soluzione."},
+  {id:"er-09", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Nel risolvere l'equazione non è stato scritto il secondo passaggio.\nI.  5x + 3(12 − x) = 8x − 20 + x\nII.  …\nIII.  5x − 3x − 8x − x = −36 − 20\nIV.  −7x = −56\nV.  x = +8\nQuale equazione è il secondo passaggio?",
+   opzioni:["8x + 12 − x = 8x − 20 + x", "5x + 36 − 3x = 8x − 20 + x", "5x + 36 − x = 8x − 20 + x", "4x + 36 = 8x − 20 + x"], giusta:1,
+   spiegazione:"Il secondo passaggio toglie la parentesi: 3 · (12 − x) = 36 − 3x. Si ottiene 5x + 36 − 3x = 8x − 20 + x."},
+  {id:"er-10", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Se a = 2 e b = −3, qual è il valore dell'espressione 2a − 3b^2?", opzioni:["−5", "+31", "−14", "−23"], giusta:3,
+   spiegazione:"b² = (−3)² = 9. Quindi 2 · 2 − 3 · 9 = 4 − 27 = −23. Prima la potenza, poi la moltiplicazione."},
+  {id:"er-11", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Il triplo del prodotto tra il quadrato di 3x^3 e l'opposto di y è…", opzioni:["−27x⁶y", "27x⁶y", "−27x⁶y³", "−27x⁹y"], giusta:0,
+   spiegazione:"(3x³)² = 9x⁶; per l'opposto di y: 9x⁶ · (−y) = −9x⁶y; il triplo: −27x⁶y."},
+  {id:"er-12", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Il prodotto tra il quadrato del doppio di x e l'opposto della metà di y è…", opzioni:["xy^2", "2x^2y", "(1/2)x⁴y^2", "−2x^2y"], giusta:3,
+   spiegazione:"(2x)² = 4x²; l'opposto della metà di y è −y/2. 4x² · (−y/2) = −2x²y."},
+  {id:"er-13", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"La differenza fra 157 e il triplo di un numero è 31. Chiamato x il numero, quale equazione permette di risolvere il problema?", opzioni:["157 − 3x = 31", "3x − 31 = 157", "31 − 3x = 157", "3x − 157 = 31"], giusta:0,
+   spiegazione:"«La differenza fra 157 e il triplo di x»: si parte da 157 e si toglie 3x. 157 − 3x = 31."},
+  {id:"er-14", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Quale dei seguenti prodotti dà il trinomio x^2 + 3x − 4?", opzioni:["(x − 4)(x + 1)", "(x − 3)(x + 1)", "(x + 4)(x − 1)", "(x − 2)(x + 5)"], giusta:2,
+   spiegazione:"(x + 4)(x − 1) = x² − x + 4x − 4 = x² + 3x − 4. Cerca due numeri con prodotto −4 e somma +3: +4 e −1."},
+  {id:"er-15", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Quale delle seguenti equazioni non ha soluzioni (tra i numeri reali)?", opzioni:["x^2 + 1 = 0", "x^2 − 4 = 0", "x^2 = 9", "x^2 − 3 = 0"], giusta:0,
+   spiegazione:"x² + 1 = 0 vuol dire x² = −1, ma il quadrato di un numero non è mai negativo. Le altre hanno soluzioni: ±2, ±3, ±√3."},
+  {id:"er-16", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Se l = 4 quando k = 6 e m = 24, quale delle seguenti espressioni è vera?", opzioni:["l = m/k", "l = k/m", "l = km", "l = k + m", "l = m − k"], giusta:0,
+   spiegazione:"Prova i valori: m/k = 24/6 = 4. Le altre danno 0,25; 144; 30; 18."},
+  {id:"er-17", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Simone vuole trovare tre numeri pari consecutivi la cui somma sia 84. Scrive l'equazione x + (x + 2) + (x + 4) = 84. Che cosa rappresenta x?",
+   opzioni:["Il minore dei tre numeri pari.", "Il numero pari intermedio.", "Il maggiore dei tre numeri pari.", "La media dei tre numeri pari."], giusta:0,
+   spiegazione:"Gli altri due numeri sono x + 2 e x + 4, entrambi più grandi di x: x è il più piccolo (26, poi 28 e 30)."},
+  {id:"er-18", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Carla spende x euro per acquistare 3 bottiglie di succo di frutta. Qual è il prezzo in euro di una bottiglia?", opzioni:["x/3", "3/x", "3 + x", "3x"], giusta:0,
+   spiegazione:"La spesa totale si divide per il numero di bottiglie: x : 3."},
+  {id:"er-19", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Se y = 3x + 2, quale espressione esprime x in funzione di y?", opzioni:["x = (y − 2)/3", "x = (y + 2)/3", "x = y/3 − 2", "x = y/3 + 2"], giusta:0,
+   spiegazione:"Si toglie 2 da tutte e due le parti: y − 2 = 3x. Poi si divide per 3: x = (y − 2)/3."},
+  {id:"er-20", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"In un mercato 7 arance e 4 limoni costano 43 euro, mentre 11 arance e 12 limoni costano 79 euro. Chiamato x il costo di un'arancia e y il costo di un limone, quali due equazioni puoi usare per trovare x e y?",
+   opzioni:["7x + 11y = 43 e 4x + 12y = 79", "7x + 4y = 43 e 11x + 12y = 79", "7x + 4x = 43 e 11y + 12y = 79", "11x + 4y = 43 e 7x + 12y = 79"], giusta:1,
+   spiegazione:"Ogni frase diventa un'equazione: 7 arance (7x) più 4 limoni (4y) costano 43; 11 arance (11x) più 12 limoni (12y) costano 79."},
+  {id:"er-21", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"numero", giusta:11,
+   testo:"Se a + 2b = 5 e c = 3, qual è il valore di a + 2(b + c)?",
+   spiegazione:"a + 2(b + c) = a + 2b + 2c = 5 + 2 · 3 = 11. Non serve conoscere a e b separatamente."},
+  {id:"er-22", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Se a/b = 70, allora a/(2b) = …", opzioni:["35", "68", "72", "140"], giusta:0,
+   spiegazione:"Raddoppiando il denominatore il risultato si dimezza: 70 : 2 = 35."},
+  {id:"er-23", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Quale delle seguenti espressioni è uguale a 2x − 3y + 7x + 5y?", opzioni:["5x + 2y", "5x + 8y", "9x + 2y", "9x + 8y"], giusta:2,
+   spiegazione:"Si sommano i termini simili: 2x + 7x = 9x e −3y + 5y = 2y."},
+  {id:"er-24", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Quale tra le seguenti scritture è equivalente a 4x − x + 7y − 2y?", opzioni:["9", "9xy", "4 + 5y", "3x + 5y"], giusta:3,
+   spiegazione:"4x − x = 3x e 7y − 2y = 5y. 3x e 5y non sono simili: non si possono sommare."},
+  {id:"er-25", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Se a = 3 e b = −1, qual è il valore di 2a + 3(2 − b)?", opzioni:["15", "14", "13", "9"], giusta:0,
+   spiegazione:"2 · 3 + 3 · (2 − (−1)) = 6 + 3 · 3 = 6 + 9 = 15."},
+  {id:"er-26", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Il primo tubo è lungo x metri e il secondo tubo è lungo y volte il primo. Quanto è lungo il secondo tubo?", opzioni:["xy metri.", "x + y metri.", "x/y metri.", "y/x metri."], giusta:0,
+   spiegazione:"«y volte il primo» vuol dire moltiplicare x per y: xy metri."},
+  {id:"er-27", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"In Zedlandia il costo totale per spedire un pacco è dato da y = 4x + 30, dove x è il peso in grammi e y il costo in zed. Se hai 150 zed, quanti grammi puoi spedire?", opzioni:["630", "150", "120", "30"], giusta:3,
+   spiegazione:"150 = 4x + 30 → 4x = 120 → x = 30 grammi."},
+  {id:"er-28", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Quale delle seguenti scritture è uguale a 2(x + y) − (2x − y)?", opzioni:["3y", "y", "4x + 3y", "4x + 2y"], giusta:0,
+   spiegazione:"2x + 2y − 2x + y = 3y: il meno davanti alla parentesi cambia il segno di tutti i termini."},
+  {id:"er-29", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"2a^2 × 3a = …", opzioni:["5a^2", "5a^3", "6a^2", "6a^3"], giusta:3,
+   spiegazione:"Si moltiplicano i coefficienti (2 · 3 = 6) e si sommano gli esponenti di a (2 + 1 = 3): 6a³."},
+  {id:"er-30", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla", figura:REL.r30,
+   testo:"La tabella riporta una relazione tra x e y. Quale equazione esprime la relazione tra x e y?", opzioni:["y = x + 4", "y = x + 1", "y = 2x − 1", "y = 3x − 2"], giusta:2,
+   spiegazione:"Quando x aumenta di 1, y aumenta di 2: c'è 2x. Controlla: per x = 1, 2 · 1 − 1 = 1; per x = 5, 2 · 5 − 1 = 9."},
+  {id:"er-31", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla", figura:REL.r31,
+   testo:"Un listello di legno di 60 cm è stato tagliato in pezzi di lunghezza y e pezzi di lunghezza 3y per costruire la cornice in figura. Quale equazione permette di calcolare la lunghezza y?", opzioni:["12y = 60", "12y = 60y", "5y = 60", "3y^3 = 60"], giusta:0,
+   spiegazione:"La cornice ha 2 lati di 3y e 6 lati di y: 6y + 6y = 12y. Tutto il listello è 60 cm: 12y = 60, quindi y = 5 cm."},
+  {id:"er-32", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla", figura:REL.r32,
+   testo:"Osserva lo schema. Quale delle seguenti equazioni può rappresentarlo?", opzioni:["3 · 2x = 53", "x + 3x = 53", "2x + 3 = 53", "3 + x^2 = 53"], giusta:2,
+   spiegazione:"Il segmento lungo 53 è fatto di x, 3 e ancora x: x + 3 + x = 2x + 3 = 53."},
+  {id:"er-33", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"completa", giuste:["180", "300"],
+   testo:"Paola, quando corre, consuma 60 kcal per ogni chilometro percorso. Completa:\n1 km → 60 kcal\n3 km → ___ kcal\n5 km → ___ kcal",
+   spiegazione:"Ogni chilometro vale 60 kcal: 3 · 60 = 180 e 5 · 60 = 300."},
+  {id:"er-34", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Paola, quando corre, consuma 60 kcal per ogni chilometro. Se n indica il numero di chilometri, quale formula permette di calcolare quante kcal (k) consuma correndo?", opzioni:["k = 60 · n", "k = 60 : n", "k = n : 60", "k = n + 60 + 60"], giusta:0,
+   spiegazione:"Per ogni chilometro si aggiungono 60 kcal: k = 60 · n (le kcal sono direttamente proporzionali ai km)."},
+  {id:"er-35", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"completa", figura:REL.r33, giuste:["390", "450"],
+   testo:"Paola consuma 60 kcal al chilometro quando corre e 30 kcal al chilometro quando cammina. Oggi ha fatto 10 km: ha corso i primi 3 km, poi ha camminato per 5 km, poi ha corso di nuovo fino alla fine. Il grafico mostra le kcal consumate nei primi 8 km.\nQuante kcal ha consumato in tutto dopo 9 km? ___ kcal\nE dopo 10 km? ___ kcal",
+   spiegazione:"Dopo 8 km è a 330 kcal. Negli ultimi 2 km corre di nuovo: + 60 per ogni km. Al 9° km 330 + 60 = 390, al 10° km 390 + 60 = 450."},
+  {id:"er-36", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"completa", figura:REL.r34, giuste:["12", "7", "10", "11", "19", "38"],
+   testo:"Luisa usa 2 mollette per ogni telo; Giovanna accosta i teli e usa una molletta in comune tra due teli vicini, come in figura (2 teli: Luisa 4 mollette, Giovanna 3). Completa:\n6 teli: Luisa ___ mollette, Giovanna ___ mollette\n___ teli: Luisa 20 mollette, Giovanna ___ mollette\n___ teli: Luisa ___ mollette, Giovanna 20 mollette",
+   spiegazione:"Luisa usa 2 mollette per telo: 2n. Giovanna ne usa una in più dei teli: n + 1. Con 6 teli: 12 e 7. Luisa 20 → 10 teli → Giovanna 11. Giovanna 20 → 19 teli → Luisa 38."},
+  {id:"er-37", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla", figura:REL.r34,
+   testo:"Quale espressione rappresenta il numero di mollette usate da Giovanna per stendere n teli?", opzioni:["n − 1", "n + 1", "2n − 1", "n + 2"], giusta:1,
+   spiegazione:"Con 2 teli 3 mollette, con 3 teli 4, con 4 teli 5: sempre una in più dei teli, n + 1."},
+  {id:"er-38", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla", figura:REL.r34,
+   testo:"Giovanna e Luisa stendono lo stesso numero di teli. Giovanna usa x mollette. Quale espressione permette di calcolare il numero di mollette che usa Luisa?", opzioni:["(x − 1) · 2", "2x − 1", "x + 1", "x : 2 + 1"], giusta:0,
+   spiegazione:"Giovanna usa n + 1 = x mollette, quindi i teli sono x − 1. Luisa ne usa 2 per telo: (x − 1) · 2."},
+  {id:"er-39", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Sugli aerei si può telefonare pagando 7 euro per la connessione più 2 euro per ogni minuto. Quale espressione indica il costo c di una telefonata di m minuti?", opzioni:["c = 7 · m + 2", "c = 7 + 2 · m", "c = 7 · m + 2 · m", "c = (m + 7) · 2"], giusta:1,
+   spiegazione:"7 euro si pagano una volta sola; 2 euro si pagano per ogni minuto (2 · m): c = 7 + 2m."},
+  {id:"er-40", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Andrea ha il doppio dei libri di Roberto. Valerio ha sei libri più di Roberto. Se x indica il numero di libri di Roberto, quale espressione rappresenta il numero totale di libri dei tre ragazzi?", opzioni:["3x + 6", "3x + 8", "4x + 6", "5x + 6", "8x + 2"], giusta:2,
+   spiegazione:"Roberto x, Andrea 2x, Valerio x + 6. Totale: x + 2x + x + 6 = 4x + 6."},
+  {id:"er-41", classe:"3ª", ambito:"Numeri", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Due numeri a e b (con b diverso da 0) sono tali che a/b = 2. Scegli l'affermazione corretta.",
+   opzioni:["Se a è maggiore di 0, allora anche b deve essere maggiore di 0.", "a e b devono essere di segno opposto.", "Né a né b possono essere negativi.", "Se a è minore di 1, allora b è necessariamente negativo."], giusta:0,
+   spiegazione:"Il quoziente è positivo, quindi a e b hanno lo stesso segno: se a è positivo lo è anche b. Possono anche essere tutti e due negativi (−4 : −2 = 2); con a = 0,5 e b = 0,25 la D è falsa."},
+  {id:"er-42", classe:"3ª", ambito:"Numeri", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"L'insegnante chiede: «Prendiamo un numero naturale n. Il risultato di n(n − 1) è sempre pari, sempre dispari o a volte pari e a volte dispari?»\nRoberto: «Può essere sia pari che dispari, perché n è un numero qualsiasi».\nAngela: «È sempre dispari, perché n − 1 indica un numero dispari».\nIlaria: «È sempre pari, perché 3 × (3 − 1) fa 6, che è pari».\nChiara: «È sempre pari, perché n e (n − 1) sono numeri consecutivi e quindi uno dei due deve essere pari».\nChi ha ragione e dà la spiegazione corretta?", opzioni:["Roberto", "Angela", "Ilaria", "Chiara"], giusta:3,
+   spiegazione:"Di due numeri consecutivi uno è sempre pari, e un prodotto con un fattore pari è pari. Ilaria ha la risposta giusta ma un solo esempio non basta a dimostrarla."},
+  {id:"er-43", classe:"3ª", ambito:"Numeri", capitolo:"Equazioni e relazioni", tipo:"multipla",
+   testo:"Se a è un numero dispari, quale affermazione su 3(a + 1) è corretta?",
+   opzioni:["3(a + 1) è dispari, perché il triplo di un numero è dispari", "3(a + 1) è dispari, perché il prodotto di due numeri dispari è dispari", "3(a + 1) può essere pari o dispari, perché per esempio 3 × 2 = 6 e 3 × 5 = 15", "3(a + 1) è pari, perché (a + 1) è un numero pari"], giusta:3,
+   spiegazione:"Se a è dispari, a + 1 è pari; un numero moltiplicato per un pari dà sempre un pari."}
 ];
