@@ -577,6 +577,139 @@ const DATI = (() => {
   return fig;
 })();
 
+/* figure di insiemi e logica, formule e tabelle */
+const FT = (() => {
+  const INK = "#1E2A44", F = 'font-family="Nunito, Arial, sans-serif"', G1 = "#E6EBF2", G2 = "#C9D1DC", BLU = "#2F6FDE";
+  const svg = (w, h, et, dentro, minimo) => `<svg viewBox="0 0 ${w} ${h}" width="${w}"${minimo ? ` style="min-width:${minimo}px"` : ""} role="img" aria-label="${et}"><rect width="${w}" height="${h}" fill="#FFFFFF"/>${dentro}</svg>`;
+  /* gli attributi in "extra" sostituiscono quelli di base */
+  const lab = (x, y, s, size = 14, extra = "") => { const base = {"font-weight":"700", fill:INK, "text-anchor":"middle"};
+    for(const m of extra.matchAll(/([\w-]+)="([^"]*)"/g)) base[m[1]] = m[2];
+    return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" ${F} font-size="${size}" dominant-baseline="central" ${Object.entries(base).map(([k, v]) => `${k}="${v}"`).join(" ")}>${s}</text>`; };
+  const alone = 'stroke="#FFFFFF" stroke-width="4" paint-order="stroke"';
+  function tabella(righe, larg, et, {H = 28, HI = 30, fondi = {}, sx = [], minimo} = {}){
+    const W = larg.reduce((a, b) => a + b, 0), xs = larg.map((_, i) => larg.slice(0, i).reduce((a, b) => a + b, 0) + 1);
+    let y = 1, s = "";
+    righe.forEach((r, ri) => {
+      const h = ri === 0 ? HI : (Array.isArray(H) ? H[ri - 1] : H);
+      r.forEach((c, ci) => {
+        const fondo = fondi[ri + "," + ci] || (ri === 0 ? G1 : "#FFFFFF"), parti = String(c).split("\n");
+        const a = sx.includes(ci) && ri > 0, x = a ? xs[ci] + 8 : xs[ci] + larg[ci] / 2;
+        s += `<rect x="${xs[ci]}" y="${y}" width="${larg[ci]}" height="${h}" fill="${fondo}" stroke="${INK}" stroke-width="1.2"/>`
+          + parti.map((p, k) => lab(x, y + h / 2 + (k - (parti.length - 1) / 2) * 17, p, 13, (a ? 'text-anchor="start" ' : "") + (ri === 0 ? 'font-weight="800"' : 'font-weight="600"'))).join("");
+      });
+      y += h;
+    });
+    return svg(W + 2, y + 1, et, s, minimo);
+  }
+  const punto = (x, y, n, dx = 0, dy = -14) => `<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/>` + lab(x + dx, y + dy, n, 13, alone);
+  const ell = (cx, cy, rx, ry, col = INK, w = 2) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
+  const fig = {};
+
+  /* ===== insiemi e logica ===== */
+  fig.l01 = svg(380, 250, "Diagramma degli sport: tre cerchi calcio, pallavolo e nuoto dentro il rettangolo sport. Aldo è nella parte comune di calcio e pallavolo, fuori dal nuoto; Giacomo è solo nel nuoto; Giovanni è nel rettangolo ma fuori dai cerchi",
+    `<rect x="10" y="26" width="360" height="214" rx="20" fill="none" stroke="${INK}" stroke-width="2"/>` + lab(40, 14, "sport", 14)
+    + ell(115, 98, 72, 58) + ell(200, 98, 72, 58) + ell(170, 168, 70, 58) + lab(50, 38, "calcio", 13, alone) + lab(290, 40, "pallavolo", 13, alone) + lab(236, 214, "nuoto", 13, alone)
+    + punto(158, 80, "Aldo", 0, 17) + punto(160, 200, "Giacomo") + punto(318, 128, "Giovanni"));
+  fig.l02 = svg(420, 260, "Diagramma degli sport: il cerchio calcio è tutto dentro il cerchio nuoto; il cerchio danza si sovrappone al nuoto. Luca è nel calcio; Sara è nel nuoto fuori dal calcio; Dino è nella parte comune di nuoto e danza; Mary è solo nella danza",
+    lab(36, 14, "SPORT", 14, 'font-weight="800"') + ell(150, 140, 135, 100, "#E8B800", 3) + ell(295, 140, 105, 100, "#2F48D6", 3) + ell(110, 140, 62, 55, "#D9462B", 3)
+    + lab(150, 28, "NUOTO", 13, alone) + lab(300, 28, "DANZA", 13, alone) + lab(100, 72, "CALCIO", 13, alone)
+    + punto(110, 150, "Luca") + punto(185, 215, "Sara") + punto(240, 150, "Dino") + punto(340, 150, "Mary"));
+  fig.l03 = svg(300, 200, "Diagramma di Venn: l'insieme B è tutto dentro l'insieme A; A ha altri elementi fuori da B",
+    ell(150, 100, 135, 85) + ell(195, 115, 62, 50) + lab(30, 26, "A", 16) + lab(136, 64, "B", 16)
+    + [[60, 80], [95, 140], [110, 55], [115, 175], [200, 88], [178, 132], [222, 130]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/>`).join(""));
+  fig.l04 = svg(440, 170, "Bilancia a due piatti in equilibrio: a sinistra un peso da 1 kg e mezzo mattone, a destra un mattone intero",
+    `<path d="M60 92H380" stroke="${INK}" stroke-width="3"/><rect x="40" y="92" width="120" height="8" rx="4" fill="${G2}" stroke="${INK}" stroke-width="1.5"/><rect x="280" y="92" width="120" height="8" rx="4" fill="${G2}" stroke="${INK}" stroke-width="1.5"/>`
+    + `<path d="M220 100V140M190 140H250V160H190Z" fill="${G1}" stroke="${INK}" stroke-width="2"/><circle cx="220" cy="100" r="6" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>`
+    + `<path d="M58 92V62Q58 52 68 52H92Q102 52 102 62V92Z" fill="${G1}" stroke="${INK}" stroke-width="2"/><path d="M70 52V44H90V52" fill="none" stroke="${INK}" stroke-width="2"/>` + lab(80, 74, "1 kg", 13)
+    + `<rect x="118" y="44" width="26" height="48" fill="#E0A27A" stroke="${INK}" stroke-width="2"/><rect x="312" y="44" width="52" height="48" fill="#E0A27A" stroke="${INK}" stroke-width="2"/>`
+    + lab(131, 30, "½", 14) + lab(338, 30, "1 mattone", 13), 360);
+  fig.l05 = tabella([["Materia", "Numero di preferenze"], ["Musica", 26], ["Matematica", 18], ["Italiano", 13], ["Inglese", 8]], [130, 170], "Preferenze degli studenti della sezione musicale: musica 26, matematica 18, italiano 13, inglese 8", {sx: [0]});
+  { /* i sette diagrammi */
+    const D = [
+      [[-8, 0, 22, 38], [30, -18, 7, 15], [6, 26, 26, 10]],          // 1
+      [[0, -26, 24, 8], [0, 18, 32, 18], [0, 22, 7, 9]],             // 2
+      [[-10, 0, 22, 38], [12, -16, 26, 10], [12, 20, 26, 10]],       // 3
+      [[0, 0, 28, 42], [0, 0, 19, 31], [0, 0, 9, 18]],               // 4
+      [[-12, -8, 28, 16], [12, -2, 28, 16], [-4, 10, 28, 16]],       // 5
+      [[-22, 0, 17, 13], [18, -18, 20, 13], [18, 18, 20, 13]],       // 6
+      [[-10, 0, 32, 26], [-14, 0, 18, 15], [32, 0, 25, 17]]          // 7
+    ];
+    const W = 108;
+    fig.l08 = svg(W * 7 + 10, 150, "Sette diagrammi con tre insiemi. 1: due insiemi che si intersecano e uno separato. 2: un insieme separato e un insieme con dentro un altro insieme. 3: un insieme grande che ne interseca due separati tra loro. 4: tre insiemi uno dentro l'altro. 5: tre insiemi che si intersecano tutti. 6: tre insiemi separati. 7: un insieme dentro un altro, e un terzo che interseca solo quello esterno",
+      D.map((els, i) => { const cx = 10 + W * i + W / 2, cy = 62; return els.map(([dx, dy, rx, ry]) => ell(cx + dx, cy + dy, rx, ry, INK, 1.8)).join("") + lab(cx, 128, "Diagramma " + (i + 1), 12); }).join(""), 640); }
+
+  /* ===== formule e tabelle ===== */
+  fig.f01 = tabella([["Europa (E)", 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], ["USA (U)", 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]], [96, ...Array(10).fill(40)],
+    "Numeri delle scarpe: in Europa da 36 a 45, negli USA da 4 a 13 (36 corrisponde a 4, 37 a 5 e così via)", {HI: 30, fondi: {"1,0": G1}, minimo: 420});
+  { /* indice di massa corporea */
+    const X = h => 50 + (h - 150) * 7, Y = p => 290 - (p - 40) * 2.6, soglie = [18.5, 25, 30, 35, 40];
+    const curva = b => { const p = []; for(let h = 150; h <= 210; h += 2) p.push([X(h), Y(Math.min(130, b * (h / 100) ** 2))]); return p; };
+    const zone = [["sottopeso", "#AEB8C6"], ["peso forma", "#FFFFFF"], ["sovrappeso", "#EEF1F5"], ["leggera obesità", "#D5DBE4"], ["obesità", "#AEB8C6"], ["grave obesità", "#8A93A3"]];
+    let s = "";
+    const lim = [0, ...soglie, 99];
+    zone.forEach(([n, col], i) => { const giu = lim[i] ? curva(lim[i]) : [[X(150), Y(40)], [X(210), Y(40)]], su = lim[i + 1] < 99 ? curva(lim[i + 1]) : [[X(150), Y(130)], [X(210), Y(130)]];
+      const pts = [...giu, ...su.reverse()].map(([x, y]) => [x, Math.min(Y(40), Math.max(Y(130), y))]);
+      s += `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="${col}" stroke="none"/>`; });
+    for(let h = 150; h <= 210; h += 5) s += `<path d="M${X(h)} ${Y(40)}V${Y(130)}" stroke="#5A6680" stroke-width=".7" stroke-dasharray="3 3"/>` + lab(X(h), Y(40) + 14, h, 11);
+    for(let p = 40; p <= 130; p += 10) s += `<path d="M${X(150)} ${Y(p)}H${X(210)}" stroke="#5A6680" stroke-width=".7" stroke-dasharray="3 3"/>` + lab(X(150) - 16, Y(p), p, 11);
+    s += soglie.map(b => `<polyline points="${curva(b).map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${INK}" stroke-width="1.4"/>`).join("");
+    const nomi = [["sottopeso", 196, 54], ["peso forma", 195, 84], ["sovrappeso", 182, 90], ["leggera obesità", 170, 94], ["obesità", 163, 99], ["grave obesità", 158, 118]];
+    s += nomi.map(([n, h, p]) => lab(X(h), Y(p), n, 12, alone + ` font-weight="800" transform="rotate(-20 ${X(h).toFixed(1)} ${Y(p).toFixed(1)})"`)).join("");
+    fig.f03 = svg(500, 340, "Grafico dell'indice di massa corporea: in orizzontale l'altezza da 150 a 210 cm, in verticale il peso da 40 a 130 kg; le curve dividono le zone sottopeso, peso forma, sovrappeso, leggera obesità, obesità e grave obesità",
+      s + `<rect x="${X(150)}" y="${Y(130)}" width="${X(210) - X(150)}" height="${Y(40) - Y(130)}" fill="none" stroke="${INK}" stroke-width="1.6"/>` + lab((X(150) + X(210)) / 2, 330, "Altezza (cm)", 12) + lab(14, (Y(40) + Y(130)) / 2, "Peso (kg)", 12, 'transform="rotate(-90 14 ' + ((Y(40) + Y(130)) / 2) + ')"'), 420); }
+  fig.f04 = tabella([["", "Eurostar 856", "Eurostar 945"], ["Roma", "8:30", "10:45"], ["Firenze", "10:14", "?"], ["Bologna", "11:16", "13:31"], ["Milano", "13:04", "15:19"]], [100, 120, 120],
+    "Orari dei treni: Eurostar 856 parte da Roma alle 8:30, è a Firenze alle 10:14, a Bologna alle 11:16, a Milano alle 13:04; Eurostar 945 parte da Roma alle 10:45, a Firenze non si sa, a Bologna alle 13:31, a Milano alle 15:19", {sx: [0], fondi: {"1,0": G1, "2,0": G1, "3,0": G1, "4,0": G1}});
+  { /* i quattro grafici del cinema */
+    const graf = (ox, oy, f, n) => { const X = v => ox + 30 + v * 15, Y = v => oy + 130 - v * 1.7; let s = `<rect x="${ox}" y="${oy}" width="230" height="170" fill="#FFFFFF" stroke="${INK}" stroke-width="1.2"/>`;
+      for(let v = 0; v <= 70; v += 10) s += `<path d="M${X(0)} ${Y(v)}H${X(12)}" stroke="#D5DBE4" stroke-width="1"/>` + lab(X(0) - 12, Y(v), v, 10);
+      for(let k = 0; k <= 12; k += 2) s += lab(X(k), Y(0) + 11, k, 10);
+      s += `<path d="M${X(0)} ${Y(0)}H${X(12)}M${X(0)} ${Y(0)}V${Y(72)}" stroke="${INK}" stroke-width="1.5"/>`;
+      for(let k = 0; k <= 10; k++) s += `<rect x="${X(k) - 3}" y="${Y(f(k)) - 3}" width="6" height="6" transform="rotate(45 ${X(k)} ${Y(f(k))})" fill="${INK}"/>`;
+      return s + lab(ox + 115, oy + 158, "Grafico " + n, 13, 'font-weight="800"') + lab(X(0) + 9, oy + 9, "S", 11, 'font-style="italic"') + lab(X(12) + 4, Y(0) - 10, "n", 11, 'font-style="italic"'); };
+    fig.f05 = svg(480, 360, "Quattro grafici del costo S al variare del numero n di spettacoli. Grafico 1: parte da 12 e cresce sempre più piano. Grafico 2: resta sempre a 12. Grafico 3: parte da 0 e cresce di 5 a ogni spettacolo. Grafico 4: parte da 12 e cresce di 5 a ogni spettacolo",
+      graf(5, 5, k => 12 + 11 * Math.sqrt(k) * 1.0, 1) + graf(245, 5, () => 12, 2) + graf(5, 185, k => 5 * k, 3) + graf(245, 185, k => 12 + 5 * k, 4), 420); }
+  { /* la forbice da potare */
+    fig.f06 = svg(420, 170, "Schema di una forbice da potare: le lame sono corte, a sinistra del perno fisso; i manici sono molto lunghi. L è la distanza tra il perno e il punto di taglio, M la distanza tra il perno e l'impugnatura",
+      `<path d="M30 70Q50 40 92 66L100 74Q60 70 30 70Z" fill="#5A6680" stroke="${INK}" stroke-width="1.5"/><path d="M30 78Q60 88 92 80L100 74Q60 96 30 78Z" fill="#8A93A3" stroke="${INK}" stroke-width="1.5"/>`
+      + `<path d="M100 74L380 24M100 74L380 124" stroke="#AEB8C6" stroke-width="10" stroke-linecap="round"/><path d="M330 33L390 22M330 115L390 126" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>`
+      + `<circle cx="100" cy="74" r="6" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>` + lab(100, 100, "perno fisso", 12, alone)
+      + `<path d="M48 140H100M100 140H360" stroke="${INK}" stroke-width="1.4"/><path d="M48 134V146M100 134V146M360 134V146" stroke="${INK}" stroke-width="1.4"/>` + lab(74, 156, "L", 14, 'font-style="italic"') + lab(230, 156, "M", 14, 'font-style="italic"'), 340); }
+  fig.f07 = tabella([["km", "Nome casello"], ["0", "Firenze-Peretola"], ["4,2", "Firenze Ovest"], ["9", "Prato Est"], ["16,8", "Prato Ovest"], ["27,4", "Pistoia"], ["39", "Montecatini Terme"], ["46,4", "Chiesina Uzzanese"], ["49,3", "Altopascio"], ["57,2", "Capannori"], ["66", "Lucca"], ["81", "Pisa Nord"]], [70, 180],
+    "Caselli dell'autostrada A11 con la distanza da Firenze-Peretola: Firenze Ovest 4,2 km, Prato Est 9, Prato Ovest 16,8, Pistoia 27,4, Montecatini Terme 39, Chiesina Uzzanese 46,4, Altopascio 49,3, Capannori 57,2, Lucca 66, Pisa Nord 81", {sx: [1], H: 26});
+  fig.f09 = tabella([["", "City car", "Economica", "Automatica"], ["Prezzo per una settimana", "207,65 €", "213,24 €", "231,14 €"], ["GPS", "14,50 € al giorno", "15,40 € al giorno", "17,00 € al giorno"],
+    ["Seggiolino per un bambino", "non si può\nmontare", "7,30 € al giorno", "7,30 € al giorno"], ["Portascì", "39,80 € per\ntutto il noleggio", "39,80 € per\ntutto il noleggio", "45 € per\ntutto il noleggio"], ["Assicurazione aggiuntiva", "8,40 € al giorno", "9,00 € al giorno", "9,50 € al giorno"]],
+    [130, 130, 130, 130], "Offerte di noleggio. Prezzo per una settimana: city car 207,65 euro, economica 213,24, automatica 231,14. GPS al giorno: 14,50, 15,40, 17,00. Seggiolino al giorno: non si può montare, 7,30, 7,30. Portascì per tutto il noleggio: 39,80, 39,80, 45. Assicurazione aggiuntiva al giorno: 8,40, 9,00, 9,50",
+    {HI: 30, H: [42, 30, 42, 42, 42], fondi: {"1,0": G1, "2,0": G1, "3,0": G1, "4,0": G1, "5,0": G1}, minimo: 460}).replace(/>Prezzo per una settimana</, ">Prezzo settimana<").replace(/>Seggiolino per un bambino</, ">Seggiolino<").replace(/>Assicurazione aggiuntiva</, ">Assicurazione<");
+  { /* la piscina */
+    const X = n => 60 + n * 12, Y = c => 280 - c * 1.6; let s = "";
+    for(let n = 0; n <= 30; n += 5) s += `<path d="M${X(n)} ${Y(0)}V${Y(160)}" stroke="#D5DBE4" stroke-width="1"/>` + lab(X(n), Y(0) + 14, n, 11);
+    for(let c = 0; c <= 160; c += 20) s += `<path d="M${X(0)} ${Y(c)}H${X(30)}" stroke="#D5DBE4" stroke-width="1"/>` + lab(X(0) - 16, Y(c), c, 11);
+    s += `<path d="M${X(0)} ${Y(0)}H${X(30)}M${X(0)} ${Y(0)}V${Y(165)}" stroke="${INK}" stroke-width="1.8"/><path d="M${X(0)} ${Y(0)}L${X(30)} ${Y(150)}" stroke="${INK}" stroke-width="3"/><path d="M${X(0)} ${Y(75)}H${X(30)}" stroke="${BLU}" stroke-width="3" stroke-dasharray="10 6"/>`
+      + `<rect x="${X(21)}" y="${Y(152)}" width="74" height="22" fill="#FFFFFF" stroke="${INK}" stroke-width="1.2"/>` + lab(X(21) + 37, Y(152) + 11, "retta 1", 12)
+      + `<rect x="${X(23)}" y="${Y(68)}" width="74" height="22" fill="#FFFFFF" stroke="${BLU}" stroke-width="1.2"/>` + lab(X(23) + 37, Y(68) + 11, "retta 2", 12, `fill="${BLU}"`)
+      + lab((X(0) + X(30)) / 2, 312, "numero di ingressi", 12) + lab(16, (Y(0) + Y(160)) / 2, "costo totale (euro)", 12, 'transform="rotate(-90 16 ' + ((Y(0) + Y(160)) / 2) + ')"');
+    fig.f10 = svg(460, 324, "Grafico delle offerte della piscina: la retta 1 parte da 0 e sale fino a 150 euro con 30 ingressi; la retta 2, tratteggiata, resta sempre a 75 euro", s, 380); }
+  { /* gli stipendi */
+    const tabA = tabella([["Anno", "Stipendio annuo\nin euro"], ["1°", "34 000"], ["2°", "34 500"], ["3°", "35 500"], ["4°", "37 000"], ["dal 5°", "+1 500 euro\nall'anno"]], [70, 130], "", {HI: 42, H: [26, 26, 26, 26, 42]});
+    const X = a => 290 + a * 20, Y = v => 240 - v * 4; let g = "";
+    for(let a = 1; a <= 11; a++) g += `<path d="M${X(a)} ${Y(0)}V${Y(50)}" stroke="#D5DBE4" stroke-width="1"/>` + lab(X(a), Y(0) + 13, a + "°", 10);
+    for(let v = 0; v <= 50; v += 5) g += `<path d="M${X(0)} ${Y(v)}H${X(11.5)}" stroke="#D5DBE4" stroke-width="1"/>` + lab(X(0) - 12, Y(v), v, 10);
+    g += `<path d="M${X(0)} ${Y(0)}H${X(11.5)}M${X(0)} ${Y(0)}V${Y(51)}" stroke="${INK}" stroke-width="1.6"/><path d="M${X(1)} ${Y(30)}L${X(10)} ${Y(45)}" stroke="${BLU}" stroke-width="3" stroke-dasharray="6 4"/>`
+      + lab(X(6), Y(0) + 30, "Anno", 12) + lab(X(0) + 4, Y(51) - 10, "migliaia di euro", 11, 'text-anchor="start"');
+    fig.f11 = svg(540, 290, "Azienda A: tabella con lo stipendio annuo, 34 000 euro il 1° anno, 34 500 il 2°, 35 500 il 3°, 37 000 il 4°, poi 1 500 euro in più ogni anno. Azienda B: grafico che cresce in modo regolare da 30 mila euro il 1° anno a 45 mila euro il 10° anno",
+      lab(105, 14, "Azienda A", 14, 'font-weight="800"') + `<g transform="translate(5 30)">${tabA.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>` + lab(470, 14, "Azienda B", 14, 'font-weight="800"') + g, 440); }
+  fig.f12 = tabella([["Volo", "Partenza", "Arrivo", "Prezzo ($)"], ["Z1", "Atlanta", "Chicago", "145,99"], ["Z2", "Atlanta", "Denver", "130,49"], ["Z3", "Atlanta", "Dallas", "171,35"], ["Z4", "Atlanta", "Toronto", "200,01"],
+    ["Z5", "Chicago", "Los Angeles", "101,99"], ["Z6", "Denver", "Los Angeles", "71,50"], ["Z7", "Dallas", "Los Angeles", "90,99"], ["Z8", "Toronto", "Los Angeles", "50,00"]], [50, 90, 110, 90],
+    "Voli: Z1 Atlanta-Chicago 145,99 dollari, Z2 Atlanta-Denver 130,49, Z3 Atlanta-Dallas 171,35, Z4 Atlanta-Toronto 200,01, Z5 Chicago-Los Angeles 101,99, Z6 Denver-Los Angeles 71,50, Z7 Dallas-Los Angeles 90,99, Z8 Toronto-Los Angeles 50,00");
+  fig.f13 = tabella([["Contratto", "Importo fisso\nmensile", "Minuto diurno\n(8-18)", "Minuto notturno\n(18-8)", "Minuti gratis\nal mese"], ["A", "20 zed", "3 zed", "1 zed", "180"], ["B", "15 zed", "2 zed", "2 zed", "120"]],
+    [80, 100, 110, 120, 100], "Contratti telefonici. A: 20 zed al mese, 3 zed al minuto di giorno, 1 zed di notte, 180 minuti gratis. B: 15 zed al mese, 2 zed al minuto di giorno e di notte, 120 minuti gratis", {HI: 44, minimo: 420});
+  fig.f14 = tabella([["Intervallo", "Tempo di raffreddamento"], ["95 °C → 90 °C", "2 minuti e 10 secondi"], ["90 °C → 85 °C", "3 minuti e 19 secondi"], ["85 °C → 80 °C", "4 minuti e 48 secondi"], ["80 °C → 75 °C", "6 minuti e 55 secondi"], ["75 °C → 70 °C", "9 minuti e 43 secondi"]], [130, 190],
+    "Tempi di raffreddamento ogni 5 gradi: da 95 a 90 gradi 2 minuti e 10 secondi, poi 3 minuti e 19 secondi, 4 minuti e 48 secondi, 6 minuti e 55 secondi, 9 minuti e 43 secondi");
+  fig.f16 = tabella([["Linea A", "Linea B", "Linea C"], ["13:07", "13:10", "13:05"], ["13:22", "13:30", "13:35"], ["13:37", "13:50", ""], ["13:52", "", ""]], [100, 100, 100],
+    "Orari degli autobus alla fermata. Linea A: 13:07, 13:22, 13:37, 13:52. Linea B: 13:10, 13:30, 13:50. Linea C: 13:05, 13:35");
+  return fig;
+})();
+
 const QUESITI = [
   /* ===== Numeri relativi · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
   {id:"nr-01", classe:"3ª", ambito:"Numeri", capitolo:"Numeri relativi", tipo:"multipla",
@@ -1161,5 +1294,152 @@ const QUESITI = [
    spiegazione:"Nella colonna «Italiano voto 5» ci sono 0 + 2 + 2 + 0 = 4 alunni su 40: 4/40 = 1/10."},
   {id:"pr-32", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
    testo:"In un sacchetto ci sono solo 4 palline blu. Quante palline verdi si devono aggiungere perché la probabilità di estrarre una pallina verde sia 2/3?", opzioni:["2", "12", "6", "8"], giusta:3,
-   spiegazione:"Con 8 verdi le palline sono 12 e le verdi 8: 8/12 = 2/3. Le verdi devono essere il doppio delle blu."}
+   spiegazione:"Con 8 verdi le palline sono 12 e le verdi 8: 8/12 = 2/3. Le verdi devono essere il doppio delle blu."},
+  /* ===== Insiemi e logica · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
+  {id:"lo-01", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Insiemi e logica", tipo:"multipla", figura:FT.l01,
+   testo:"Relativamente al diagramma, che cosa si può affermare?",
+   opzioni:["Aldo pratica meno sport di Giacomo e Giovanni non fa nessuno sport", "Aldo, Giovanni e Giacomo giocano nella stessa squadra", "Aldo e Giacomo giocano a calcio, Giovanni no", "Aldo pratica più sport di Giacomo"], giusta:3,
+   spiegazione:"Aldo è nella parte comune di calcio e pallavolo: fa 2 sport. Giacomo è solo nel nuoto: 1 sport. Giovanni è nell'insieme «sport» ma in nessuno dei tre cerchi: fa uno sport diverso da questi."},
+  {id:"lo-02", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Insiemi e logica", tipo:"multipla", figura:FT.l02,
+   testo:"Osserva il diagramma. Che cosa puoi affermare?", opzioni:["Mary gioca a calcio.", "Dino gioca a calcio.", "Sara fa danza.", "Luca fa nuoto."], giusta:3,
+   spiegazione:"Il cerchio del calcio è tutto dentro quello del nuoto: chi gioca a calcio fa anche nuoto, quindi Luca fa nuoto. Mary fa solo danza, Dino fa nuoto e danza, Sara fa solo nuoto."},
+  {id:"lo-03", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Insiemi e logica", tipo:"multipla", figura:FT.l03,
+   testo:"Quale affermazione è vera relativamente al diagramma di Venn?",
+   opzioni:["Ogni elemento di A appartiene a B", "Ogni elemento di B appartiene ad A", "Ogni elemento che non appartiene ad A appartiene a B", "Ogni elemento di B non appartiene ad A"], giusta:1,
+   spiegazione:"B è tutto dentro A: B è un sottoinsieme di A, quindi ogni elemento di B è anche di A. Non vale il contrario: A ha elementi fuori da B."},
+  {id:"lo-04", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Insiemi e logica", tipo:"multipla", figura:FT.l04,
+   testo:"Gli oggetti sulla bilancia sono in equilibrio. Sul piatto di sinistra ci sono un peso di 1 kg e metà mattone; sul piatto di destra un mattone. Qual è il peso del mattone?", opzioni:["0,5 kg", "1 kg", "2 kg", "3 kg"], giusta:2,
+   spiegazione:"Togliendo mezzo mattone da tutti e due i piatti resta in equilibrio: 1 kg = mezzo mattone. Il mattone intero pesa 2 kg."},
+  {id:"lo-05", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Insiemi e logica", tipo:"multipla", figura:FT.l05,
+   testo:"Sara chiede agli studenti della sezione musicale della sua scuola qual è la loro materia preferita, e conclude che la musica è la materia preferita dagli studenti di tutta la scuola. Quale motivazione spiega meglio perché la conclusione potrebbe NON essere valida?",
+   opzioni:["Sara non ha distinto le preferenze dei maschi da quelle delle femmine.", "Sara avrebbe dovuto intervistare solo gli studenti di terza media.", "Gli studenti intervistati non sono rappresentativi di tutti gli studenti della scuola.", "Gli studenti sono stati intervistati solo una volta."], giusta:2,
+   spiegazione:"Chi frequenta la sezione musicale ama la musica più degli altri: il campione non rappresenta tutta la scuola, quindi non si può allargare la conclusione."},
+  {id:"lo-06", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Insiemi e logica", tipo:"multipla",
+   testo:"Dati gli insiemi A = {23, 24, 25} e B = {24, 25, 26}, qual è l'insieme unione di A e B?", opzioni:["{23, 24, 25}", "{24, 25}", "{23, 24, 25, 26}", "{24, 25, 26}"], giusta:2,
+   spiegazione:"L'unione contiene tutti gli elementi che stanno in A o in B, ciascuno una volta sola: {23, 24, 25, 26}."},
+  {id:"lo-07", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Insiemi e logica", tipo:"multipla",
+   testo:"Dati gli insiemi A = {6, 7, 8} e B = {7, 8, 9}, qual è l'insieme intersezione di A e B?", opzioni:["Un insieme vuoto", "{7, 8}", "{6, 7, 8, 9}", "{7, 8, 9}"], giusta:1,
+   spiegazione:"L'intersezione contiene solo gli elementi che stanno sia in A sia in B: 7 e 8."},
+  {id:"lo-08", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Insiemi e logica", tipo:"multipla", figura:FT.l08,
+   testo:"Quale diagramma rappresenta la relazione tra gli insiemi: primule, sassi, fiori?", opzioni:["Diagramma 4", "Diagramma 5", "Diagramma 2", "Diagramma 1"], giusta:2,
+   spiegazione:"Le primule sono fiori: l'insieme delle primule sta dentro quello dei fiori. I sassi non hanno niente in comune con loro: sono un insieme separato. È il diagramma 2."},
+  {id:"lo-09", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Insiemi e logica", tipo:"multipla", figura:FT.l08,
+   testo:"Quale diagramma rappresenta la relazione tra gli insiemi: persone di colore, ingegneri, olandesi?", opzioni:["Diagramma 3", "Diagramma 1", "Diagramma 6", "Diagramma 5"], giusta:3,
+   spiegazione:"Ci possono essere ingegneri olandesi, olandesi di colore, ingegneri di colore e anche ingegneri olandesi di colore: i tre insiemi si intersecano tutti. È il diagramma 5."},
+
+  /* ===== Formule e tabelle · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
+  {id:"ft-01", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f01, giusta:36,
+   testo:"In Europa i numeri delle scarpe corrispondono circa ai 3/2 della lunghezza del piede in cm. Negli USA i numeri sono diversi, come nella tabella. Giorgio ha il piede lungo 24 cm. Quale numero di scarpe dovrà comprare in Italia?",
+   spiegazione:"I 3/2 di 24: 24 : 2 · 3 = 36."},
+  {id:"ft-02", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f01, giusta:26, unita:"cm",
+   testo:"John porta scarpe numero 7, misura USA. Qual è all'incirca la lunghezza del suo piede? (In Europa il numero è circa i 3/2 della lunghezza del piede in cm.)",
+   spiegazione:"Dalla tabella il 7 USA corrisponde al 39 europeo. Il numero è i 3/2 del piede, quindi il piede è i 2/3 del numero: 39 : 3 · 2 = 26 cm."},
+  {id:"ft-03", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f01,
+   testo:"Quale relazione permette di passare dal numero di scarpe USA (U) al numero europeo (E)?", opzioni:["E = U + 32", "E = 9U", "E = U − 32", "E = 3/2 · U"], giusta:0,
+   spiegazione:"In ogni colonna il numero europeo è 32 più di quello USA: 4 + 32 = 36, 13 + 32 = 45."},
+  {id:"ft-04", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
+   testo:"La formula L = L₀ + K · P dà la lunghezza L di una molla quando le si appende il peso P. L₀ è la lunghezza «a riposo» in cm; K dice di quanti cm si allunga la molla per ogni unità di peso. Quale formula si adatta meglio a «una molla molto corta e molto dura (cioè molto resistente alla trazione)»?",
+   opzioni:["L = 10 + 0,5 · P", "L = 10 + 7 · P", "L = 80 + 0,5 · P", "L = 80 + 7 · P"], giusta:0,
+   spiegazione:"Molto corta: L₀ piccola, 10 cm. Molto dura: si allunga poco, quindi K piccolo, 0,5."},
+  {id:"ft-05", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
+   testo:"L'Indice di Massa Corporea si calcola con la formula IMC = peso : altezza^2 (peso in kg, altezza in metri). Carlo pesa 70 kg ed è alto 1,8 m. Qual è il suo Indice di Massa Corporea?", opzioni:["circa 3,8", "circa 19,4", "circa 21,6", "circa 38,9"], giusta:2,
+   spiegazione:"1,8² = 3,24. 70 : 3,24 ≈ 21,6."},
+  {id:"ft-06", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f03,
+   testo:"Carlo è alto 180 cm e pesa 70 kg. In quale zona del grafico si colloca?", opzioni:["Sottopeso", "Peso forma", "Sovrappeso", "Leggera obesità"], giusta:1,
+   spiegazione:"Sul grafico: sali dai 180 cm fino ai 70 kg. Il punto cade nella fascia bianca del peso forma (che a 180 cm va da circa 60 a circa 81 kg)."},
+  {id:"ft-07", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f03,
+   testo:"Luigi è alto 1,65 m e in base al grafico è in sovrappeso. Quale potrebbe essere il peso di Luigi?", opzioni:["Quasi 90 kg", "Compreso tra 70 e 80 kg", "Circa 60 kg", "Poco più di 50 kg"], giusta:1,
+   spiegazione:"A 165 cm la fascia del sovrappeso va da circa 68 a circa 82 kg: tra 70 e 80 kg ci siamo. 90 kg è già obesità, 60 e 50 kg sono peso forma."},
+  {id:"ft-08", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f04,
+   testo:"Nella tabella ci sono gli orari di due treni Eurostar da Roma a Milano. A che ora arriva a Firenze l'Eurostar 945, se viaggia alla stessa velocità dell'Eurostar 856?", opzioni:["12:14", "12:29", "12:31", "12:45"], giusta:1,
+   spiegazione:"L'856 impiega da Roma a Firenze 1 ora e 44 minuti (8:30 → 10:14). Il 945 parte alle 10:45: 10:45 + 1:44 = 12:29. Controllo: da Firenze a Bologna l'856 impiega 62 minuti, e 12:29 + 62 minuti = 13:31, proprio l'orario del 945 a Bologna."},
+  {id:"ft-09", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"completa", giuste:["17", "22", "27", "32", "37"],
+   testo:"Paolo compra una tessera del cinema da 12 euro, con la quale ogni biglietto costa solo 5 euro. Completa la tabella: n è il numero di spettacoli, S il costo totale (tessera e biglietti) in euro.\nn = 0 → S = 12\nn = 1 → S = ___\nn = 2 → S = ___\nn = 3 → S = ___\nn = 4 → S = ___\nn = 5 → S = ___",
+   spiegazione:"A ogni spettacolo si aggiungono 5 euro: 12, 17, 22, 27, 32, 37."},
+  {id:"ft-10", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
+   testo:"Con la tessera del cinema da 12 euro ogni biglietto costa 5 euro. Quale formula dà il costo totale S al variare del numero n di spettacoli?", opzioni:["S = 12 + 5n", "S = 12 + 5", "S = 12 + n", "S = 12n + 5n"], giusta:0,
+   spiegazione:"La tessera si paga una volta (12), i biglietti 5 euro ciascuno (5 · n): S = 12 + 5n."},
+  {id:"ft-11", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f05,
+   testo:"Quale grafico rappresenta come varia il costo totale S (tessera da 12 euro e biglietti da 5 euro) al variare del numero n di spettacoli?", opzioni:["Grafico 1", "Grafico 2", "Grafico 3", "Grafico 4"], giusta:3,
+   spiegazione:"Con 0 spettacoli si pagano già 12 euro, poi si sale di 5 a ogni spettacolo, sempre allo stesso modo: i punti partono da 12 e stanno su una retta. È il grafico 4."},
+  {id:"ft-12", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f06,
+   testo:"Tagliando con una forbice si esercita una forza S, mentre l'oggetto oppone una resistenza T. La forza si calcola con S = (L · T) : M, dove L è la distanza tra il perno e il punto di taglio, M la distanza tra il perno e l'impugnatura. Quale formula descrive meglio la forbice da potare in figura, con le lame corte e i manici lunghi?",
+   opzioni:["S = (7 · T) : 1", "S = (1 · T) : 7", "S = (2 · T) : 4", "S = (4 · T) : 2"], giusta:1,
+   spiegazione:"In questa forbice L (le lame) è molto più corto di M (i manici): L = 1 e M = 7. Così S è solo 1/7 di T: si taglia un ramo con poca forza."},
+  {id:"ft-13", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
+   testo:"Con la formula della forbice S = (L · T) : M, a quale forbice corrisponde S = (10 · T) : 5?",
+   opzioni:["Una forbice con le lame molto corte, affilate e l'impugnatura molto robusta", "Una forbice con le lame lunghe come la distanza fra il perno fisso e l'impugnatura", "Una forbice con le lame più lunghe della distanza fra il perno fisso e l'impugnatura", "Una forbice con le lame più corte della distanza fra il perno fisso e l'impugnatura"], giusta:2,
+   spiegazione:"L = 10 e M = 5: la distanza delle lame (L) è il doppio di quella dell'impugnatura (M). Le lame sono più lunghe."},
+  {id:"ft-14", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f07,
+   testo:"La tabella riporta la distanza in km dei caselli dell'autostrada A11 dal casello di Firenze-Peretola. Quali sono i due caselli più vicini fra loro?",
+   opzioni:["Firenze-Peretola – Firenze Ovest", "Chiesina Uzzanese – Altopascio", "Firenze Ovest – Prato Est", "Altopascio – Capannori"], giusta:1,
+   spiegazione:"Si calcolano le differenze: 4,2; 4,8 (Firenze Ovest – Prato Est); 49,3 − 46,4 = 2,9 (Chiesina – Altopascio); 7,9 (Altopascio – Capannori). La più piccola è 2,9 km."},
+  {id:"ft-15", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f07, giusta:49.2, unita:"km",
+   testo:"Un automobilista entra in autostrada a Lucca ed esce al casello di Prato Ovest. Qual è la distanza tra i due caselli?",
+   spiegazione:"Lucca è a 66 km, Prato Ovest a 16,8 km da Firenze-Peretola: 66 − 16,8 = 49,2 km."},
+  {id:"ft-16", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f07,
+   testo:"Giovanni ha percorso tutta l'autostrada A11 (81 km) a una velocità media di 100 km/h. Quanto è durato il viaggio?", opzioni:["Circa un'ora e un quarto", "Circa un'ora", "Circa tre quarti d'ora", "Circa mezz'ora"], giusta:2,
+   spiegazione:"Tempo = 81 : 100 = 0,81 ore, cioè circa 49 minuti: la risposta più vicina è tre quarti d'ora (45 minuti)."},
+  {id:"ft-17", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
+   testo:"Quale delle seguenti è una formula inversa di a = 2b + 1?", opzioni:["b = 2a − 1", "b = (1/2)a − 1", "b = (a − 1) : 2", "b = a − 1/2"], giusta:2,
+   spiegazione:"Si toglie 1: a − 1 = 2b. Poi si divide per 2: b = (a − 1) : 2."},
+  {id:"ft-18", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f09, giusta:423.24, unita:"euro",
+   testo:"La famiglia Rossi (due adulti e due bambini di 3 e 5 anni) noleggia per una settimana un'auto Modello Economica con GPS e i seggiolini per i due bambini. Quanto spende in tutto?",
+   spiegazione:"Auto: 213,24. GPS: 15,40 · 7 = 107,80. Seggiolini: 7,30 · 7 · 2 = 102,20. Totale: 213,24 + 107,80 + 102,20 = 423,24 euro."},
+  {id:"ft-19", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f09, giusta:102.2, unita:"euro",
+   testo:"Quanto spende la famiglia Rossi per il noleggio dei seggiolini dei due bambini (Modello Economica, una settimana)?",
+   spiegazione:"7,30 euro al giorno per 7 giorni per 2 seggiolini: 7,30 · 7 · 2 = 102,20 euro."},
+  {id:"ft-20", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f10,
+   testo:"La piscina ACQUADOLCE offre un abbonamento mensile da 75 euro (offerta A) oppure un biglietto da 5 euro per ogni ingresso (offerta B). Quale retta del grafico descrive l'offerta A?",
+   opzioni:["La retta 1, perché sale a ogni ingresso", "La retta 2, perché il costo resta sempre 75 euro", "La retta 1, perché parte da 0", "La retta 2, perché è tratteggiata"], giusta:1,
+   spiegazione:"Con l'abbonamento si pagano 75 euro qualunque sia il numero di ingressi: è la retta orizzontale, la retta 2. La retta 1 è l'offerta B: 5 euro per ogni ingresso."},
+  {id:"ft-21", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f10, giusta:15, unita:"ingressi",
+   testo:"Con quanti ingressi in un mese le due offerte della piscina (75 euro di abbonamento, oppure 5 euro a ingresso) si equivalgono?",
+   spiegazione:"Le rette si incontrano dove 5 · n = 75, cioè n = 15 ingressi."},
+  {id:"ft-22", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f10, giusta:25, unita:"euro",
+   testo:"Se in un mese si va in piscina 20 volte, quanto si risparmia facendo l'abbonamento mensile da 75 euro invece di pagare 5 euro a ingresso?",
+   spiegazione:"Senza abbonamento: 20 · 5 = 100 euro. Con l'abbonamento: 75 euro. Si risparmiano 25 euro."},
+  {id:"ft-23", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"completa", figura:FT.f11, giuste:["6", "7"],
+   testo:"Il padre di Silvia riceve due proposte di lavoro. La tabella mostra come cresce lo stipendio annuo offerto dall'azienda A, il grafico quello dell'azienda B. In quale anno guadagnerà 40 000 euro?\nAzienda A: nel ___° anno\nAzienda B: nel ___° anno",
+   spiegazione:"Azienda A: 37 000 nel 4° anno, poi + 1 500: 38 500 nel 5°, 40 000 nel 6°. Azienda B: sul grafico la linea arriva a 40 (migliaia) nel 7° anno."},
+  {id:"ft-24", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f11,
+   testo:"Se il padre di Silvia vuole lavorare nell'azienda per dieci anni, quale proposta è più conveniente?",
+   opzioni:["L'azienda A, perché in dieci anni guadagna in tutto di più", "L'azienda B, perché al 10° anno lo stipendio è più alto", "L'azienda B, perché il suo stipendio cresce in modo regolare", "Sono uguali, perché tutti e due arrivano a circa 45 000 euro"], giusta:0,
+   spiegazione:"Conta la somma dei dieci stipendi. Azienda A: 34 000 + 34 500 + 35 500 + 37 000 + 38 500 + 40 000 + 41 500 + 43 000 + 44 500 + 46 000 = 394 500. Azienda B: da 30 000 a 45 000 in modo regolare, in media 37 500 l'anno: 375 000. L'azienda A dà 19 500 euro in più (e anche al 10° anno paga 46 000 contro 45 000)."},
+  {id:"ft-25", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f12,
+   testo:"Francesco è all'aeroporto di Atlanta e deve andare a Los Angeles. Non c'è un volo diretto e deve fare scalo in un altro aeroporto. Quale combinazione di voli è la più economica?", opzioni:["Z1 e Z5 (scalo a Chicago)", "Z2 e Z6 (scalo a Denver)", "Z3 e Z7 (scalo a Dallas)", "Z4 e Z8 (scalo a Toronto)"], giusta:1,
+   spiegazione:"Chicago: 145,99 + 101,99 = 247,98. Denver: 130,49 + 71,50 = 201,99. Dallas: 171,35 + 90,99 = 262,34. Toronto: 200,01 + 50,00 = 250,01. La più economica passa da Denver."},
+  {id:"ft-26", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f13,
+   testo:"In Zedlandia ci sono due contratti telefonici (vedi tabella). Roberta telefona meno di 2 ore al mese. Quale contratto è più economico per lei?",
+   opzioni:["Il contratto A, perché ha più minuti gratis", "Il contratto B, perché l'importo fisso è più basso e 120 minuti gratis le bastano", "Il contratto A, perché di notte il minuto costa solo 1 zed", "Il contratto B, perché il minuto costa sempre 2 zed"], giusta:1,
+   spiegazione:"Meno di 2 ore sono meno di 120 minuti: con tutti e due i contratti non paga minuti in più. Paga solo l'importo fisso: 15 zed con B, 20 con A."},
+  {id:"ft-27", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"completa", figura:FT.f13, giuste:["140", "375"],
+   testo:"Franco telefona 5 ore al mese, solo di notte. Quanto pagherebbe al mese con ciascun contratto?\nContratto A: ___ zed\nContratto B: ___ zed",
+   spiegazione:"5 ore = 300 minuti. A: 300 − 180 gratis = 120 minuti a 1 zed: 20 + 120 = 140 zed. B: 300 − 120 gratis = 180 minuti a 2 zed: 15 + 360 = 375 zed."},
+  {id:"ft-28", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f13, giusta:150, unita:"minuti",
+   testo:"Daniela ha il contratto B e in un mese ha speso 75 zed. Quanti minuti ha parlato durante il mese?",
+   spiegazione:"Tolto l'importo fisso: 75 − 15 = 60 zed di minuti a pagamento, cioè 60 : 2 = 30 minuti. Più i 120 gratis: 150 minuti."},
+  {id:"ft-29", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"numero", figura:FT.f14, giusta:27, unita:"minuti",
+   testo:"Carla ha misurato ogni 5 °C il tempo che l'acqua in un becher impiega a raffreddarsi da 95 °C a 70 °C. Quanto tempo ci mette in tutto, approssimando al minuto?",
+   spiegazione:"Minuti: 2 + 3 + 4 + 6 + 9 = 24. Secondi: 10 + 19 + 48 + 55 + 43 = 175, cioè 2 minuti e 55 secondi. Totale 26 minuti e 55 secondi: circa 27 minuti. (Si può anche arrotondare ogni tempo al minuto: 2 + 3 + 5 + 7 + 10 = 27.)"},
+  {id:"ft-30", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"completa", giuste:["35", "40", "80", "90", "95", "135", "130", "120"],
+   testo:"Katia, Barbara e Susanna fanno un triathlon: 1 km a nuoto, 40 km in bicicletta, 15 km di corsa. Completa i tempi in minuti.\nNuoto: Barbara 25 minuti; Katia 10 minuti più di Barbara; Susanna 5 minuti più di Katia.\nKatia ___   Susanna ___\nBicicletta: Katia va a 30 km/h; Barbara impiega 10 minuti più di Katia, Susanna 15 più di Katia.\nKatia ___   Barbara ___   Susanna ___\nCorsa: Susanna va a 7,5 km/h; Barbara impiega 10 minuti più di Susanna, Katia 5 più di Barbara.\nKatia ___   Barbara ___   Susanna ___",
+   spiegazione:"Nuoto: Katia 35, Susanna 40. Bicicletta: 40 km a 30 km/h sono 4/3 di ora = 80 minuti per Katia; Barbara 90, Susanna 95. Corsa: 15 km a 7,5 km/h sono 2 ore = 120 minuti per Susanna; Barbara 130, Katia 135."},
+  {id:"ft-31", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
+   testo:"Nel triathlon i tempi sono stati: nuoto Katia 35, Barbara 25, Susanna 40 minuti; bicicletta Katia 80, Barbara 90, Susanna 95; corsa Katia 135, Barbara 130, Susanna 120. Chi ha vinto?", opzioni:["Katia", "Barbara", "Susanna", "Sono arrivate insieme"], giusta:1,
+   spiegazione:"Tempi totali: Katia 35 + 80 + 135 = 250; Barbara 25 + 90 + 130 = 245; Susanna 40 + 95 + 120 = 255. Vince Barbara, con il tempo più basso."},
+  {id:"ft-32", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f16,
+   testo:"La tabella riporta gli orari di arrivo di tre linee di autobus alla stessa fermata. Giovanni può prendere solo la linea C. Arriva alla fermata mentre parte l'autobus delle 13:05. Quanti altri autobus vede passare prima del successivo autobus della linea C?", opzioni:["1", "2", "3", "4"], giusta:3,
+   spiegazione:"Il prossimo della linea C è alle 13:35. Prima passano 13:07 e 13:22 (linea A) e 13:10 e 13:30 (linea B): 4 autobus."},
+  {id:"ft-33", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla", figura:FT.f16,
+   testo:"Filippo arriva alla fermata alle 13:15. Con la linea A impiega 35 minuti per arrivare a casa, con la linea C 15 minuti. Prende la linea che lo fa arrivare prima. Quale linea prende e a che ora arriva?",
+   opzioni:["Linea A, alle 13:57", "Linea C, alle 13:50", "Linea A, alle 13:50", "Linea C, alle 13:35"], giusta:1,
+   spiegazione:"Linea A: il primo autobus dopo le 13:15 è alle 13:22, arriva alle 13:57. Linea C: autobus alle 13:35, arriva alle 13:50. Conviene la C."},
+  {id:"ft-34", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
+   testo:"Due candele alte 30 cm vengono accese. La candela A si accorcia di 0,5 cm ogni 3 minuti, la candela B di 0,5 cm ogni minuto. Di quanto si saranno accorciate dopo 10 minuti?",
+   opzioni:["A: circa 1,6 cm; B: 5 cm", "A: circa 3 cm; B: 1 cm", "A: circa 15 cm; B: 10 cm", "A: circa 9 cm; B: 10 cm"], giusta:0,
+   spiegazione:"B: 0,5 · 10 = 5 cm. A: in 10 minuti ci sono 10 : 3 ≈ 3,3 «gruppi» di 3 minuti, quindi 0,5 · 3,3 ≈ 1,7 cm: circa 1,6 cm."},
+  {id:"ft-35", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
+   testo:"La candela B, alta 30 cm, si accorcia di 0,5 cm ogni minuto. Quale formula esprime la sua altezza L (in cm) dopo n minuti?", opzioni:["L = 30 − 3 · n", "L = 30 − 1,5 · n", "L = 30 − n", "L = 30 − 0,5 · n"], giusta:3,
+   spiegazione:"Si parte da 30 e si tolgono 0,5 cm per ogni minuto: L = 30 − 0,5 · n."}
 ];
