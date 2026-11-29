@@ -204,7 +204,7 @@ dialog::backdrop{background:var(--veil)}
       <h1>Eureka!&nbsp;<span class="hl">Lab</span></h1>
     </div>
     <!-- i pulsanti in alto a destra: qui se ne possono aggiungere altri -->
-    <nav class="menu" aria-label="Sezioni speciali"><a class="bacheca-btn invalsi-btn" href="invalsi.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l3 3v15H5V3z"/><path d="M9 11l2 2 4-4M9 17h6"/></svg>Allenamento INVALSI</a></nav>
+    <nav class="menu" aria-label="Sezioni speciali"><a class="bacheca-btn" href="bacheca.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/></svg>Bacheca dei trofei <span class="conta-trofei"></span></a><a class="bacheca-btn invalsi-btn" href="invalsi.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l3 3v15H5V3z"/><path d="M9 11l2 2 4-4M9 17h6"/></svg>Allenamento INVALSI</a></nav>
     </div>
     <p class="sub">Appunti, mappe e slide di ogni capitolo. Scegli la materia e la tua classe!</p>
     <label class="search" for="cerca">
@@ -227,7 +227,7 @@ dialog::backdrop{background:var(--veil)}
   </section>
 
   <section aria-labelledby="t-escape">
-    <div class="sec-head"><h2 id="t-escape">Escape room</h2><a class="bacheca-btn" href="bacheca.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/></svg>Bacheca dei trofei <span id="conta-trofei"></span></a></div>
+    <div class="sec-head"><h2 id="t-escape">Escape room</h2><a class="bacheca-btn" href="bacheca.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/></svg>Bacheca dei trofei <span class="conta-trofei"></span></a></div>
     <div class="esc-filtri">
       <div class="classi" id="esc-classi" role="group" aria-label="Escape room: filtra per classe"></div>
       <div class="classi" id="esc-materie" role="group" aria-label="Escape room: filtra per materia"></div>
@@ -403,7 +403,7 @@ function disegnaEscape(){
   }).join("") : `<div class="vuoto" style="grid-column:1/-1">${tutte.length ? "Nessuna escape room per questa scelta… per ora!" : "Presto qui troverai le escape room!"}</div>`;
   if(typeof TROFEI !== "undefined"){
     const n = TROFEI.filter(t => presi[t.id]).length;
-    $("#conta-trofei").textContent = `${n} su ${TROFEI.length}`;
+    document.querySelectorAll(".conta-trofei").forEach(s => { s.textContent = `${n} su ${TROFEI.length}`; });
   }
 }
 function disegnaGiochiProf(){
