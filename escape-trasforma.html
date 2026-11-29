@@ -248,6 +248,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -303,8 +305,22 @@ const SOST3 = scegliSostanze();
 const STELLA3 = pesca(SOST3.map((_, i) => i).filter(i => SOST3[i].ph <= 9), 1)[0];
 const natura = ph => ph < 7 ? "acido" : ph > 7 ? "basico" : "neutro";
 
-const CODICE = [N_CHIMICHE, atomiProdotti(EQ2[STELLA2]), SOST3[STELLA3].ph];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const fisiche = ["IL BURRO\nSI SCIOGLIE", "IL CIOCCOLATO\nSI SCIOGLIE", "LO ZUCCHERO SI\nSCIOGLIE NEL LATTE", "IL GHIACCIO\nSI SCIOGLIE", "LA TORTA\nVIENE TAGLIATA", "LA PANNA\nVIENE MONTATA"];
+  const chimiche = ["LA TORTA CUOCE\nNEL FORNO", "L'UOVO CUOCE\nIN PADELLA", "IL PANE SI\nABBRUSTOLISCE", "LO ZUCCHERO\nDIVENTA CARAMELLO", "IL LATTE\nINACIDISCE", "LA MELA TAGLIATA\nDIVENTA SCURA"];
+  const nc = rnd(2, 5);
+  const carte = mescola([...pesca(chimiche, nc).map(t => ({t, c:true})), ...pesca(fisiche, 6 - nc).map(t => ({t, c:false}))]);
+  /* i fornelli: gas, aria, scintilla; si accende solo chi le ha tutte e tre */
+  const accesi = rnd(1, 4), spenti = 5 - accesi;
+  const mancano = [[0, 1, 1], [1, 0, 1], [1, 1, 0], [0, 0, 1], [1, 0, 0]];
+  const fornelli = mescola([...Array.from({length:accesi}, () => [1, 1, 1]), ...pesca(mancano, spenti)]);
+  const sost = pesca([["IL LIMONE", 2], ["L'ACETO", 3], ["LO YOGURT", 4], ["IL CAFFÈ", 5], ["IL LATTE", 6], ["L'ACQUA PURA", 7], ["IL BICARBONATO", 8]], 1)[0];
+  return {carte, nc, fornelli, accesi, sost};
+})();
+const CODICE = GUIDATA ? [G.nc, G.accesi, G.sost[1]] : [N_CHIMICHE, atomiProdotti(EQ2[STELLA2]), SOST3[STELLA3].ph];
+const INDIZI = GUIDATA ? ["Quante trasformazioni chimiche ci sono sul bancone?", "Quanti fornelli si accendono?", "Su che numero del pH punta la freccia?"] : [
   "Quante trasformazioni del bancone sono chimiche?",
   "Quanti atomi ci sono in tutto nei prodotti dell'equazione con la stella, bilanciata?",
   "Qual è il pH della sostanza con la stella?"
@@ -320,7 +336,8 @@ const S = {
   cat1: CARTE.map(() => null), sbagliate1:new Set(),
   coef: EQ2.map(eq => eq.specie.map(() => 1)), ang:[0, 0],
   intinte: SOST3.map(() => false), nat: SOST3.map(() => null), ph:"", neutra:null, sbagliate3:new Set(), dom3:new Set(),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -626,7 +643,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta del laboratorio è aperta e il pasticcere ti offre un pasticcino: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato trasformazioni fisiche e chimiche, equazioni bilanciate, tipi di reazione, acidi, basi e pH.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("trasforma")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta del laboratorio è aperta e il pasticcere ti offre un pasticcino: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto le trasformazioni fisiche e chimiche, la combustione, gli acidi e le basi!" : `Hai ripassato trasformazioni fisiche e chimiche, equazioni bilanciate, tipi di reazione, acidi, basi e pH.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("trasforma")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("trasforma"));
     return;
@@ -637,6 +654,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -645,7 +663,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -678,7 +696,82 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", FONDO_G = "#FFF6EC";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+/* l'allineamento si può cambiare passando text-anchor in "extra" */
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${extra.includes("text-anchor") ? "" : ' text-anchor="middle"'} dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+/* le carte del bancone: 2 colonne, 3 righe, testo su due righe */
+function figBanconeG(){
+  const W = 250, H = 56;
+  return quadroG(W + 24, 6 * (H + 6) + 18, "Sei carte sul bancone del pasticcere: " + G.carte.map(c => c.t.replace(/\n/g, " ").toLowerCase()).join("; "),
+    G.carte.map((c, i) => { const x = 12, y = 12 + i * (H + 6), r = c.t.split("\n");
+      return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="10" fill="#FFFFFF" stroke="${INK_G}" stroke-width="1.8"/>` + r.map((s, k) => scrittaG(x + W / 2, y + H / 2 + (k - (r.length - 1) / 2) * 21, s, 15)).join(""); }).join(""));
+}
+/* la tabella dei fornelli */
+function figFornelliG(){
+  const W = [70, 64, 64, 96], H = 38, x0 = 12, y0 = 12, xs = W.map((_, i) => x0 + W.slice(0, i).reduce((a, b) => a + b, 0));
+  const cella = (i, y, s, fondo, col = INK_G, size = 16) => `<rect x="${xs[i]}" y="${y}" width="${W[i]}" height="${H}" fill="${fondo}" stroke="${INK_G}" stroke-width="1.4"/>` + scrittaG(xs[i] + W[i] / 2, y + H / 2, s, size, col);
+  let s = ["N.", "GAS", "ARIA", "SCINTILLA"].map((h, i) => cella(i, y0, h, "#FFE1C2", INK_G, 15)).join("");
+  G.fornelli.forEach((f, r) => { const y = y0 + (r + 1) * H; s += cella(0, y, r + 1, "#FFE1C2", INK_G, 18) + f.map((v, k) => cella(k + 1, y, v ? "✓" : "✗", "#FFFFFF", v ? "#1F8A4C" : "#D7263D", 24)).join(""); });
+  const L = W.reduce((a, b) => a + b, 0);
+  return quadroG(L + 24, 6 * H + 24, "Tabella di 5 fornelli numerati da 1 a 5: per ognuno c'è scritto se ha il gas, l'aria e la scintilla, con un segno verde se c'è e una croce rossa se manca. " + G.fornelli.map((f, r) => `Fornello ${r + 1}: ${["gas", "aria", "scintilla"].filter((_, k) => f[k]).join(", ") || "niente"}`).join("; "), s);
+}
+/* la scala del pH da 0 a 14 con la freccia della sostanza */
+function figPhG(){
+  /* scala verticale: 14 in alto (basico, blu), 0 in basso (acido, rosso) */
+  const k = 26, xc = 166, wc = 56, y0 = 14, Y = v => y0 + (14 - v) * k;
+  const col = v => v < 7 ? `hsl(${8 + v * 6} 85% ${62 + v * 2}%)` : v === 7 ? "#7BCB7B" : `hsl(${205 + (v - 8) * 8} 70% ${66 - (v - 8) * 3}%)`;
+  let s = Array.from({length:15}, (_, v) => `<rect x="${xc}" y="${Y(v)}" width="${wc}" height="${k}" fill="${col(v)}" stroke="${INK_G}" stroke-width="1.2"/>` + scrittaG(xc + wc / 2, Y(v) + k / 2, v, 16, v >= 11 ? "#FFFFFF" : INK_G)).join("");
+  const yv = Y(G.sost[1]) + k / 2;
+  s += `<path d="M${xc - 40} ${yv}H${xc - 8}" stroke="${INK_G}" stroke-width="3"/><path d="M${xc - 14} ${yv - 7}L${xc - 4} ${yv}L${xc - 14} ${yv + 7}Z" fill="${INK_G}"/>`;
+  const parole = G.sost[0].split(" "); s += parole.map((w, i) => scrittaG(xc - 48, yv + (i - (parole.length - 1) / 2) * 20, w, 14, INK_G, 'text-anchor="end"')).join("");
+  s += scrittaG(xc + wc + 12, (Y(13) + Y(7)) / 2 + k / 2 - 4, "BASICO", 14, "#2F6FDE", 'text-anchor="start"') + scrittaG(xc + wc + 12, Y(7) + k / 2, "NEUTRO", 14, "#1F8A4C", 'text-anchor="start"') + scrittaG(xc + wc + 12, (Y(6) + Y(0)) / 2 + k / 2, "ACIDO", 14, "#C0392B", 'text-anchor="start"');
+  return quadroG(xc + wc + 96, 15 * k + 2 * y0, `Scala del pH da 0 (in basso) a 14 (in alto): rossa da 0 a 6 (acido), verde il 7 (neutro), blu da 8 a 14 (basico). La freccia di ${G.sost[0].toLowerCase()} indica il ${G.sost[1]}`, s);
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("FISICA", "CHIMICA"), s2 = Guidata.scelte("CHIMICA", "FISICA"), s3 = Guidata.scelte("SÌ, È NATA UNA SOSTANZA NUOVA", "NO, CAMBIA SOLO LA FORMA"), s4 = Guidata.vicini(G.nc);
+    S.g[0].passi = [
+      {testo:"Il ghiacciolo al sole si scioglie, ma è sempre ghiacciolo: cambia solo la forma. È una trasformazione…", ...s1, aiuto:"Se cambia solo la forma e la sostanza è la stessa, la trasformazione è fisica."},
+      {testo:"L'uovo cuoce e non torna più crudo. È una trasformazione…", ...s2, aiuto:"Se nasce una sostanza nuova e non si torna indietro, la trasformazione è chimica."},
+      {testo:"Il ferro diventa ruggine e non torna più ferro. È nata una sostanza nuova?", ...s3, aiuto:"La ruggine è una sostanza nuova: è una trasformazione chimica."},
+      {testo:"Sul bancone ci sono 6 carte. Quante sono trasformazioni CHIMICHE (nasce una sostanza nuova)?", figura:figBanconeG(), ...s4, aiuto:"Cuocere, abbrustolire, fare il caramello, inacidire, diventare scuro: sono chimiche. Sciogliere, tagliare, montare: sono fisiche."}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"Il bancone del pasticcere", intro:"In pasticceria la materia si trasforma. A volte cambia solo la forma, a volte nasce una sostanza nuova.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figBanconeG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("UNA SCINTILLA", "L'ACQUA", "IL GHIACCIO"), s2 = Guidata.scelte("L'OSSIGENO", "IL GHIACCIO"), s3 = Guidata.scelte("COMBUSTIONE", "EVAPORAZIONE"), s4 = Guidata.vicini(G.accesi);
+    S.g[1].passi = [
+      {testo:"Per la fiamma servono 3 cose: il combustibile (il gas), l'ossigeno dell'aria e…", ...s1, aiuto:"Gas + ossigeno + scintilla = fiamma."},
+      {testo:"Nell'aria c'è un gas che serve per bruciare. È…", ...s2, aiuto:"Senza l'ossigeno dell'aria il fuoco si spegne."},
+      {testo:"Il fuoco del forno è una reazione chimica che si chiama…", ...s3, aiuto:"Il fuoco è la combustione."},
+      {testo:"Un fornello si accende solo se ha tutte e 3 le cose: gas, aria e scintilla. Quanti fornelli si accendono?", figura:figFornelliG(), ...s4, aiuto:"Conta i fornelli che hanno tre segni verdi ✓ sulla loro riga."}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il registro delle reazioni", intro:"Il forno funziona con il fuoco: la combustione. Leggi e rispondi.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figFornelliG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("UN ACIDO", "UNA BASE"), s2 = Guidata.scelte("UNA BASE", "UN ACIDO"), s3 = Guidata.scelte("NEUTRO", "ACIDO", "BASICO"), s4 = Guidata.vicini(G.sost[1]);
+    S.g[2].passi = [
+      {testo:"Il limone è aspro. È…", ...s1, aiuto:"Le cose aspre, come il limone, l'aceto e lo yogurt, sono acidi."},
+      {testo:"Il sapone è scivoloso. È…", ...s2, aiuto:"Le cose scivolose, come il sapone e il bicarbonato, sono basi."},
+      {testo:"Sulla scala del pH il 7 è…", ...s3, aiuto:"Sotto il 7 è acido, il 7 è neutro, sopra il 7 è basico."},
+      {testo:`Il pasticcere ha misurato il pH di ${G.sost[0].toLowerCase()}. Su quale numero della scala punta la freccia?`, figura:figPhG(), ...s4, aiuto:"Segui la freccia fino alla casella colorata e leggi il numero."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Le cartine del pH", intro:"Il pH dice quanto una cosa è acida, da 0 a 14. Guarda e rispondi.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figPhG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -687,15 +780,21 @@ document.addEventListener("click", e => {
 
 
 /* segreti: accendere 3 volte il forno, scrivere "lavoisier", intingere tutte le cartine prima di rispondere */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono il fornello e le cartine: resta la parola segreta */
 const PAROLE_SEGRETE = [["lavoisier", () => segreto("lavoisier", "«Nulla si crea, nulla si distrugge, tutto si trasforma»: lo diceva Lavoisier. In una reazione la massa dei reagenti è uguale alla massa dei prodotti!")]];
 document.addEventListener("click", e => { if(e.target.closest("[data-int]") && S.intinte.every(Boolean)) segreto("cartine", "Hai provato tutte le cartine: ora hai la tua scala del pH personale, proprio come uno scienziato!"); });
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei nel laboratorio della pasticceria. Il pasticcere esce e la porta si chiude! Il lucchetto ha 3 numeri. Fai i 3 giochi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"triangolo", dove:"#forno", indizio:"Accendi il fornello 3 volte: cosa serve per fare il fuoco?"},
-  {id:"cartine", dove:"[data-int]", indizio:"Intingi tutte le cartine del pH, una per una, prima di rispondere!"},
+  ...(GUIDATA ? [] : [
+    {id:"triangolo", dove:"#forno", indizio:"Accendi il fornello 3 volte: cosa serve per fare il fuoco?"},
+    {id:"cartine", dove:"[data-int]", indizio:"Intingi tutte le cartine del pH, una per una, prima di rispondere!"}]),
   {id:"lavoisier", indizio:"Il chimico francese del «Nulla si crea, nulla si distrugge»: 9 lettere, comincia con la L. Scrivilo!"}
 ]);
 </script>
