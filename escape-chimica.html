@@ -298,6 +298,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== disegni ===== */
@@ -357,8 +359,17 @@ const VASSOI = [
   {k:"metallico", nome:"Legame metallico", descr:"ioni positivi in un mare di elettroni"}
 ];
 
-const CODICE = [valenza(T.z), STELLA, N_COV];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const z = rnd(3, 9);
+  const el = pesca([["He", "elio", 2], ["Li", "litio", 3], ["Be", "berillio", 4], ["B", "boro", 5], ["C", "carbonio", 6], ["N", "azoto", 7], ["O", "ossigeno", 8], ["F", "fluoro", 9]], 1)[0];
+  const simbolo = pesca([["H", "IDROGENO", ["ELIO", "FERRO"]], ["O", "OSSIGENO", ["ORO", "AZOTO"]], ["C", "CARBONIO", ["CALCIO", "CLORO"]], ["Fe", "FERRO", ["FLUORO", "FOSFORO"]]], 1)[0];
+  const mol = pesca([["O2", "ossigeno", 2], ["HCl", "acido cloridrico", 2], ["H2O", "acqua", 3], ["CO2", "anidride carbonica", 3], ["NH3", "ammoniaca", 4], ["CH4", "metano", 5]], 1)[0];
+  return {z, el, simbolo, mol};
+})();
+const CODICE = GUIDATA ? [G.z, G.el[2], G.mol[2]] : [valenza(T.z), STELLA, N_COV];
+const INDIZI = GUIDATA ? ["Quanti elettroni ci sono sui gusci dell'atomo?", "Qual è il numero atomico dell'elemento cercato?", "Quanti atomi ci sono nella molecola?"] : [
   "Quanti elettroni di valenza ha l'atomo che hai costruito?",
   "Qual è il numero atomico Z dell'elemento nella casella con la stella?",
   "Quante sostanze del banco hanno il legame covalente?"
@@ -374,7 +385,8 @@ const S = {
   p:0, n:0, e:[0,0,0,0],
   tav: Object.fromEntries(CADUTE.map(z => [z, null])), sbagliati2:new Set(), ordineTess: mescola(CADUTE),
   leg: BANCO.map(() => null), sbagliati3:new Set(),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -769,7 +781,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta è aperta: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato protoni, neutroni ed elettroni, numero atomico e di massa, gusci ed elettroni di valenza, gruppi e periodi, legami ionici, covalenti e metallici.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("materia")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta è aperta: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto le particelle dell'atomo, gli elementi della tavola periodica e i legami chimici!" : `Hai ripassato protoni, neutroni ed elettroni, numero atomico e di massa, gusci ed elettroni di valenza, gruppi e periodi, legami ionici, covalenti e metallici.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("materia")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("materia"));
     return;
@@ -780,6 +792,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -788,7 +801,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 
@@ -822,21 +835,119 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 1400 : i === 1 ? 2200 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", GRIGIO_G = "#9AA5B4", FONDO_G = "#EEF5FB";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="middle" dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+/* una particella: protone (+, rosso), neutrone (0, grigio), elettrone (−, blu) */
+const particellaG = (x, y, tipo, r = 11) => { const c = {p:[ROSSO_G, "+"], n:[GRIGIO_G, "0"], e:[BLU_G, "−"]}[tipo];
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c[0]}" stroke="${INK_G}" stroke-width="1.5"/>` + scrittaG(x, y + .5, c[1], r * 1.3, "#FFFFFF"); };
+function figParticelleG(){
+  return quadroG(340, 120, "Le tre particelle dell'atomo: il protone con carica più, il neutrone senza carica, l'elettrone con carica meno",
+    particellaG(60, 50, "p", 20) + particellaG(170, 50, "n", 20) + particellaG(280, 50, "e", 20)
+    + scrittaG(60, 94, "PROTONE", 14) + scrittaG(170, 94, "NEUTRONE", 14) + scrittaG(280, 94, "ELETTRONE", 14));
+}
+/* l'atomo: nucleo con protoni e neutroni, elettroni sui gusci (2 sul primo, il resto sul secondo) */
+function figAtomoG(nucleo = true){
+  const c = [160, 150], z = G.z, g1 = Math.min(2, z), g2 = z - g1;
+  let s = `<circle cx="${c[0]}" cy="${c[1]}" r="62" fill="none" stroke="${INK_G}" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${c[0]}" cy="${c[1]}" r="118" fill="none" stroke="${INK_G}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  s += `<circle cx="${c[0]}" cy="${c[1]}" r="34" fill="#FFF3D6" stroke="${INK_G}" stroke-width="1.6"/>`;
+  if(nucleo){ /* protoni e neutroni a nido d'ape dentro il nucleo */
+    const pos = [[0, 0]]; for(let k = 0; k < 6; k++) pos.push([13 * Math.cos(k * Math.PI / 3), 13 * Math.sin(k * Math.PI / 3)]);
+    for(let k = 0; k < 12; k++) pos.push([25 * Math.cos(k * Math.PI / 6 + .26), 25 * Math.sin(k * Math.PI / 6 + .26)]);
+    const tipi = Array.from({length:Math.min(19, 2 * z)}, (_, k) => k % 2 ? "n" : "p");
+    s += tipi.map((tp, k) => particellaG(c[0] + pos[k][0], c[1] + pos[k][1], tp, 6.5)).join(""); }
+  const el = (n, r, off) => Array.from({length:n}, (_, k) => { const a = off + k * 2 * Math.PI / n; return particellaG(c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), "e", 11); }).join("");
+  s += el(g1, 62, -Math.PI / 2) + el(g2, 118, -Math.PI / 2 + .3);
+  return quadroG(320, 300, `Un atomo: al centro il nucleo con protoni e neutroni, intorno due gusci con ${z} elettroni in tutto`, s);
+}
+/* la tavola periodica delle prime due righe */
+function figTavolaG(){
+  const W = 58, H = 70, cella = (x, y, sim, z, evid) => `<rect x="${x}" y="${y}" width="${W - 4}" height="${H - 4}" rx="6" fill="${evid ? "#FFE08A" : "#FFFFFF"}" stroke="${INK_G}" stroke-width="1.6"/>` + scrittaG(x + (W - 4) / 2, y + 18, z, 17, BLU_G) + scrittaG(x + (W - 4) / 2, y + 46, sim, 22);
+  const tutte = [["H", 1], ["He", 2], ["Li", 3], ["Be", 4], ["B", 5], ["C", 6], ["N", 7], ["O", 8], ["F", 9], ["Ne", 10]];
+  const s = tutte.map(([sim, z], i) => cella(12 + (i % 5) * W, 12 + Math.floor(i / 5) * H, sim, z, false)).join("");
+  return quadroG(12 + 5 * W + 10, 12 + 2 * H + 12, "Le prime dieci caselle della tavola periodica, in ordine: H 1, He 2, Li 3, Be 4, B 5, C 6, N 7, O 8, F 9, Ne 10. In ogni casella il numero blu in alto è il numero atomico", s);
+}
+/* le molecole: atomi come palline con il simbolo, i legami come stanghette */
+function figMolecolaG(){
+  const col = {H:"#FFFFFF", O:"#F28B82", C:"#5A6680", N:"#8AB4F8", Cl:"#81C995"}, tx = {C:"#FFFFFF"};
+  const at = (x, y, s, r = 26) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col[s]}" stroke="${INK_G}" stroke-width="2"/>` + scrittaG(x, y + 1, s, s.length > 1 ? 16 : 19, tx[s] || INK_G);
+  const lg = (a, b, doppio) => doppio ? `<path d="M${a[0]} ${a[1] - 6}L${b[0]} ${b[1] - 6}M${a[0]} ${a[1] + 6}L${b[0]} ${b[1] + 6}" stroke="${INK_G}" stroke-width="5"/>` : `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${INK_G}" stroke-width="5"/>`;
+  const L = {
+    O2: [[[110, 90, "O"], [210, 90, "O"]], [[0, 1, 1]]],
+    HCl: [[[115, 90, "H"], [205, 90, "Cl"]], [[0, 1]]],
+    H2O: [[[160, 80, "O"], [95, 125, "H"], [225, 125, "H"]], [[0, 1], [0, 2]]],
+    CO2: [[[160, 90, "C"], [75, 90, "O"], [245, 90, "O"]], [[0, 1, 1], [0, 2, 1]]],
+    NH3: [[[160, 70, "N"], [90, 130, "H"], [160, 150, "H"], [230, 130, "H"]], [[0, 1], [0, 2], [0, 3]]],
+    CH4: [[[160, 95, "C"], [160, 30, "H"], [85, 120, "H"], [235, 120, "H"], [160, 160, "H"]], [[0, 1], [0, 2], [0, 3], [0, 4]]]
+  }[G.mol[0]];
+  const [atomi, legami] = L, h = Math.max(...atomi.map(a => a[1])) + 40;
+  return quadroG(320, h, `La molecola di ${G.mol[1]} disegnata con palline e stanghette: ${atomi.length} atomi`,
+    legami.map(([a, b, d]) => lg(atomi[a], atomi[b], d)).join("") + atomi.map(([x, y, s]) => at(x, y, s)).join(""));
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("ATOMI", "CELLULE", "SASSI"), s2 = Guidata.scelte("L'ELETTRONE", "IL PROTONE", "IL NEUTRONE"), s3 = Guidata.scelte("IL NUCLEO", "IL GUSCIO"), s4 = Guidata.vicini(G.z);
+    S.g[0].passi = [
+      {testo:"Il banco, l'acqua, l'aria, il tuo corpo: tutto è fatto di pezzetti piccolissimi. Si chiamano…", ...s1, aiuto:"I pezzetti piccolissimi di cui è fatta ogni cosa sono gli atomi."},
+      {testo:"Quale particella ha la carica meno (−)?", figura:figParticelleG(), ...s2, aiuto:"Guarda la pallina blu con il segno meno: è l'elettrone."},
+      {testo:"Al centro dell'atomo, con i protoni e i neutroni, c'è…", ...s3, aiuto:"Al centro c'è il nucleo. Gli elettroni girano intorno, nei gusci."},
+      {testo:"Gli elettroni (−) sono tanti quanti i protoni: questo numero è il numero atomico Z. Conta gli elettroni blu sui gusci: quanto vale Z?", figura:figAtomoG(), ...s4, aiuto:"Conta con il dito le palline blu sui due cerchi tratteggiati."}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"L'atomo da costruire", intro:"Tutto è fatto di atomi. Dentro l'atomo ci sono 3 particelle. Guarda e rispondi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figAtomoG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("ELEMENTO", "COMPOSTO"), s2 = Guidata.scelte("PERIODICA", "PITAGORICA"), s3 = Guidata.scelte(G.simbolo[1], ...G.simbolo[2]), s4 = Guidata.vicini(G.el[2]);
+    S.g[1].passi = [
+      {testo:"Ogni tipo di atomo è un…", ...s1, aiuto:"Un tipo di atomo si chiama elemento: per esempio il ferro o l'ossigeno."},
+      {testo:"Tutti gli elementi stanno in una grande tabella: la tavola…", ...s2, aiuto:"È la tavola periodica. La tavola pitagorica è quella delle tabelline!"},
+      {testo:`${G.simbolo[0]} è il simbolo del…`, ...s3, aiuto:"H = idrogeno, O = ossigeno, C = carbonio, Fe = ferro."},
+      {testo:`Nella tavola periodica cerca il ${G.el[1]}, simbolo ${G.el[0]}. Qual è il suo numero atomico (il numero blu in alto)?`, figura:figTavolaG(), ...s4, aiuto:`Trova la casella con scritto ${G.el[0]} e leggi il numero blu in alto.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"La tavola periodica caduta", intro:"Gli elementi sono in ordine nella tavola periodica. Leggi e rispondi.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figTavolaG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("UN LEGAME CHIMICO", "UN NODO"), s2 = Guidata.scelte("IL SALE", "LO ZUCCHERO"), s3 = Guidata.scelte("GUSCIO", "NUCLEO"), s4 = Guidata.vicini(G.mol[2]);
+    S.g[2].passi = [
+      {testo:"Quando due atomi si attaccano tra loro, formano…", ...s1, aiuto:"Gli atomi si uniscono con un legame chimico."},
+      {testo:"Sodio (Na) e cloro (Cl) insieme formano…", ...s2, aiuto:"Sodio + cloro = sale da cucina (NaCl)."},
+      {testo:"Gli atomi si legano per completare il loro ultimo…", ...s3, aiuto:"Si legano per completare l'ultimo guscio di elettroni."},
+      {testo:`Questa è una molecola di ${G.mol[1]}. Quanti atomi ci sono?`, figura:figMolecolaG(), ...s4, aiuto:"Conta le palline colorate con il dito, una alla volta."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Il banco dei legami", intro:"Gli atomi si attaccano tra loro e formano le molecole. Guarda e rispondi.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figMolecolaG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
   [disegna1, disegna2, disegna3][i]();
 });
 /* segreti: toccare 3 volte il panettone di Thomson, toccare 3 volte l'elio nella tavola, scrivere "h2o" sulla tastiera */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono i modelli dell'atomo e la tavola completa: resta la parola segreta */
 const PAROLE_SEGRETE = [["h2o", () => segreto("h2o", "H₂O: due atomi di idrogeno e uno di ossigeno che mettono in comune i loro elettroni. Bevi un bicchiere d'acqua, te lo sei meritato!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Durante un esperimento la porta del laboratorio si chiude! Il lucchetto ha 3 numeri. Fai i 3 giochi sugli atomi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"panettone", dove:'.modello[data-m="thomson"]', indizio:"Uno dei modelli dell'atomo assomiglia a un dolce di Natale con l'uvetta. Toccalo 3 volte!"},
-  {id:"elio", dove:".cella.elio", indizio:"Nella tavola periodica cerca il gas dei palloncini, quello che fa venire la voce buffa: toccalo 3 volte!"},
+  ...(GUIDATA ? [] : [
+    {id:"panettone", dove:'.modello[data-m="thomson"]', indizio:"Uno dei modelli dell'atomo assomiglia a un dolce di Natale con l'uvetta. Toccalo 3 volte!"},
+    {id:"elio", dove:".cella.elio", indizio:"Nella tavola periodica cerca il gas dei palloncini, quello che fa venire la voce buffa: toccalo 3 volte!"}]),
   {id:"h2o", indizio:"Scrivi la formula della molecola più famosa: 2 atomi di idrogeno e 1 di ossigeno, lettere e numero attaccati!"}
 ]);
 </script>
