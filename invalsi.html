@@ -146,7 +146,7 @@ textarea.campo{width:100%;min-height:110px;font-family:var(--f-body);font-size:1
   <p class="fonte" style="margin:18px 0 0;font-size:.85rem;color:var(--ink-soft)">Quesiti tratti e adattati dalle prove <a href="https://www.invalsi.it" target="_blank" rel="noopener">INVALSI</a> (Istituto nazionale per la valutazione del sistema educativo di istruzione e di formazione); le figure sono ridisegnate.</p>
 </div>
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
-<script src="invalsi.js?v=27424f75"></script>
+<script src="invalsi.js?v=fa3d3b6b"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -155,7 +155,10 @@ const mescola = a => { const b = [...a]; for(let i = b.length-1; i > 0; i--){ co
 /* legge i numeri scritti all'italiana: 450.000 o 450 000 (punti e spazi delle migliaia) e 0,3 (virgola decimale) */
 const numero = v => { let t = String(v ?? "").trim().replace(/\s/g, "");
   if(/^[-+−]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, "");
-  t = t.replace("−", "-").replace(",", "."); return t === "" || isNaN(+t) ? NaN : +t; };
+  t = t.replace("−", "-").replace(/,/g, ".");
+  /* anche le frazioni, come 37/75 */
+  const fr = t.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); if(fr) return +fr[2] === 0 ? NaN : +fr[1] / +fr[2];
+  return t === "" || isNaN(+t) ? NaN : +t; };
 const uguale = (a, b) => { const x = numero(a), y = numero(b); return !isNaN(x) && !isNaN(y) ? Math.abs(x - y) < 1e-9 : String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase(); };
 const LETTERE = "ABCDEFGH";
 const CLASSI = ["1ª", "2ª", "3ª"];
@@ -212,7 +215,7 @@ const risposto = (q, r) => {
 function areaRisposta(q, r, i){
   if(q.tipo === "multipla") return `<div class="opzioni" role="group" aria-label="Scegli una risposta">${q.opzioni.map((o, k) => `<button class="opzione" type="button" data-opz="${k}" aria-pressed="${r === k}"><span class="let">${LETTERE[k]}</span><span>${testoHtml(o)}</span></button>`).join("")}</div>`;
   if(q.tipo === "vf") return `<table class="vf"><thead><tr><th>Affermazione</th><th class="s">V</th><th class="s">F</th></tr></thead><tbody>${q.righe.map((riga, k) => `<tr><td>${testoHtml(riga.t)}</td>${[true, false].map(v => `<td class="s"><button class="chip" type="button" data-vf="${k}" data-v="${v}" aria-pressed="${r && r[k] === v}" aria-label="${v ? "Vero" : "Falso"}">${v ? "V" : "F"}</button></td>`).join("")}</tr>`).join("")}</tbody></table>`;
-  if(q.tipo === "numero") return `<label class="risposta">Risposta: <input class="campo" type="text" inputmode="decimal" autocomplete="off" id="num" value="${esc(r ?? "")}">${q.unita ? " " + esc(q.unita) : ""}</label>`;
+  if(q.tipo === "numero") return `<label class="risposta">Risposta: <input class="campo" type="text" inputmode="${q.scritta && q.scritta.includes("/") ? "text" : "decimal"}" autocomplete="off" id="num" value="${esc(r ?? "")}">${q.unita ? " " + esc(q.unita) : ""}</label>`;
   if(q.tipo === "aperta") return `<label class="risposta" style="display:grid">La tua risposta (scrivi il ragionamento): <textarea class="campo" id="aperta">${esc(r ?? "")}</textarea></label>`;
   return "";
 }
@@ -273,14 +276,14 @@ function corretto(q, r){
   if(!risposto(q, r)) return false;
   if(q.tipo === "multipla") return r === q.giusta;
   if(q.tipo === "vf") return q.righe.every((riga, k) => r[k] === riga.v);
-  if(q.tipo === "numero") return !isNaN(numero(r)) && Math.abs(numero(r) - q.giusta) <= (q.tolleranza || 0) + 1e-9;
+  if(q.tipo === "numero") return !isNaN(numero(r)) && Math.abs(numero(r) - q.giusta) <= (q.tolleranza || 0) + 1e-6;
   if(q.tipo === "completa") return q.giuste.every((g, k) => uguale(r[k], g));
   return false;
 }
 function rispostaGiusta(q){
   if(q.tipo === "multipla") return `${LETTERE[q.giusta]}) ${testoHtml(q.opzioni[q.giusta])}`;
   if(q.tipo === "vf") return q.righe.map(r => `${testoHtml(r.t)} → <b>${r.v ? "V" : "F"}</b>`).join("<br>");
-  if(q.tipo === "numero") return `${esc(String(q.giusta).replace(".", ","))}${q.unita ? " " + esc(q.unita) : ""}`;
+  if(q.tipo === "numero") return `${esc(q.scritta || String(q.giusta).replace(".", ","))}${q.unita ? " " + esc(q.unita) : ""}`;
   if(q.tipo === "completa") return q.giuste.map(esc).join(" · ");
   if(q.tipo === "aperta") return testoHtml(q.soluzione || "");
   return "";

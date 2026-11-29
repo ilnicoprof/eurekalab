@@ -8,6 +8,7 @@
    - "multipla"  opzioni:["…", "…", "…", "…"], giusta:0           (0 = A, 1 = B, 2 = C, 3 = D)
    - "vf"        righe:[{t:"…", v:true}, {t:"…", v:false}]        (tabella vero/falso)
    - "numero"    giusta:12.5, [tolleranza:0.1,] [unita:"cm"]       (risposta numerica da scrivere)
+                 [scritta:"37/75"] se la risposta è una frazione: si mostra così e si accetta anche scritta come frazione
    - "completa"  testo con ___ al posto di ogni spazio, giuste:["5", "12"]   (uno per ogni ___)
    - "aperta"    soluzione:"…"                                     (risposta da argomentare: lo studente
                                                                     confronta con la soluzione e si autovaluta)
@@ -456,6 +457,126 @@ const REL = (() => {
   return fig;
 })();
 
+/* figure di statistica e probabilità */
+const DATI = (() => {
+  const INK = "#1E2A44", F = 'font-family="Nunito, Arial, sans-serif"', G1 = "#E6EBF2", G2 = "#C9D1DC", BLU = "#2F6FDE";
+  const svg = (w, h, et, dentro, minimo) => `<svg viewBox="0 0 ${w} ${h}" width="${w}"${minimo ? ` style="min-width:${minimo}px"` : ""} role="img" aria-label="${et}"><rect width="${w}" height="${h}" fill="#FFFFFF"/>${dentro}</svg>`;
+  /* gli attributi in "extra" sostituiscono quelli di base (allineamento, colore, spessore) */
+  const lab = (x, y, s, size = 14, extra = "") => { const base = {"font-weight":"700", fill:INK, "text-anchor":"middle"};
+    for(const m of extra.matchAll(/([\w-]+)="([^"]*)"/g)) base[m[1]] = m[2];
+    return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" ${F} font-size="${size}" dominant-baseline="central" ${Object.entries(base).map(([k, v]) => `${k}="${v}"`).join(" ")}>${s}</text>`; };
+  /* tabella: colonne di larghezza data, prima riga d'intestazione (può andare su due righe con \n) */
+  function tabella(righe, larg, et, {H = 28, HI = 30, fondi = {}, sx = []} = {}){
+    const W = larg.reduce((a, b) => a + b, 0), xs = larg.map((_, i) => larg.slice(0, i).reduce((a, b) => a + b, 0)) .map(x => x + 1);
+    let y = 1, s = "";
+    righe.forEach((r, ri) => {
+      const h = ri === 0 ? HI : H;
+      r.forEach((c, ci) => {
+        const fondo = fondi[ri + "," + ci] || (ri === 0 ? G1 : "#FFFFFF"), parti = String(c).split("\n");
+        const a = sx.includes(ci) && ri > 0, x = a ? xs[ci] + 8 : xs[ci] + larg[ci] / 2;
+        s += `<rect x="${xs[ci]}" y="${y}" width="${larg[ci]}" height="${h}" fill="${fondo}" stroke="${INK}" stroke-width="1.2"/>`
+          + parti.map((p, k) => lab(x, y + h / 2 + (k - (parti.length - 1) / 2) * 17, p, 13, (a ? 'text-anchor="start" ' : "") + (ri === 0 ? 'font-weight="800"' : 'font-weight="600"'))).join("");
+      });
+      y += h;
+    });
+    return svg(W + 2, y + 1, et, s);
+  }
+  const fig = {};
+
+  /* statistica 1: la partita di pallacanestro */
+  fig.d01 = tabella([["N°", "Giocatore", "Minuti\ngiocati", "Tiri\nda 2", "Tiri\nda 3", "Tiri\nliberi", "PUNTI"],
+    [7, "Bushati Franko", 25, 0, 0, 2, 2], [18, "Busma Deividas", 23, 4, 0, 1, 9], [10, "Farioli Massimo", 20, 2, 0, 0, 4], [13, "Gergati Lorenzo", 36, 2, 1, 7, 14],
+    [14, "Ghersetti Mario Jose", 37, 3, 1, 1, 10], [9, "Goldwire Leemire", 30, 9, 1, 8, 29], [11, "Scanzi Andrea", 9, 0, 1, 2, 5], [5, "Stojkov Stevan", 15, 0, 1, 0, 3],
+    [15, "Thompson Ryan", 30, 6, 0, 6, 18], ["", "Totale", "", 26, 5, 27, 94]], [36, 170, 62, 48, 48, 52, 60],
+    "Tabella dei punti della squadra di Brescia: Bushati 2, Busma 9, Farioli 4, Gergati 14, Ghersetti 10, Goldwire 29, Scanzi 5, Stojkov 3, Thompson 18; totale 94",
+    {HI: 44, sx: [1], fondi: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(c => ["10," + c, G1]))});
+
+  fig.d03 = tabella([["Numero gelati", "Numero persone"], [0, 9], [1, 53], [2, 21], [3, 15], [4, 0], [5, 2]], [130, 130], "Gelati mangiati a Ferragosto: 0 gelati 9 persone, 1 gelato 53, 2 gelati 21, 3 gelati 15, 4 gelati 0, 5 gelati 2");
+  fig.d05 = tabella([["lettera", "frequenza relativa", "riga"], ["m", "10%", "a"], ["a", "15%", "b"], ["i", "7,5%", "c"], ["s", "4%", "d"]], [80, 150, 50],
+    "Frequenze relative: m 10% (riga a), a 15% (riga b), i 7,5% (riga c), s 4% (riga d)", {fondi: {"0,0": "#FFF1B8", "0,1": "#FFF1B8"}});
+  fig.d09 = tabella([["Punteggio test", "Conteggio", "Frequenza"], [4, "|", 1], [5, "|||", 3], [6, "|||||  |", 6], [7, "||", 2], [8, "||||", 4], [9, "|||", 3], [10, "|", 1]], [120, 110, 100],
+    "Punteggi del test: 4 una volta, 5 tre volte, 6 sei volte, 7 due volte, 8 quattro volte, 9 tre volte, 10 una volta");
+
+  /* statistica 11: tabella e grafico di matematica e storia */
+  const alunni = [["Aldo", 1, 2], ["Lisa", 4, 4], ["Anna", 5, 4], ["Gianni", 2, 2], ["Carlo", 4, 2], ["Giorgia", 3, 3], ["Biagio", 2, 1], ["Claudia", 1, 1], ["Ivan", 5, 3], ["Giacomo", 3, 2]];
+  fig.d11t = tabella([["Alunno", "Punteggio per\nla matematica", "Punteggio per\nla storia"], ...alunni, ["Totali", 30, 24]], [100, 120, 120],
+    "Punteggi di dieci alunni per la matematica e per la storia, da 1 (non mi piace affatto) a 5 (mi piace molto)", {HI: 44, sx: [0], fondi: {"11,0": G1, "11,1": G1, "11,2": G1}});
+  { const X = v => 80 + v * 58, Y = v => 320 - v * 56;
+    let g = "";
+    for(let v = 0; v <= 5; v++) g += `<path d="M${X(v)} ${Y(0)}V${Y(5)}M${X(0)} ${Y(v)}H${X(5)}" stroke="#C9D1DC" stroke-width="1.2"/>` + lab(X(v), Y(0) + 16, v, 13) + (v ? lab(X(0) - 16, Y(v), v, 13) : "");
+    /* posizione del nome di ogni alunno, lontano dal punto e dagli altri nomi */
+    const pos = {Aldo:[0, -14], Lisa:[0, -14], Anna:[30, 0], Gianni:[0, -14], Carlo:[24, 14], Giorgia:[0, -14], Biagio:[22, 15], Claudia:[-30, -12], Ivan:[24, 0], Giacomo:[34, -14]};
+    const punti = alunni.map(([n, m, s]) => `<circle cx="${X(m)}" cy="${Y(s)}" r="5" fill="${INK}"/>` + lab(X(m) + pos[n][0], Y(s) + pos[n][1], n, 12, 'stroke="#FFFFFF" stroke-width="4" paint-order="stroke"')).join("");
+    fig.d11g = svg(420, 380, "Grafico dei punteggi: ogni alunno è un punto con il punteggio di matematica in orizzontale e quello di storia in verticale",
+      g + `<path d="M${X(0)} ${Y(0)}H${X(5.3)}M${X(0)} ${Y(0)}V${Y(5.3)}" stroke="${INK}" stroke-width="2"/>` + punti
+      + lab((X(0) + X(5)) / 2, 362, "Punteggio per la matematica", 13) + lab(24, (Y(0) + Y(5)) / 2, "Punteggio per la storia", 13, `transform="rotate(-90 24 ${(Y(0) + Y(5)) / 2})"`), 340); }
+
+  /* statistica 13: la velocità di Luca */
+  { const X = t => 50 + t * 16, Y = v => 250 - v * 7;
+    let g = "";
+    for(let t = 0; t <= 27; t += 3) g += `<path d="M${X(t)} ${Y(0)}V${Y(30)}" stroke="#D5DBE4" stroke-width="1"/>` + lab(X(t), Y(0) + 14, t === 0 ? "A" : t === 27 ? "B" : t, 12);
+    for(let v = 0; v <= 30; v += 3) g += `<path d="M${X(0)} ${Y(v)}H${X(28)}" stroke="#D5DBE4" stroke-width="1"/>` + lab(X(0) - 16, Y(v), v, 11);
+    const pts = [];
+    for(let t = 0; t <= 27; t += .25){ const v = t <= 3.5 ? 9 * Math.sin(Math.min(t / 3.5, 1) * Math.PI / 2) : t <= 18 ? 9 : 9 + 21 * ((t - 18) / 9) ** 2.2; pts.push(`${X(t).toFixed(1)},${Y(v).toFixed(1)}`); }
+    fig.d13 = svg(590, 290, "Grafico della velocità di Luca: parte da 0, sale fino a 9 km/h verso i 3 secondi, resta a 9 km/h fino a 18 secondi, poi sale fino a 30 km/h all'istante B",
+      g + `<path d="M${X(0)} ${Y(0)}H${X(28.5)}M${X(0)} ${Y(0)}V${Y(31.5)}" stroke="${INK}" stroke-width="2"/><polyline points="${pts.join(" ")}" fill="none" stroke="${BLU}" stroke-width="3" stroke-dasharray="2 3"/>`
+      + `<path d="M${X(27)} ${Y(0)}V${Y(30)}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 4"/>` + lab(X(0) + 50, Y(31.5), "velocità (km/h)", 12) + lab(X(28.5) + 4, Y(0) + 14, "tempo (s)", 12, 'text-anchor="start"'), 420); }
+
+  /* statistica 14: i gol del San Lorenzo */
+  { const gol = [2, 1, 3, 3, 1, null, 3, 5, 2, 2], X = i => 90 + i * 40, Y = v => 270 - v * 38;
+    let g = "";
+    for(let v = 0; v <= 6; v++) g += `<path d="M60 ${Y(v)}H500" stroke="#D5DBE4" stroke-width="1"/>` + lab(46, Y(v), v, 12);
+    const aste = gol.map((v, i) => v === null ? "" : `<path d="M${X(i)} ${Y(2.5)}V${Y(v)}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${INK}"/>`).join("");
+    fig.d14 = svg(520, 310, "Gol a partita del San Lorenzo: p1 2, p2 1, p3 3, p4 3, p5 1, p6 da trovare, p7 3, p8 5, p9 2, p10 2; la linea della media è a 2,5 gol",
+      g + `<path d="M60 ${Y(0)}H500M60 ${Y(0)}V${Y(6.4)}" stroke="${INK}" stroke-width="2"/><path d="M70 ${Y(2.5)}H470" stroke="#D7263D" stroke-width="2.4"/>`
+      + aste + gol.map((_, i) => lab(X(i), Y(0) + 16, "p" + (i + 1), 12, i === 5 ? 'font-weight="900" fill="#D7263D"' : "")).join("") + lab(486, Y(2.5) - 14, "media 2,5", 12, 'text-anchor="end" fill="#D7263D"')
+      + lab(X(5), Y(4.3), "?", 22, 'fill="#D7263D"') + lab(86, Y(6.4) + 2, "gol a partita", 12, 'text-anchor="start"'), 420); }
+
+  /* probabilità: cioccolatini */
+  { const v = [["caffè", 14], ["latte", 12], ["liquore", 8], ["nocciola", 6]], Y = n => 230 - n * 13;
+    let g = "";
+    for(let n = 0; n <= 16; n += 2) g += `<path d="M60 ${Y(n)}H400" stroke="#D5DBE4" stroke-width="1"/>` + lab(44, Y(n), n, 12);
+    fig.p04 = svg(420, 270, "Grafico dei cioccolatini nella scatola: caffè 14, latte 12, liquore 8, nocciola 6",
+      g + v.map(([nome, n], i) => `<rect x="${80 + i * 80}" y="${Y(n)}" width="50" height="${n * 13}" fill="#9CA4F2" stroke="${INK}" stroke-width="1.4"/>` + lab(105 + i * 80, 248, nome, 13)).join("")
+      + `<path d="M60 ${Y(0)}H400M60 ${Y(0)}V${Y(16.5)}" stroke="${INK}" stroke-width="2"/>`); }
+
+  fig.p07 = tabella([["Numero di persone", "Numero di film visti"], [10, 0], [8, 1], [5, 2], [2, 3], [1, "più di 3"]], [150, 170], "Film visti: 10 persone 0 film, 8 persone 1 film, 5 persone 2 film, 2 persone 3 film, 1 persona più di 3");
+  fig.p08 = tabella([["", "Minori di 18 anni", "Maggiori di 18 anni"], ["Maschi", 20, 15], ["Femmine", 18, 22]], [100, 150, 160], "Iscritti al club: maschi 20 minori e 15 maggiori di 18 anni; femmine 18 minori e 22 maggiori", {fondi: {"1,0": G1, "2,0": G1}});
+  fig.p09 = tabella([["Numero uscito", "Frequenza"], [1, 11], [2, 10], [3, 11], [4, 16], [5, 9], [6, 13]], [130, 110], "Dado lanciato 70 volte: 1 è uscito 11 volte, 2 dieci, 3 undici, 4 sedici, 5 nove, 6 tredici");
+
+  /* probabilità: calendario di giugno 2010 */
+  { const giorni = ["Lu", "Ma", "Me", "Gi", "Ve", "Sa", "Do"], festivi = [2, 6, 13, 20, 27], W = 44, H = 34;
+    let s = giorni.map((g, i) => lab(40 + i * W + W / 2, 16, g, 13, 'font-weight="800"')).join("");
+    for(let d = 1; d <= 30; d++){ const c = (d + 0) % 7, r = Math.floor(d / 7), x = 40 + c * W, y = 32 + r * H, f = festivi.includes(d);
+      s += (f ? `<rect x="${x + 3}" y="${y + 3}" width="${W - 6}" height="${H - 6}" rx="5" fill="${d === 2 ? "#AEB8C6" : "#5A6680"}"/>` : "") + lab(x + W / 2, y + H / 2, d, 14, f ? 'fill="#FFFFFF" font-weight="800"' : ""); }
+    fig.p10 = svg(360, 210, "Calendario di giugno 2010 con 30 giorni; i giorni festivi evidenziati sono il 2 e le domeniche 6, 13, 20 e 27", s + lab(20, 110, "Giugno", 13, 'transform="rotate(-90 20 110)" font-weight="800"')); }
+
+  /* probabilità: tempo libero (torta) */
+  { const parti = [["sport", 40, "#1E2A44"], ["musica", 25, "#E6EBF2"], ["altro", 5, "#8A93A3"], ["lettura", 10, "#5A6680"], ["televisione", 20, "#AEB8C6"]], c = [180, 140], r = 100;
+    let a0 = -90, s = "";
+    parti.forEach(([n, p, col]) => { const a1 = a0 + p * 3.6, rad = a => a * Math.PI / 180, P = a => [c[0] + r * Math.cos(rad(a)), c[1] + r * Math.sin(rad(a))];
+      const [x0, y0] = P(a0), [x1, y1] = P(a1), m = P((a0 + a1) / 2), e = [c[0] + (r + 34) * Math.cos(rad((a0 + a1) / 2)), c[1] + (r + 30) * Math.sin(rad((a0 + a1) / 2))];
+      s += `<path d="M${c[0]} ${c[1]}L${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${p > 50 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${col}" stroke="${INK}" stroke-width="1.5"/>`
+        + lab(e[0], e[1] - 9, p + "%", 13, 'font-weight="800"') + lab(e[0], e[1] + 9, n, 12);
+      a0 = a1; });
+    fig.p13 = svg(380, 290, "Grafico a torta del tempo libero: sport 40%, musica 25%, televisione 20%, lettura 10%, altro 5%", s); }
+
+  /* probabilità: la ruota di 24 settori */
+  { const c = [150, 140], r = 110; let s = `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="#FFFFFF" stroke="${INK}" stroke-width="2.4"/>`;
+    for(let i = 0; i < 24; i++){ const a = i * 15 * Math.PI / 180; s += `<path d="M${c[0]} ${c[1]}L${(c[0] + r * Math.cos(a)).toFixed(1)} ${(c[1] + r * Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="1"/>`; }
+    const p = a => [(c[0] + 80 * Math.cos(a * Math.PI / 180)).toFixed(1), (c[1] + 80 * Math.sin(a * Math.PI / 180)).toFixed(1)];
+    s += `<path d="M${c[0]} ${c[1]}L${p(-58).join(" ")}" stroke="${INK}" stroke-width="5"/><path d="M${p(-58).join(" ")}l-2 16 14 -10z" fill="${INK}"/><circle cx="${c[0]}" cy="${c[1]}" r="5" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>`;
+    fig.p20 = svg(300, 280, "Una ruota divisa in 24 settori uguali con una freccia al centro", s); }
+
+  /* probabilità: voti di italiano e matematica */
+  fig.p27 = tabella([["Matematica \\ Italiano", "Voto 5", "Voto 6", "Voto 7", "Voto 8"], ["Voto 5", 0, 0, 2, 0], ["Voto 6", 2, 7, 1, 5], ["Voto 7", 2, 1, 3, 9], ["Voto 8", 0, 1, 7, 0]], [170, 66, 66, 66, 66],
+    "Tabella dei voti di 40 alunni: nelle righe il voto di matematica, nelle colonne il voto di italiano", {fondi: {"1,0": G1, "2,0": G1, "3,0": G1, "4,0": G1}});
+  /* le tabelle più larghe non si rimpiccioliscono troppo sul telefono: si scorrono di lato */
+  fig.d01 = fig.d01.replace("<svg ", '<svg style="min-width:430px" '); fig.p27 = fig.p27.replace("<svg ", '<svg style="min-width:400px" ');
+  fig.p04 = fig.p04.replace("<svg ", '<svg style="min-width:360px" '); fig.p08 = fig.p08.replace("<svg ", '<svg style="min-width:350px" ');
+  return fig;
+})();
+
 const QUESITI = [
   /* ===== Numeri relativi · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
   {id:"nr-01", classe:"3ª", ambito:"Numeri", capitolo:"Numeri relativi", tipo:"multipla",
@@ -869,5 +990,176 @@ const QUESITI = [
   {id:"er-43", classe:"3ª", ambito:"Numeri", capitolo:"Equazioni e relazioni", tipo:"multipla",
    testo:"Se a è un numero dispari, quale affermazione su 3(a + 1) è corretta?",
    opzioni:["3(a + 1) è dispari, perché il triplo di un numero è dispari", "3(a + 1) è dispari, perché il prodotto di due numeri dispari è dispari", "3(a + 1) può essere pari o dispari, perché per esempio 3 × 2 = 6 e 3 × 5 = 15", "3(a + 1) è pari, perché (a + 1) è un numero pari"], giusta:3,
-   spiegazione:"Se a è dispari, a + 1 è pari; un numero moltiplicato per un pari dà sempre un pari."}
+   spiegazione:"Se a è dispari, a + 1 è pari; un numero moltiplicato per un pari dà sempre un pari."},
+  /* ===== Statistica · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
+  {id:"st-01", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"numero", figura:DATI.d01, giusta:3,
+   testo:"La tabella riassume le statistiche della squadra di Brescia in una partita di pallacanestro finita 92-94. Quanti sono i giocatori che hanno realizzato un numero di punti superiore alla media?",
+   spiegazione:"La media è 94 punti : 9 giocatori ≈ 10,4 punti. Hanno fatto di più solo Gergati (14), Goldwire (29) e Thompson (18): 3 giocatori."},
+  {id:"st-02", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla", figura:DATI.d01,
+   testo:"Guardando la stessa tabella, quale giocatore ha realizzato un numero di punti pari alla mediana?",
+   opzioni:["Il numero 7, Bushati Franko", "Il numero 13, Gergati Lorenzo", "Il numero 14, Ghersetti Mario Jose", "Il numero 18, Busma Deividas"], giusta:3,
+   spiegazione:"In ordine: 2, 3, 4, 5, 9, 10, 14, 18, 29. Sono 9 valori: la mediana è il 5° valore, 9 punti, cioè Busma Deividas."},
+  {id:"st-03", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla",
+   testo:"Antonella ha 7 anni, sua sorella Bianca ha 5,5 anni. Qual è l'età dell'altra sorella Carla, se l'età media delle tre sorelle è 7 anni?", opzioni:["6,5", "7,5", "8,5", "9,5"], giusta:2,
+   spiegazione:"Se la media di 3 sorelle è 7, la somma delle età è 3 · 7 = 21. Carla ha 21 − 7 − 5,5 = 8,5 anni."},
+  {id:"st-04", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla", figura:DATI.d03,
+   testo:"In un'indagine sul numero di gelati mangiati a Ferragosto sono state intervistate 100 persone. Quanti intervistati hanno mangiato almeno 2 gelati?", opzioni:["15", "17", "21", "38"], giusta:3,
+   spiegazione:"«Almeno 2» vuol dire 2 o più: 21 + 15 + 0 + 2 = 38."},
+  {id:"st-05", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"numero", figura:DATI.d03, giusta:1.5,
+   testo:"Sempre nell'indagine sui gelati di Ferragosto, qual è la media dei gelati mangiati dagli intervistati?",
+   spiegazione:"Gelati in tutto: 0 · 9 + 1 · 53 + 2 · 21 + 3 · 15 + 4 · 0 + 5 · 2 = 0 + 53 + 42 + 45 + 0 + 10 = 150. Media: 150 : 100 = 1,5 gelati."},
+  {id:"st-06", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla",
+   testo:"Un insieme di dati è costituito dai quattro valori 20; 30; 50; 60. A questi se ne aggiunge un altro e la media aritmetica dei cinque valori risulta 50. Qual è il valore del dato aggiunto?", opzioni:["10", "40", "50", "90"], giusta:3,
+   spiegazione:"Con media 50, i cinque valori sommano 5 · 50 = 250. I primi quattro sommano 160: il quinto è 250 − 160 = 90."},
+  {id:"st-07", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla", figura:DATI.d05,
+   testo:"Nella tabella ci sono le frequenze relative di alcune lettere nella frase «Mi sto preparando bene per l'esame di matematica». Chi l'ha compilata ha commesso un errore. Qual è la riga sbagliata?", opzioni:["c", "b", "a", "d"], giusta:3,
+   spiegazione:"La frase ha 40 lettere. La «s» compare 2 volte (sto, esame): 2/40 = 5%, non 4%. Le altre sono giuste: m 4/40 = 10%, a 6/40 = 15%, i 3/40 = 7,5%."},
+  {id:"st-08", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"numero", giusta:6.5,
+   testo:"Nelle gare di tuffi il punteggio del tuffo è la media dei punteggi dei giudici. Giulia ha ottenuto: 7,0  7,5  4,5  5,5  7,0  7,5  6,0  7,0. Qual è il punteggio del suo tuffo?",
+   spiegazione:"Somma: 7 + 7,5 + 4,5 + 5,5 + 7 + 7,5 + 6 + 7 = 52. I giudici sono 8: 52 : 8 = 6,5."},
+  {id:"st-09", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"numero", giusta:6,
+   testo:"Con quale valore mancante la media aritmetica della sequenza 2, 8, 4, ___ è 5?",
+   spiegazione:"Quattro valori con media 5 sommano 20. 2 + 8 + 4 = 14, quindi manca 20 − 14 = 6."},
+  {id:"st-10", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla",
+   testo:"In tre prove Giuseppe ha ottenuto i punteggi 78, 76 e 74, mentre Maria ha ottenuto 72, 82 e 74. Come risulta il punteggio medio di Giuseppe rispetto a quello di Maria?",
+   opzioni:["Il punteggio medio di Giuseppe è più alto di 1 punto.", "Il punteggio medio di Giuseppe è più basso di 1 punto.", "I punteggi medi di Giuseppe e di Maria sono gli stessi.", "Il punteggio medio di Giuseppe è più alto di 2 punti."], giusta:2,
+   spiegazione:"Giuseppe: 228 : 3 = 76. Maria: 228 : 3 = 76. Le medie sono uguali."},
+  {id:"st-11", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla", figura:DATI.d09,
+   testo:"La tabella riporta il punteggio conseguito in un test dagli studenti di una classe (massimo 10). Quanti hanno totalizzato un punteggio maggiore di 7?", opzioni:["2", "8", "10", "12"], giusta:1,
+   spiegazione:"«Maggiore di 7» vuol dire 8, 9 o 10: 4 + 3 + 1 = 8 studenti (il 7 non si conta)."},
+  {id:"st-12", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla",
+   testo:"Un venditore di automobili ha pubblicato questa pubblicità: «Vecchie e nuove automobili in vendita a prezzi diversi, prezzo medio 5.000 euro». Quale affermazione è vera?",
+   opzioni:["La maggior parte delle automobili costa fra 4.000 e 6.000 euro.", "Metà delle automobili costa meno di 5.000 euro e metà costa più di 5.000 euro.", "Almeno una automobile costa 5.000 euro.", "Alcune automobili costano meno di 5.000 euro."], giusta:3,
+   spiegazione:"I prezzi sono diversi, quindi non sono tutti uguali a 5.000: se la media è 5.000, qualcuna deve costare di meno (e qualcuna di più). La B parla della mediana, non della media."},
+  {id:"st-13", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"completa", figura:DATI.d11t, giuste:["3", "2,4", "matematica"],
+   testo:"Dieci alunni danno un punteggio da 1 (non mi piace affatto) a 5 (mi piace molto) alla matematica e alla storia. Completa.\nPunteggio medio per la matematica = ___\nPunteggio medio per la storia = ___\nLa materia preferita dal gruppo è la ___",
+   spiegazione:"Matematica: 30 : 10 = 3. Storia: 24 : 10 = 2,4. La media più alta è quella della matematica."},
+  {id:"st-14", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"vf", figura:DATI.d11g,
+   testo:"Nel grafico ogni alunno è segnato con il suo punteggio per la matematica (in orizzontale) e per la storia (in verticale): Aldo, per esempio, ha dato 1 alla matematica e 2 alla storia. Indica se ciascuna affermazione è vera o falsa.",
+   righe:[{t:"A tutti gli alunni del gruppo la matematica piace più della storia.", v:false}, {t:"Quasi la metà degli alunni ha dato a entrambe le materie lo stesso punteggio.", v:true}, {t:"Per due alunni entrambe le materie sono indifferenti.", v:false}],
+   spiegazione:"Ad Aldo piace più la storia, quindi la prima è falsa. Lo stesso punteggio lo danno Lisa, Gianni, Giorgia e Claudia: 4 su 10, quasi la metà. «Indifferente» è il 3: solo Giorgia ha dato 3 a tutte e due."},
+  {id:"st-15", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"multipla",
+   testo:"Una scuola ha dieci classi, con una media di 22 alunni per classe. Le classi con 21 alunni sono sei; le classi con 24 alunni sono tre. Quanti alunni ci sono nella decima classe?", opzioni:["20", "22", "23", "25"], giusta:1,
+   spiegazione:"In tutto gli alunni sono 10 · 22 = 220. Sei classi da 21 (126) e tre da 24 (72) fanno 198: nella decima ce ne sono 220 − 198 = 22."},
+  {id:"st-16", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"numero", figura:DATI.d13, giusta:9, unita:"km/h",
+   testo:"Luca registra la sua velocità in bicicletta ogni decimo di secondo. Il grafico mostra le velocità al passare del tempo. Qual è la moda delle velocità raggiunte da Luca tra l'istante A e l'istante B?",
+   spiegazione:"La moda è il valore che compare più spesso. Da circa 3 a 18 secondi Luca va sempre a 9 km/h: è la velocità registrata più volte."},
+  {id:"st-17", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Statistica", tipo:"numero", figura:DATI.d14, giusta:3,
+   testo:"Il grafico rappresenta i gol a partita del San Lorenzo nelle 10 partite di campionato; la linea rossa è la media, 2,5 gol a partita. Quanti gol ha segnato il San Lorenzo nella sesta partita (p6)?",
+   spiegazione:"Con media 2,5 in 10 partite, i gol in tutto sono 25. Nelle altre nove partite: 2 + 1 + 3 + 3 + 1 + 3 + 5 + 2 + 2 = 22. Nella sesta: 25 − 22 = 3."},
+  {id:"st-18", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Statistica", tipo:"multipla",
+   testo:"In alcune facoltà il voto di laurea si calcola con la formula V = (M : 3) · 11 + T, dove M è la media dei voti (da 18 a 30) e T il punteggio della tesi (da 5 a 11). La media M di Irene è 24. Il suo voto V di laurea può essere 90?",
+   opzioni:["No, perché con M = 24 il voto è almeno 93", "Sì, perché basta prendere 2 punti nella tesi", "Sì, perché 90 è il voto più basso possibile", "No, perché con M = 24 il voto è al massimo 88"], giusta:0,
+   spiegazione:"(24 : 3) · 11 = 88. A questo si aggiunge T, che vale almeno 5: V è almeno 93 (e al massimo 99). Quindi 90 non è possibile."},
+  {id:"st-19", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Statistica", tipo:"multipla",
+   testo:"Con la formula V = (M : 3) · 11 + T, la media M dei voti di Pietro è 27. Pietro vuole ottenere almeno 105 come voto V di laurea. Qual è il punteggio minimo T che dovrà ottenere nella tesi?", opzioni:["5", "6", "8", "11"], giusta:1,
+   spiegazione:"(27 : 3) · 11 = 99. Per arrivare almeno a 105 servono 105 − 99 = 6 punti nella tesi."},
+
+  /* ===== Probabilità · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
+  {id:"pr-01", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Nel sacchetto A ci sono 4 palline rosse e 8 nere; nel sacchetto B ci sono 4 palline rosse e 6 nere. Completa: estrarre una pallina rossa dal sacchetto A è … probabile che estrarla dal sacchetto B.", opzioni:["più", "meno", "ugualmente"], giusta:1,
+   spiegazione:"Sacchetto A: 4 rosse su 12, cioè 1/3 ≈ 33%. Sacchetto B: 4 rosse su 10 = 40%. Dal sacchetto A è meno probabile."},
+  {id:"pr-02", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"completa", giuste:["4", "2"],
+   testo:"Nel sacchetto A ci sono 4 palline rosse e 8 nere; nel sacchetto B 4 rosse e 6 nere. Giovanni distribuisce fra i due sacchetti altre 6 palline rosse in modo che la probabilità di estrarre una rossa sia la stessa nei due sacchetti. Quante palline rosse aggiunge in ciascun sacchetto?\nSacchetto A: ___\nSacchetto B: ___",
+   spiegazione:"Prova le possibilità. Con 4 nel sacchetto A e 2 nel B: A ha 8 rosse su 16 e B ha 6 rosse su 12, cioè 1/2 in tutti e due."},
+  {id:"pr-03", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Anna e Daniele tirano due dadi e moltiplicano i due numeri (per esempio 4 × 3 = 12). Anna vince se il prodotto è pari, Daniele se è dispari. Hanno la stessa probabilità di vincere?",
+   opzioni:["Sì, perché i numeri pari e dispari sul dado sono tre e tre", "No, perché il prodotto è dispari solo se tutti e due i numeri sono dispari", "Sì, perché ognuno ha una possibilità su due", "No, perché il prodotto è pari solo se tutti e due i numeri sono pari"], giusta:1,
+   spiegazione:"Il prodotto è dispari solo con dispari × dispari: 3 · 3 = 9 casi su 36, cioè 1/4. Anna vince negli altri 27 casi, 3/4: ha molta più probabilità."},
+  {id:"pr-04", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"completa", giuste:["12", "3"],
+   testo:"Si lancia prima una moneta (testa T o croce C) e poi un dado. Completa.\nI casi possibili, come T;1 … T;6 e C;1 … C;6, sono in tutto ___\nI casi con una croce e un numero dispari sono ___",
+   spiegazione:"2 facce della moneta per 6 facce del dado: 2 · 6 = 12 casi. Croce e dispari: C;1, C;3, C;5, cioè 3 casi."},
+  {id:"pr-05", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Si lancia prima una moneta e poi un dado. La probabilità che escano una croce e un numero dispari è…", opzioni:["1/2", "3/12", "3/8", "2/12"], giusta:1,
+   spiegazione:"I casi possibili sono 12; quelli favorevoli (C;1, C;3, C;5) sono 3: 3/12, cioè 1/4."},
+  {id:"pr-06", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla", figura:DATI.p04,
+   testo:"Il grafico mostra il numero dei cioccolatini di diversi gusti in una scatola. Prendendo un cioccolatino a caso, qual è la probabilità di scegliere un cioccolatino alla nocciola?", opzioni:["6/14", "6/40", "6/34", "1/4"], giusta:1,
+   spiegazione:"I cioccolatini sono 14 + 12 + 8 + 6 = 40; quelli alla nocciola 6: 6/40."},
+  {id:"pr-07", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Lanciando una monetina la probabilità che esca testa è 1/2. In quattro lanci di seguito è uscito sempre testa. Che cosa è probabile che accada lanciandola una quinta volta?",
+   opzioni:["È più probabile che esca croce.", "È più probabile che esca testa.", "È ugualmente probabile che esca testa o croce.", "È necessario avere maggiori informazioni per rispondere."], giusta:2,
+   spiegazione:"La moneta non ricorda i lanci precedenti: ogni lancio è indipendente, testa e croce restano a 1/2."},
+  {id:"pr-08", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Una scatola contiene 20 biglietti numerati da 1 a 20, un'altra 100 biglietti numerati da 1 a 100. Senza guardare estrai un biglietto da ognuna. Da quale scatola hai la maggiore probabilità di estrarre il numero 17?",
+   opzioni:["Dalla scatola con 20 biglietti.", "Dalla scatola con 100 biglietti.", "Entrambe le scatole danno la stessa probabilità.", "È impossibile dirlo."], giusta:0,
+   spiegazione:"In tutte e due c'è un solo 17: la probabilità è 1/20 nella prima e 1/100 nella seconda. 1/20 è più grande."},
+  {id:"pr-09", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla", figura:DATI.p07,
+   testo:"Una rilevazione sul numero di film visti al cinema nell'ultimo mese da un gruppo di ragazzi ha dato i dati in tabella. Quanti ragazzi hanno visto meno di 2 film?", opzioni:["16", "24", "18", "29"], giusta:2,
+   spiegazione:"«Meno di 2» vuol dire 0 o 1 film: 10 + 8 = 18 ragazzi."},
+  {id:"pr-10", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla", figura:DATI.p07,
+   testo:"In base alla stessa rilevazione sui film, qual è la probabilità che un ragazzo intervistato scelto a caso abbia visto più di due film nell'ultimo mese?", opzioni:["8%", "9% circa", "12% circa", "15% circa"], giusta:2,
+   spiegazione:"I ragazzi sono 10 + 8 + 5 + 2 + 1 = 26. Più di due film: 2 + 1 = 3. 3/26 ≈ 0,115, cioè circa il 12%."},
+  {id:"pr-11", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla", figura:DATI.p08,
+   testo:"La tabella mostra il numero di iscritti a un club sportivo. Se viene scelta a caso una persona iscritta, qual è la probabilità che sia un maschio?", opzioni:["20/35", "1/2", "35/40", "35/75"], giusta:3,
+   spiegazione:"Gli iscritti sono 20 + 15 + 18 + 22 = 75; i maschi 20 + 15 = 35: 35/75."},
+  {id:"pr-12", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"numero", figura:DATI.p08, giusta:37 / 75, scritta:"37/75",
+   testo:"Sempre nel club sportivo, qual è la probabilità che la persona scelta a caso abbia più di 18 anni? (Scrivila come frazione, per esempio 3/4.)",
+   spiegazione:"I maggiori di 18 anni sono 15 + 22 = 37 su 75 iscritti: 37/75."},
+  {id:"pr-13", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"vf", figura:DATI.p09,
+   testo:"Un dado non truccato è stato lanciato 70 volte. La tabella riporta quante volte è uscito ciascun numero. Indica se ciascuna affermazione è vera o falsa.",
+   righe:[{t:"Poiché il 5 è uscito meno volte, la probabilità che esca 5 nel lancio successivo è maggiore rispetto agli altri numeri.", v:false},
+     {t:"Poiché il 4 è uscito più volte, la probabilità che esca 4 nel lancio successivo è maggiore rispetto agli altri numeri.", v:false},
+     {t:"La probabilità che esca 5 nel lancio successivo è uguale a quella che esca 4.", v:true}],
+   spiegazione:"Il dado non ricorda i lanci precedenti: a ogni lancio ogni numero ha probabilità 1/6, qualunque cosa sia uscita prima."},
+  {id:"pr-14", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"numero", figura:DATI.p10, giusta:1 / 6, scritta:"1/6",
+   testo:"Elena compie gli anni in giugno. Il calendario di giugno 2010 mostra evidenziati i giorni festivi. Qual è la probabilità che Elena compia gli anni in un giorno festivo? (Scrivila come frazione.)",
+   spiegazione:"Giugno ha 30 giorni; i festivi sono 5 (il 2 e le domeniche 6, 13, 20, 27): 5/30 = 1/6."},
+  {id:"pr-15", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Nel lancio di due dadi, qual è la probabilità che la somma dei due numeri sia 9?", opzioni:["4/12", "2/9", "1/9", "9/36"], giusta:2,
+   spiegazione:"I casi possibili sono 6 · 6 = 36. Fanno 9: 3+6, 4+5, 5+4, 6+3, cioè 4 casi. 4/36 = 1/9."},
+  {id:"pr-16", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla", figura:DATI.p13,
+   testo:"Un'indagine sull'attività preferita nel tempo libero, fatta su un campione di 220 studenti di una scuola con 700 studenti, ha dato i risultati nel grafico. Qual è la probabilità che, estraendo a caso uno studente del campione, si ottenga un alunno che dedica il tempo libero alla lettura?", opzioni:["1/220", "1/10", "1/5", "1/70"], giusta:1,
+   spiegazione:"La lettura è il 10% del campione: 10/100 = 1/10. Il numero degli studenti della scuola (700) non serve."},
+  {id:"pr-17", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Marco, Lorenzo e Livia lanciano due volte una moneta per scegliere chi lava i piatti: 2 croci → Marco; 2 teste → Livia; una testa e una croce → Lorenzo. Tutti e tre hanno la stessa probabilità di lavare i piatti?",
+   opzioni:["Sì, perché i casi sono tre: due croci, due teste, una testa e una croce", "No, perché Lorenzo ha più probabilità: testa e croce può uscire in due modi", "No, perché Marco e Livia hanno più probabilità", "Sì, perché la moneta non è truccata"], giusta:1,
+   spiegazione:"I casi possibili sono 4: TT, TC, CT, CC. Marco e Livia hanno 1 caso ciascuno (1/4); Lorenzo ne ha 2, TC e CT (2/4 = 1/2)."},
+  {id:"pr-18", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Nel sacchetto A ci sono 11 palline rosse e 14 blu; nel sacchetto B 18 rosse e 22 blu. Si vince se si estrae una pallina rossa. In quale sacchetto conviene pescare?",
+   opzioni:["Nel sacchetto A, perché ci sono 8 palline blu in meno che nel sacchetto B.", "Nel sacchetto B, perché le palline rosse sono 7 in più che nel sacchetto A.", "Nel sacchetto B, perché il rapporto tra casi favorevoli e casi possibili è maggiore rispetto al sacchetto A.", "Nel sacchetto A, perché il rapporto tra casi favorevoli e casi possibili è maggiore rispetto al sacchetto B."], giusta:2,
+   spiegazione:"A: 11/25 = 44%. B: 18/40 = 45%. Conta il rapporto tra rosse e palline totali, non il numero di rosse: conviene B, di pochissimo."},
+  {id:"pr-19", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Nel lancio di un dado a forma di tetraedro (piramide a base triangolare con le facce numerate da 1 a 4), qual è la probabilità che esca un numero pari?", opzioni:["40%", "50%", "75%", "25%"], giusta:1,
+   spiegazione:"Le facce sono 4 (1, 2, 3, 4) e quelle pari sono 2: 2/4 = 50%."},
+  {id:"pr-20", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Carlo ha 5 paia di calze blu e 5 paia di calze rosse, tutte spaiate in un cassetto. Al buio, quante calze deve prendere come minimo per essere sicuro di averne due di colore diverso?", opzioni:["3", "11", "2", "6"], giusta:1,
+   spiegazione:"Le calze di ogni colore sono 10. Nel caso più sfortunato le prime 10 sono tutte dello stesso colore: solo l'11ª è sicuramente dell'altro."},
+  {id:"pr-21", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"In una scatola ci sono dei bigliettini con i numeri 2, 3, 4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 25. Qual è la probabilità di pescare un bigliettino con un numero pari e multiplo di 3?", opzioni:["13/14", "10/14", "11/14", "3/14"], giusta:3,
+   spiegazione:"I bigliettini sono 14. Pari e multipli di 3 insieme sono 6, 12 e 18: 3/14."},
+  {id:"pr-22", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"In una terza media di 30 studenti, la probabilità che uno studente scelto a caso abbia meno di 13 anni è 1/5. Quanti studenti hanno meno di 13 anni?", opzioni:["Due.", "Tre.", "Quattro.", "Cinque.", "Sei."], giusta:4,
+   spiegazione:"1/5 di 30 = 30 : 5 = 6 studenti."},
+  {id:"pr-23", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla", figura:DATI.p20,
+   testo:"Una ruota è divisa in 24 settori uguali. 1/8 dei settori è blu, 1/24 è viola, 1/2 è arancione e 1/3 è rosso. Facendo girare la freccia, su quale colore è MENO probabile che si fermi?", opzioni:["Blu.", "Viola.", "Arancione.", "Rosso."], giusta:1,
+   spiegazione:"In settori: blu 3, viola 1, arancione 12, rosso 8. Il viola ha un solo settore."},
+  {id:"pr-24", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Una scuola è frequentata da 1.200 studenti. Su un campione di 100 studenti scelti a caso, 45 sono ragazzi. Qual è probabilmente il numero dei ragazzi della scuola?", opzioni:["450", "500", "540", "600"], giusta:2,
+   spiegazione:"Nel campione i ragazzi sono il 45%. Il 45% di 1200 è 1200 · 0,45 = 540."},
+  {id:"pr-25", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Sofia ha un sacchetto con 16 biglie: 8 rosse e 8 nere. Ne estrae 2 senza rimetterle dentro: sono tutte e due nere. Poi estrae una terza biglia. Che cosa puoi dire sul suo probabile colore?",
+   opzioni:["È più probabile che sia rossa che nera.", "È più probabile che sia nera che rossa.", "È ugualmente probabile che sia rossa o nera.", "Non si può dire se sia più probabile rossa o nera."], giusta:0,
+   spiegazione:"Nel sacchetto restano 14 biglie: 8 rosse e 6 nere. La rossa ha probabilità 8/14, la nera 6/14."},
+  {id:"pr-26", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Una fabbrica produce 1000 lampadine, di cui 30 difettose. Ne vende 100, e di queste 12 sono difettose. Scegliendo a caso una lampadina tra quelle rimaste, qual è la probabilità che sia difettosa?", opzioni:["18/900", "108/900", "30/1000", "120/1000"], giusta:0,
+   spiegazione:"Restano 1000 − 100 = 900 lampadine; le difettose rimaste sono 30 − 12 = 18: 18/900."},
+  {id:"pr-27", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"La combinazione del lucchetto di Luisa ha quattro rotelline con le cifre da 0 a 9. Luisa non ricorda per nulla la seconda cifra, ma sa che la prima è 6, la terza è 3 o 4 e l'ultima è 1. Quante combinazioni al massimo dovrà provare?", opzioni:["2", "3", "10", "20"], giusta:3,
+   spiegazione:"La seconda cifra può essere una qualsiasi delle 10, la terza una delle 2: 10 · 2 = 20 combinazioni."},
+  {id:"pr-28", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"Nel superenalotto si scelgono sei numeri tra 1 e 90 e vince chi indovina i sei numeri estratti. Sara ha scelto 1, 2, 3, 4, 5, 6; Guglielmo 7, 12, 15, 23, 28, 34. Sara e Guglielmo hanno la stessa probabilità di vincere?",
+   opzioni:["No, perché i numeri scelti da Sara sono consecutivi", "Sì, perché tutti i numeri hanno la stessa probabilità di essere estratti", "No, perché Sara e Guglielmo non hanno scelto gli stessi numeri", "Sì, perché non conosciamo i numeri usciti nelle estrazioni precedenti"], giusta:1,
+   spiegazione:"Ogni sestina ha la stessa probabilità di essere estratta: 1, 2, 3, 4, 5, 6 non è né più né meno probabile delle altre."},
+  {id:"pr-29", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"numero", figura:DATI.p27, giusta:10, unita:"alunni",
+   testo:"La tabella riporta i voti di 40 alunni in una prova di Italiano (colonne) e una di Matematica (righe): per esempio, 5 alunni hanno preso 8 in Italiano e 6 in Matematica. Quanti alunni hanno preso lo stesso voto in Italiano e in Matematica?",
+   spiegazione:"Si sommano le caselle sulla diagonale (stesso voto): 0 + 7 + 3 + 0 = 10 alunni."},
+  {id:"pr-30", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla", figura:DATI.p27,
+   testo:"Sempre nella tabella dei voti, quanti alunni hanno preso in Matematica un voto più alto che in Italiano?", opzioni:["7", "17", "13", "8"], giusta:2,
+   spiegazione:"Sono le caselle sotto la diagonale: matematica 6 e italiano 5 (2); matematica 7 e italiano 5 o 6 (2 + 1); matematica 8 e italiano 5, 6 o 7 (0 + 1 + 7). In tutto 13."},
+  {id:"pr-31", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"numero", figura:DATI.p27, giusta:0.1, scritta:"4/40",
+   testo:"Sempre nella tabella dei voti, scegliendo a caso un alunno, qual è la probabilità che abbia preso 5 nella prova di Italiano? (Scrivila come frazione.)",
+   spiegazione:"Nella colonna «Italiano voto 5» ci sono 0 + 2 + 2 + 0 = 4 alunni su 40: 4/40 = 1/10."},
+  {id:"pr-32", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Probabilità", tipo:"multipla",
+   testo:"In un sacchetto ci sono solo 4 palline blu. Quante palline verdi si devono aggiungere perché la probabilità di estrarre una pallina verde sia 2/3?", opzioni:["2", "12", "6", "8"], giusta:3,
+   spiegazione:"Con 8 verdi le palline sono 12 e le verdi 8: 8/12 = 2/3. Le verdi devono essere il doppio delle blu."}
 ];
