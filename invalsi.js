@@ -710,6 +710,137 @@ const FT = (() => {
   return fig;
 })();
 
+/* figure dell'esempio di prova INVALSI 2022-2023 (terza media) */
+const P23 = (() => {
+  const INK = "#1E2A44", F = 'font-family="Nunito, Arial, sans-serif"', G1 = "#E6EBF2", G2 = "#C9D1DC", G3 = "#8A93A3", BLU = "#2F6FDE", ROSSO = "#D7263D";
+  const svg = (w, h, et, dentro, minimo) => `<svg viewBox="0 0 ${w} ${h}" width="${w}"${minimo ? ` style="min-width:${minimo}px"` : ""} role="img" aria-label="${et}"><rect width="${w}" height="${h}" fill="#FFFFFF"/>${dentro}</svg>`;
+  const lab = (x, y, s, size = 14, extra = "") => { const base = {"font-weight":"700", fill:INK, "text-anchor":"middle"};
+    for(const m of extra.matchAll(/([\w-]+)="([^"]*)"/g)) base[m[1]] = m[2];
+    return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" ${F} font-size="${size}" dominant-baseline="central" ${Object.entries(base).map(([k, v]) => `${k}="${v}"`).join(" ")}>${s}</text>`; };
+  const alone = 'stroke="#FFFFFF" stroke-width="4" paint-order="stroke"';
+  const seg = (a, b, extra = "") => `<line x1="${(+a[0]).toFixed(1)}" y1="${(+a[1]).toFixed(1)}" x2="${(+b[0]).toFixed(1)}" y2="${(+b[1]).toFixed(1)}" stroke="${INK}" stroke-width="2" stroke-linecap="round" ${extra}/>`;
+  const pol = (pts, fill = "none", extra = "") => `<polygon points="${pts.map(p => p.map(v => (+v).toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${INK}" stroke-width="2" stroke-linejoin="round" ${extra}/>`;
+  function tabella(righe, larg, et, {H = 28, HI = 30, fondi = {}, sx = [], minimo} = {}){
+    const xs = larg.map((_, i) => larg.slice(0, i).reduce((a, b) => a + b, 0) + 1); let y = 1, s = "";
+    righe.forEach((r, ri) => { const h = ri === 0 ? HI : H;
+      r.forEach((c, ci) => { if(c === null) return; const span = Array.isArray(c) ? c[1] : 1, txt = Array.isArray(c) ? c[0] : c, w = larg.slice(ci, ci + span).reduce((a, b) => a + b, 0);
+        const fondo = fondi[ri + "," + ci] || (ri === 0 ? G1 : "#FFFFFF"), parti = String(txt).split("\n"), a = sx.includes(ci) && ri > 0, x = a ? xs[ci] + 8 : xs[ci] + w / 2;
+        s += `<rect x="${xs[ci]}" y="${y}" width="${w}" height="${h}" fill="${fondo}" stroke="${INK}" stroke-width="1.2"/>`
+          + parti.map((p, k) => lab(x, y + h / 2 + (k - (parti.length - 1) / 2) * 17, p, 13, (a ? 'text-anchor="start" ' : "") + (ri === 0 ? 'font-weight="800"' : 'font-weight="600"'))).join(""); });
+      y += h; });
+    return svg(larg.reduce((a, b) => a + b, 0) + 2, y + 1, et, s, minimo);
+  }
+  const fig = {};
+
+  /* D1: triangolo rettangolo isoscele con l'angolo esterno α */
+  { const A = [120, 170], C = [380, 170], B = [250, 40];
+    fig.d01 = svg(420, 200, "Triangolo ABC rettangolo in B con angoli di 45° in A e in C; il lato AC sta sulla semiretta r, che prosegue a sinistra di A; α è l'angolo esterno in A",
+      seg([20, 170], C, 'stroke-width="1.6"') + pol([A, B, C], "#F6E6DE") + `<path d="M${A[0] - 28} 170A28 28 0 0 1 ${A[0] + 28 * Math.cos(Math.PI / 4) * -1 + 2 * 28 * Math.cos(Math.PI / 4)} ${170 - 28 * Math.sin(Math.PI / 4)}" fill="#DDF0DD" stroke="${INK}" stroke-width="1.6"/>`
+      + lab(A[0] + 44, 154, "45°", 14) + lab(C[0] - 44, 154, "45°", 14) + lab(A[0] - 22, 128, "α", 18, 'font-style="italic"') + lab(A[0], 188, "A", 14) + lab(C[0], 188, "C", 14) + lab(B[0], 26, "B", 14) + lab(34, 156, "r", 15, 'font-style="italic"')); }
+
+  /* D2: il righello in centimetri e in pollici */
+  { const k = 30, x0 = 20, cm0 = 9, X = c => x0 + (c - cm0) * k; let s = `<rect x="10" y="60" width="560" height="80" fill="#FFF8DC" stroke="${INK}" stroke-width="1.5"/>`;
+    for(let c = 9; c <= 27; c += .5) s += `<path d="M${X(c)} 60v${c % 1 ? 8 : 14}" stroke="${INK}" stroke-width="1.2"/>` + (c % 1 ? "" : lab(X(c), 84, c, 12));
+    for(let p = 3.5; p <= 10.75; p += .25){ const x = X(p * 2.54); if(x < 12 || x > 568) continue; const intero = p % 1 === 0; s += `<path d="M${x.toFixed(1)} 140v-${intero ? 14 : p % .5 ? 6 : 9}" stroke="${INK}" stroke-width="1.2"/>` + (intero ? lab(x, 116, p, 12) : ""); }
+    s += `<path d="M${X(14)} 40H${X(19)}" stroke="${ROSSO}" stroke-width="4"/>` + lab(X(14) - 8, 36, "A", 14) + lab(X(19) + 8, 36, "B", 14) + lab(510, 50, "centimetri", 12) + lab(530, 152, "pollici", 12);
+    fig.d02 = svg(580, 165, "Righello con due scale: in alto i centimetri da 9 a 27, in basso i pollici da 4 a 10. Il segmento AB va da 14 a 19 centimetri", s, 460); }
+
+  /* D3: esagono regolare con le 9 diagonali */
+  { const c = [150, 140], r = 110, V = [0, 1, 2, 3, 4, 5].map(i => [c[0] + r * Math.cos(i * Math.PI / 3), c[1] + r * Math.sin(i * Math.PI / 3)]);
+    const col = ["#D7263D", "#2F6FDE", "#2E9E4F"]; let s = pol(V, "none", 'stroke-width="3"');
+    let n = 0; for(let i = 0; i < 6; i++) for(let j = i + 2; j < 6; j++){ if(i === 0 && j === 5) continue; s += `<line x1="${V[i][0].toFixed(1)}" y1="${V[i][1].toFixed(1)}" x2="${V[j][0].toFixed(1)}" y2="${V[j][1].toFixed(1)}" stroke="${col[n++ % 3]}" stroke-width="2.4" stroke-linecap="round"/>`; }
+    fig.d03 = svg(300, 280, "Esagono regolare con tutte le sue diagonali disegnate", s); }
+
+  /* D4: la squadra che scorre lungo il righello */
+  { const sq = [[90, 70], [250, 70], [90, 230]];
+    fig.d04 = svg(400, 285, "Una squadra con un lato appoggiato sulla retta a, orizzontale; un righello inclinato appoggiato all'altro lato della squadra; una freccia indica di far scorrere la squadra lungo il righello, verso l'alto a destra",
+      `<path d="M10 70H390" stroke="${INK}" stroke-width="2" stroke-dasharray="8 6"/>` + lab(40, 56, "retta a", 13, 'font-style="italic"')
+      + pol(sq, "#E6EBF2") + pol([[112, 92], [196, 92], [112, 176]], "#FFFFFF", 'stroke-width="1.5"')
+      + pol([[78, 250], [100, 236 + 30], [300, 54], [278, 40]].map(([x, y]) => [x, y]), "#C9D3FF")
+      + `<path d="M210 40L250 10" stroke="${INK}" stroke-width="2.4"/><path d="M250 10l-12 2 6 9z" fill="${INK}"/>`); }
+
+  /* D5: tre quadrati, il triangolo rettangolo, l'arco */
+  { /* lato del quadrato grigio = 5 unità; triangolo BHC rettangolo in H con BH = 4 e HC = 3 */
+    const A = [40, 40], B = [200, 40], C = [200, 200], D = [40, 200], H = [276.8, 142.4], w = [57.6, 76.8];
+    const Cw = [C[0] + w[0], C[1] + w[1]], Hw = [H[0] + w[0], H[1] + w[1]];
+    fig.d05 = svg(380, 320, "Il quadrato ABCD, grigio tranne un quadrato bianco nell'angolo in C; sul lato BC un triangolo rettangolo con il cateto lungo 4 m attaccato a B e, sull'altro cateto, un secondo quadrato bianco uguale al primo; sotto, un arco di centro C che unisce i due quadrati bianchi",
+      pol([A, B, C, D], "#AEB4BD") + pol([[104, 104], [200, 104], C, [104, 200]], "#FFFFFF") + pol([B, H, C], "#FFFFFF") + pol([H, C, Cw, Hw], "#FFFFFF")
+      + `<path d="M104 200A96 96 0 0 0 ${Cw[0]} ${Cw[1]}" fill="none" stroke="${INK}" stroke-width="2"/>`
+      + lab(A[0] - 10, A[1] - 12, "A", 14) + lab(B[0] + 4, B[1] - 14, "B", 14) + lab(C[0] - 12, C[1] - 12, "C", 14, alone) + lab(D[0] - 10, D[1] + 14, "D", 14)
+      + lab(258, 78, "4 m", 14, alone)); }
+
+  /* D6: le due confezioni di cereali */
+  { const box = (x, y, w, h, d, nome) => { const dx = d * .6, dy = d * .5; return pol([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], G2) + pol([[x, y], [x + dx, y - dy], [x + w + dx, y - dy], [x + w, y]], G3) + pol([[x + w, y], [x + w + dx, y - dy], [x + w + dx, y + h - dy], [x + w, y + h]], G1) + lab(x + w / 2, y + h / 2, nome, 12, 'font-weight="700"'); };
+    fig.d06 = svg(420, 270, "Confezione singola: alta 10 cm, larga 5 cm, profonda 3 cm. Confezione famiglia: alta 20 cm, larga 10 cm, profonda 6 cm",
+      box(40, 140, 50, 100, 30, "singola") + lab(24, 190, "10 cm", 12, 'transform="rotate(-90 24 190)"') + lab(65, 254, "5 cm", 12) + lab(118, 236, "3 cm", 12)
+      + box(200, 40, 100, 200, 60, "famiglia") + lab(184, 140, "20 cm", 12, 'transform="rotate(-90 184 140)"') + lab(250, 254, "10 cm", 12) + lab(352, 236, "6 cm", 12)); }
+
+  /* D7: triangolo sulla quadrettatura */
+  { const k = 32, X = c => 20 + c * k, Y = r => 220 - r * k; let s = "";
+    for(let c = 0; c <= 14; c++) s += `<path d="M${X(c)} ${Y(0) + 10}V${Y(6)}" stroke="#D5DBE4" stroke-width="1" stroke-dasharray="4 3"/>`;
+    for(let r = 0; r <= 6; r++) s += `<path d="M${X(0)} ${Y(r)}H${X(14)}" stroke="#D5DBE4" stroke-width="1" stroke-dasharray="4 3"/>`;
+    const A = [X(3), Y(0)], B = [X(11), Y(0)], C = [X(2), Y(3)];
+    const cx = X(7), ra = 6.23 * k, rb = 5 * k;
+    s += `<path d="M${cx - ra} ${Y(0)}A${ra} ${rb} 0 0 1 ${cx + ra} ${Y(0)}" fill="none" stroke="${INK}" stroke-width="2"/>` + pol([A, B, C], "none") + `<circle cx="${C[0]}" cy="${C[1]}" r="3.5" fill="${INK}"/>`
+      + lab(A[0], A[1] + 16, "A", 14) + lab(B[0] + 4, B[1] + 16, "B", 14) + lab(C[0] - 14, C[1] - 12, "C", 14) + seg([X(12.6), Y(5.8)], [X(13.6), Y(5.8)]) + lab(X(13.1), Y(5.8) - 12, "1 cm", 12);
+    fig.d07 = svg(490, 250, "Triangolo ABC su una quadrettatura con quadretti di 1 cm: la base AB è lunga 8 quadretti e il vertice C è 3 quadretti sopra la retta di AB", s, 380); }
+
+  /* D13: retta dei numeri tra 0,288 e 0,315 */
+  { const X = m => 30 + (m - 287) * 22; let s = `<path d="M20 60H${X(316) + 6}" stroke="${INK}" stroke-width="2"/>`;
+    for(let m = 287; m <= 315; m++) s += `<path d="M${X(m)} ${m % 10 === 0 && false ? 50 : 54}V66" stroke="${INK}" stroke-width="${m === 290 || m === 310 ? 2.6 : 1.4}"/>`;
+    s += lab(X(290), 40, "0,29", 13) + lab(X(310), 40, "0,31", 13);
+    [["a", 289], ["b", 300], ["c", 305], ["d", 313]].forEach(([n, m]) => { s += `<path d="M${X(m)} 92V74" stroke="${INK}" stroke-width="2"/><path d="M${X(m)} 72l-5 8h10z" fill="${INK}"/>` + lab(X(m), 104, n, 14, 'font-style="italic"'); });
+    fig.d13 = svg(680, 120, "Retta dei numeri con tacche ogni millesimo; sono indicati 0,29 e 0,31; le frecce a, b, c, d indicano quattro posizioni", s, 520); }
+
+  /* D14: retta da 0 a 10^4 */
+  { const X = i => 30 + i * 48; let s = `<path d="M20 50H${X(10) + 24}" stroke="${INK}" stroke-width="2"/><path d="M${X(10) + 24} 50l-10 -5v10z" fill="${INK}"/>`;
+    for(let i = 0; i <= 10; i++) s += `<path d="M${X(i)} 44V56" stroke="${INK}" stroke-width="1.6"/>`;
+    s += `<circle cx="${X(0)}" cy="50" r="4" fill="${INK}"/><circle cx="${X(1)}" cy="50" r="4" fill="${INK}"/><circle cx="${X(10)}" cy="50" r="4" fill="${INK}"/>`
+      + lab(X(0), 72, "0", 14) + lab(X(10), 74, "10⁴", 14) + lab(X(1), 26, "A", 14) + `<path d="M${X(1)} 100V64" stroke="${INK}" stroke-width="2"/><path d="M${X(1)} 60l-5 8h10z" fill="${INK}"/>`;
+    fig.d14 = svg(560, 110, "Retta dei numeri da 0 a 10 alla quarta, divisa in 10 parti uguali; il punto A è sulla prima tacca dopo lo 0", s, 420); }
+
+  /* D15: grafici di y = x² e y = x³ */
+  { const X = x => 50 + x * 100, Y = y => 380 - y * 34; let s = "";
+    for(let x = 0; x <= 3.6001; x += .2) s += `<path d="M${X(x)} ${Y(0)}V${Y(10)}" stroke="#D5DBE4" stroke-width="1"/>` + (Math.round(x * 10) % 4 === 0 ? lab(X(x), Y(0) + 14, String(+x.toFixed(1)).replace(".", ","), 11) : "");
+    for(let y = 0; y <= 10; y++) s += `<path d="M${X(0)} ${Y(y)}H${X(3.6)}" stroke="#D5DBE4" stroke-width="1"/>` + lab(X(0) - 14, Y(y), y, 11);
+    const curva = (f, max) => { const p = []; for(let x = 0; x <= max; x += .02) p.push(`${X(x).toFixed(1)},${Y(f(x)).toFixed(1)}`); return p.join(" "); };
+    s += `<polyline points="${curva(x => x * x, 3.16)}" fill="none" stroke="${INK}" stroke-width="2.6"/><polyline points="${curva(x => x ** 3, 2.15)}" fill="none" stroke="${BLU}" stroke-width="2.6"/>`
+      + `<path d="M${X(0)} ${Y(0)}H${X(3.7)}M${X(0)} ${Y(0)}V${Y(10.3)}" stroke="${INK}" stroke-width="1.8"/>`
+      + `<path d="M${X(0)} ${Y(5.832)}H${X(1.8)}V${Y(0)}" fill="none" stroke="${ROSSO}" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="${X(1.8)}" cy="${Y(5.832)}" r="4" fill="${ROSSO}"/>`
+      + lab(X(2.38), Y(9.2), "y = x³", 14, `fill="${BLU}" font-style="italic" ` + alone) + lab(X(3.05), Y(7.4), "y = x²", 14, 'font-style="italic" ' + alone) + lab(X(3.62), Y(0) - 12, "x", 13, 'font-style="italic"') + lab(X(0) + 12, Y(10.2), "y", 13, 'font-style="italic"');
+    fig.d15 = svg(440, 410, "Grafici delle funzioni y = x al quadrato e y = x al cubo per x da 0 a 3,6; è segnato l'esempio di 1,8 al cubo, circa 5,8", s, 360); }
+
+  /* D17: le prime tre figure della sequenza */
+  { const k = 20; let s = "";
+    [1, 2, 3].forEach((n, i) => { const x0 = 20 + [0, 100, 220][i], y0 = 40, lato = (n + 2) * k;
+      s += `<rect x="${x0}" y="${y0}" width="${lato}" height="${lato}" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>`;
+      for(let a = 1; a < n + 2; a++) s += `<path d="M${x0 + a * k} ${y0}V${y0 + lato}M${x0} ${y0 + a * k}H${x0 + lato}" stroke="#C9D1DC" stroke-width="1"/>`;
+      s += `<rect x="${x0 + k}" y="${y0 + k}" width="${n * k}" height="${n * k}" fill="#8A93A3" stroke="${INK}" stroke-width="2"/>` + lab(x0 + lato / 2, 22, "Figura " + n, 14); });
+    fig.d17 = svg(360, 150, "Figura 1: un quadratino grigio con intorno una cornice di 8 quadretti bianchi. Figura 2: quadrato grigio 2 per 2 con una cornice di 12 quadretti bianchi. Figura 3: quadrato grigio 3 per 3 con una cornice di 16 quadretti bianchi", s); }
+
+  /* D18: tabella dei rifiuti e grafico */
+  fig.d18 = tabella([["Regione", "Rifiuti prodotti", "Smaltiti in discarica"], ["Piemonte", "2 160", "910"], ["Valle d'Aosta", "78", "45"], ["Lombardia", "4 824", "322"], ["Trentino-Alto Adige", "522", "134"], ["Veneto", "2 305", "318"],
+    ["Friuli-Venezia Giulia", "575", "71"], ["Liguria", "962", "714"], ["Emilia-Romagna", "2 919", "727"], ["Totale Nord Italia", "14 345", "3 241"]], [170, 120, 150],
+    "Rifiuti prodotti e smaltiti in discarica nel 2011, in migliaia di tonnellate: Piemonte 2160 e 910; Valle d'Aosta 78 e 45; Lombardia 4824 e 322; Trentino-Alto Adige 522 e 134; Veneto 2305 e 318; Friuli-Venezia Giulia 575 e 71; Liguria 962 e 714; Emilia-Romagna 2919 e 727; totale Nord Italia 14345 e 3241",
+    {sx: [0], fondi: {"9,0": G1, "9,1": G1, "9,2": G1}});
+  { const Y = v => 230 - v * .08; let s = "";
+    for(let v = 0; v <= 2500; v += 500) s += `<path d="M60 ${Y(v)}H330" stroke="#D5DBE4" stroke-width="1"/>` + lab(46, Y(v), v, 11);
+    [[2160, 910], [2305, 318]].forEach(([p, d], i) => { const x = 90 + i * 130; s += `<rect x="${x}" y="${Y(p)}" width="34" height="${p * .08}" fill="#5A6680"/><rect x="${x + 40}" y="${Y(d)}" width="34" height="${d * .08}" fill="#AEB8C6"/>` + lab(x + 37, 246, "Regione " + (i + 1), 13); });
+    s += `<rect x="350" y="100" width="12" height="12" fill="#5A6680"/>` + lab(368, 106, "Rifiuti prodotti", 12, 'text-anchor="start"') + `<rect x="350" y="124" width="12" height="12" fill="#AEB8C6"/>` + lab(368, 130, "Smaltiti in discarica", 12, 'text-anchor="start"')
+      + lab(16, 130, "migliaia di tonnellate", 11, 'transform="rotate(-90 16 130)"');
+    fig.d18b = svg(500, 262, "Grafico a barre: Regione 1 ha circa 2160 migliaia di tonnellate di rifiuti prodotti e circa 910 smaltiti in discarica; Regione 2 circa 2300 prodotti e circa 320 smaltiti", s, 420); }
+
+  /* D19: le due tabelle dei docenti */
+  { const t1 = tabella([[["Docenti scuola primaria", 3]], ["% laureati", "% diplomati", "% totale"], ["46,2", "53,8", "100"]], [110, 110, 100], "");
+    const t2 = tabella([[["Docenti scuola secondaria di I grado", 3]], ["% laureati", "% diplomati", "% totale"], ["95,8", "4,2", "100"]], [110, 110, 100], "");
+    const dentro = t => t.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+    fig.d19 = svg(330, 196, "Scuola primaria: 46,2% docenti laureati, 53,8% diplomati. Scuola secondaria di primo grado: 95,8% laureati, 4,2% diplomati", `<g>${dentro(t1)}</g><g transform="translate(0 104)">${dentro(t2)}</g>`); }
+
+  fig.d20 = tabella([["Caramelle nella confezione", "Frequenza"], ["39", "3"], ["40", "2"], ["41", "1"], ["42", "1"], ["44", "2"]], [200, 100],
+    "Caramelle in 9 confezioni: 3 confezioni da 39, 2 da 40, 1 da 41, 1 da 42, 2 da 44");
+  return fig;
+})();
+
 const QUESITI = [
   /* ===== Numeri relativi · 3ª media (quesiti adattati dalle prove INVALSI) ===== */
   {id:"nr-01", classe:"3ª", ambito:"Numeri", capitolo:"Numeri relativi", tipo:"multipla",
@@ -1441,5 +1572,99 @@ const QUESITI = [
    spiegazione:"B: 0,5 · 10 = 5 cm. A: in 10 minuti ci sono 10 : 3 ≈ 3,3 «gruppi» di 3 minuti, quindi 0,5 · 3,3 ≈ 1,7 cm: circa 1,6 cm."},
   {id:"ft-35", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Formule e tabelle", tipo:"multipla",
    testo:"La candela B, alta 30 cm, si accorcia di 0,5 cm ogni minuto. Quale formula esprime la sua altezza L (in cm) dopo n minuti?", opzioni:["L = 30 − 3 · n", "L = 30 − 1,5 · n", "L = 30 − n", "L = 30 − 0,5 · n"], giusta:3,
-   spiegazione:"Si parte da 30 e si tolgono 0,5 cm per ogni minuto: L = 30 − 0,5 · n."}
+   spiegazione:"Si parte da 30 e si tolgono 0,5 cm per ogni minuto: L = 30 − 0,5 · n."},
+  /* ===== Esempio di prova INVALSI 2022-2023 · 3ª media ===== */
+  {id:"e23-01", classe:"3ª", ambito:"Spazio e figure", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d01,
+   testo:"Osserva il triangolo rettangolo ABC. I punti A e C stanno sulla semiretta r. È vero che l'ampiezza dell'angolo α è 135°? Indica la sola argomentazione che giustifica la risposta corretta.",
+   opzioni:["Sì, perché la somma delle ampiezze degli angoli esterni di un triangolo è sempre 360°", "Sì, perché la somma di 135° e 45° è 180°", "No, perché ABC è un triangolo rettangolo", "No, perché in ABC l'angolo in A è di 45°, minore di 90°"], giusta:1,
+   spiegazione:"α e l'angolo di 45° in A stanno sulla stessa retta: sono adiacenti e supplementari, quindi α = 180° − 45° = 135°. La A dice una cosa vera, ma non spiega perché α sia 135°."},
+  {id:"e23-02", classe:"3ª", ambito:"Spazio e figure", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d02,
+   testo:"Il righello in figura misura sia in centimetri sia in pollici. Il segmento AB è lungo 5 cm. Qual è la lunghezza in pollici del segmento AB?", opzioni:["Circa 2", "Circa 4", "Circa 5 e 1/2", "Circa 7 e 1/2"], giusta:0,
+   spiegazione:"Sulla scala dei pollici A corrisponde a circa 5 e 1/2 e B a circa 7 e 1/2: la differenza è circa 2 pollici. (1 pollice = 2,54 cm, e 5 : 2,54 ≈ 2.) Le risposte 5 e 1/2 e 7 e 1/2 sono le posizioni degli estremi, non la lunghezza."},
+  {id:"e23-03", classe:"3ª", ambito:"Spazio e figure", capitolo:"Prova INVALSI 2023", tipo:"vf", figura:P23.d03,
+   testo:"Osserva questo esagono regolare e le sue diagonali. Indica se ciascuna affermazione è vera (V) o falsa (F).",
+   righe:[{t:"Da ogni vertice escono 3 diagonali", v:true}, {t:"L'esagono ha 6 diagonali", v:false}, {t:"Ogni diagonale interseca altre 3 diagonali", v:false}, {t:"Tutte le diagonali hanno uno stesso punto in comune", v:false}],
+   spiegazione:"Da ogni vertice partono diagonali verso i 3 vertici non vicini. In tutto sono 6 · 3 : 2 = 9. Le diagonali corte ne incrociano 3, ma quelle lunghe (che passano per il centro) ne incrociano 4. Solo le 3 diagonali lunghe passano per il centro."},
+  {id:"e23-04", classe:"3ª", ambito:"Spazio e figure", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d04,
+   testo:"Se fai scorrere la squadra lungo il righello nel verso della freccia, tenendo fermo il righello, quali rette puoi disegnare usando i lati della squadra?",
+   opzioni:["Solo rette parallele alla retta a", "Solo rette perpendicolari alla retta a", "Rette incidenti alla retta a e non perpendicolari", "Rette sia perpendicolari sia parallele alla retta a"], giusta:3,
+   spiegazione:"Scorrendo lungo il righello la squadra non ruota: il lato appoggiato su a resta sempre parallelo ad a, e l'altro lato dell'angolo retto resta sempre perpendicolare ad a. Si possono quindi disegnare rette parallele e rette perpendicolari."},
+  {id:"e23-05", classe:"3ª", ambito:"Spazio e figure", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d05,
+   testo:"L'immagine mostra tre quadrati, un triangolo rettangolo, un arco di circonferenza di centro C con raggio uguale al lato dei quadrati bianchi e una parte grigia. Un cateto del triangolo è lungo 4 metri. Completa: il lato del quadrato ABCD ha la stessa lunghezza…",
+   opzioni:["dell'ipotenusa del triangolo rettangolo", "del cateto maggiore del triangolo rettangolo", "del diametro del cerchio", "del doppio del cateto minore"], giusta:0,
+   spiegazione:"Il lato BC del quadrato ABCD è il lato opposto all'angolo retto del triangolo: è la sua ipotenusa."},
+  {id:"e23-06", classe:"3ª", ambito:"Spazio e figure", capitolo:"Prova INVALSI 2023", tipo:"numero", figura:P23.d05, giusta:16, unita:"m^2",
+   testo:"Nella stessa figura, qual è l'area della parte grigia?",
+   spiegazione:"La parte grigia è il quadrato ABCD meno il quadrato bianco: L² − s². L è l'ipotenusa e s (il lato dei quadrati bianchi) è l'altro cateto del triangolo, quindi per il teorema di Pitagora L² − s² = 4² = 16 m². Non serve conoscere L e s."},
+  {id:"e23-07", classe:"3ª", ambito:"Spazio e figure", capitolo:"Prova INVALSI 2023", tipo:"numero", figura:P23.d06, giusta:8, unita:"confezioni",
+   testo:"La figura mostra due confezioni di cereali a forma di parallelepipedo, entrambe piene. Quante confezioni singole devo comprare per avere la stessa quantità di cereali della confezione famiglia?",
+   spiegazione:"Singola: 10 · 5 · 3 = 150 cm³. Famiglia: 20 · 10 · 6 = 1200 cm³. 1200 : 150 = 8. (Ogni misura è il doppio: il volume diventa 2 · 2 · 2 = 8 volte.)"},
+  {id:"e23-08", classe:"3ª", ambito:"Spazio e figure", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d07,
+   testo:"Osserva la figura: i quadretti hanno il lato di 1 cm. Qual è l'area del triangolo ABC?", opzioni:["11 cm^2", "12 cm^2", "22 cm^2", "24 cm^2"], giusta:1,
+   spiegazione:"Base AB = 8 quadretti = 8 cm; l'altezza è la distanza di C dalla retta AB: 3 cm. Area = 8 · 3 : 2 = 12 cm². L'arco non serve."},
+  {id:"e23-09", classe:"3ª", ambito:"Numeri", capitolo:"Prova INVALSI 2023", tipo:"numero", giusta:60, unita:"alunni",
+   testo:"Due classi si riuniscono in palestra. La professoressa chiede di disporsi in file parallele, tutte con lo stesso numero di alunni. Marco vede 3 compagni alla sua sinistra e 2 alla sua destra, 4 davanti a sé e 5 dietro di sé. Quanti sono gli alunni in palestra?",
+   spiegazione:"Nella fila di Marco: 3 + 1 + 2 = 6 alunni. Le file sono 4 + 1 + 5 = 10. In tutto 6 · 10 = 60 alunni (non bisogna dimenticare Marco)."},
+  {id:"e23-10", classe:"3ª", ambito:"Numeri", capitolo:"Prova INVALSI 2023", tipo:"multipla",
+   testo:"Il successivo di un numero naturale a è sempre minore del doppio di a? Indica la sola argomentazione che giustifica la risposta corretta.",
+   opzioni:["Sì, perché il successivo di a si ottiene aggiungendo 1 e il doppio di a moltiplicando a per 2", "Sì, perché se a = 3 il successivo di a è minore del doppio di a", "No, perché a è sempre minore del suo successivo", "No, perché se a = 1 il successivo di a è uguale al doppio di a"], giusta:3,
+   spiegazione:"Per dire «non sempre» basta un controesempio: con a = 1 il successivo è 2 e il doppio è 2, uguali. Un solo esempio che funziona (a = 3) invece non basta a dire «sempre»."},
+  {id:"e23-11", classe:"3ª", ambito:"Numeri", capitolo:"Prova INVALSI 2023", tipo:"multipla",
+   testo:"Il numero 1000^100 è uguale a:", opzioni:["10^100000", "10^103", "10⁶", "10^300"], giusta:3,
+   spiegazione:"1000 = 10³, quindi 1000¹⁰⁰ = (10³)¹⁰⁰ = 10³⁰⁰: gli esponenti si moltiplicano."},
+  {id:"e23-12", classe:"3ª", ambito:"Numeri", capitolo:"Prova INVALSI 2023", tipo:"multipla",
+   testo:"A dicembre un paio di scarpe costava 115 euro. A febbraio, con i saldi, è stato scontato del 30%. L'ultimo giorno di saldi il prezzo scontato subisce un ulteriore sconto del 40%. Qual è il prezzo l'ultimo giorno di saldi?", opzioni:["69 euro", "34,50 euro", "48,30 euro", "80,50 euro"], giusta:2,
+   spiegazione:"Dopo il 30% di sconto resta il 70%: 115 · 0,7 = 80,50. Poi resta il 60% di questo prezzo: 80,50 · 0,6 = 48,30 euro. Non è uno sconto del 70%: il secondo sconto si calcola sul prezzo già scontato."},
+  {id:"e23-13", classe:"3ª", ambito:"Numeri", capitolo:"Prova INVALSI 2023", tipo:"numero", giusta:30, unita:"centesimi",
+   testo:"Nel negozio A i cachi costano 4 € al kg: Giulia prende una confezione di tre cachi, la pesa (0,800 kg) e paga. Nel negozio B c'è il cartello: «Cachi 3,50 € la confezione (800 g)». Quanto ha risparmiato Giulia comprando i cachi nel negozio A?",
+   spiegazione:"Negozio A: 4 · 0,8 = 3,20 €. Negozio B: 3,50 €. Ha risparmiato 3,50 − 3,20 = 0,30 €, cioè 30 centesimi."},
+  {id:"e23-14", classe:"3ª", ambito:"Numeri", capitolo:"Prova INVALSI 2023", tipo:"completa", figura:P23.d13, giuste:["0,289", "0,30", "0,305", "0,313"],
+   testo:"Osserva la retta dei numeri. Per ogni posizione indicata dalla freccia scrivi il numero corrispondente, scegliendolo tra 0,289; 0,34; 0,313; 0,305; 0,28; 0,30 (non tutti servono).\nPosizione a: ___\nPosizione b: ___\nPosizione c: ___\nPosizione d: ___",
+   spiegazione:"Tra 0,29 e 0,31 ci sono 20 tacche: ogni tacca vale un millesimo. a è una tacca prima di 0,29: 0,289. b è a metà: 0,300. c è 5 tacche dopo: 0,305. d è 3 tacche dopo 0,31: 0,313."},
+  {id:"e23-15", classe:"3ª", ambito:"Numeri", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d14,
+   testo:"Osserva la retta dei numeri. Quale numero corrisponde alla posizione del punto A? (Meglio senza calcolatrice.)", opzioni:["1", "10", "10^2", "10^3"], giusta:3,
+   spiegazione:"Da 0 a 10⁴ = 10 000 ci sono 10 parti uguali: ognuna vale 1000 = 10³. A è sulla prima tacca."},
+  {id:"e23-16", classe:"3ª", ambito:"Numeri", capitolo:"Prova INVALSI 2023", tipo:"vf", figura:P23.d14,
+   testo:"Quali di questi numeri si possono posizionare nella porzione di retta che vedi (da 0 a 10⁴)? Indica V se si può, F se non si può.",
+   righe:[{t:"9 · 10³", v:true}, {t:"3 000", v:true}, {t:"40 000", v:false}, {t:"2 · 10⁴", v:false}],
+   spiegazione:"La retta arriva a 10⁴ = 10 000. 9 · 10³ = 9 000 e 3 000 ci stanno; 40 000 e 2 · 10⁴ = 20 000 sono più grandi di 10 000."},
+  {id:"e23-17", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Prova INVALSI 2023", tipo:"completa", figura:P23.d15, giuste:["2,6", "4,1", "2,8", "1,6"],
+   testo:"Il grafico mostra y = x² e y = x³ e serve a stimare alcune operazioni: per esempio, per 1,8³ si parte da 1,8 sull'asse x e si legge sulla curva y = x³ circa 5,8. Stima con il grafico (un solo decimale):\n1,6² ≈ ___\n1,6³ ≈ ___\n√8 ≈ ___\n∛4 ≈ ___",
+   spiegazione:"1,6² e 1,6³: parti da 1,6 sull'asse x e leggi sulle due curve, 2,6 e 4,1. √8 è il numero il cui quadrato è 8: parti da 8 sull'asse y e scendi dalla curva y = x², arrivi a circa 2,8. ∛4: parti da 4 sull'asse y e scendi dalla curva y = x³, circa 1,6."},
+  {id:"e23-18", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d15,
+   testo:"Confronta x² e x³ per i valori di x indicati. Quale serie di simboli è corretta?\nx = 0,67   x = 1   x = 1,86   x = 0",
+   opzioni:["x² > x³ · x² = x³ · x² < x³ · x² = x³", "x² < x³ · x² = x³ · x² > x³ · x² = x³", "x² > x³ · x² > x³ · x² < x³ · x² = x³", "x² < x³ · x² = x³ · x² < x³ · x² < x³"], giusta:0,
+   spiegazione:"Tra 0 e 1 la curva di x² sta sopra quella di x³ (moltiplicare per un numero minore di 1 rimpicciolisce): per 0,67 x² > x³. Per x = 1 e x = 0 sono uguali (1 e 0). Dopo 1 x³ cresce più in fretta: per 1,86 x² < x³."},
+  {id:"e23-19", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Prova INVALSI 2023", tipo:"multipla",
+   testo:"La formula P = (D : R) · 100 dà la percentuale P di rifiuti della raccolta differenziata, dove D è la quantità di rifiuti differenziati e R la quantità totale di rifiuti prodotti. Quale formula permette di trovare R conoscendo D e P?", opzioni:["R = (P : D) · 100", "R = (D : P) · 100", "R = D : (P · 100)", "R = (D · P) : 100"], giusta:1,
+   spiegazione:"Da P = D · 100 : R si ricava P · R = D · 100, cioè R = D · 100 : P. Prova con numeri: D = 30, R = 120 dà P = 25; e (30 : 25) · 100 = 120."},
+  {id:"e23-20", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Prova INVALSI 2023", tipo:"numero", figura:P23.d17, giusta:44, unita:"quadretti bianchi",
+   testo:"Queste sono le prime tre figure di una sequenza: ogni figura è un quadrato grigio circondato da una cornice di quadretti bianchi. Nella figura 10 il quadrato grigio è formato da 100 quadretti. Quanti sono i quadretti bianchi della sua cornice?",
+   spiegazione:"Le cornici hanno 8, 12, 16 quadretti: 4 in più ogni volta, cioè 4n + 4. Per n = 10: 44. Oppure: il quadrato esterno è 12 × 12 = 144, meno i 100 grigi = 44."},
+  {id:"e23-21", classe:"3ª", ambito:"Relazioni e funzioni", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d17,
+   testo:"Quale formula esprime il numero dei quadretti bianchi B della cornice della figura n della sequenza?", opzioni:["B = 4(n + 1)", "B = 2(n + 1)", "B = n^2 + 2", "B = n^2 + 4"], giusta:0,
+   spiegazione:"La cornice ha 4 lati da n quadretti più i 4 angoli: 4n + 4 = 4(n + 1). Prova: n = 1 → 8, n = 2 → 12, n = 3 → 16."},
+  {id:"e23-22", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Prova INVALSI 2023", tipo:"vf", figura:P23.d18,
+   testo:"La tabella riporta i rifiuti prodotti e smaltiti in discarica nelle regioni del Nord Italia nel 2011, in migliaia di tonnellate. Indica se ciascuna affermazione è vera (V) o falsa (F).",
+   righe:[{t:"In Valle d'Aosta sono state prodotte 78 000 tonnellate di rifiuti", v:true}, {t:"In Liguria più della metà dei rifiuti prodotti è stata smaltita in discarica", v:true},
+     {t:"In Lombardia e in Friuli-Venezia Giulia è stato prodotto complessivamente il 50% dei rifiuti del Nord Italia", v:false}, {t:"Nel Nord Italia sono stati smaltiti in discarica più di 3 milioni di tonnellate di rifiuti", v:true}],
+   spiegazione:"78 migliaia = 78 000 tonnellate. Liguria: 714 su 962, più della metà (481). Lombardia + Friuli: 4824 + 575 = 5399 su 14 345, circa il 38%. In discarica: 3241 migliaia, cioè più di 3 milioni di tonnellate."},
+  {id:"e23-23", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d18b,
+   testo:"Il grafico rappresenta la produzione e lo smaltimento in discarica dei rifiuti in due regioni del Nord Italia. In base ai dati della tabella (Piemonte 2160 e 910; Veneto 2305 e 318; Emilia-Romagna 2919 e 727; Lombardia 4824 e 322), quali sono le due regioni del grafico?",
+   opzioni:["Regione 1 Piemonte, Regione 2 Veneto", "Regione 1 Veneto, Regione 2 Piemonte", "Regione 1 Piemonte, Regione 2 Emilia-Romagna", "Regione 1 Emilia-Romagna, Regione 2 Lombardia"], giusta:0,
+   spiegazione:"Regione 1: circa 2150 prodotti e 900 in discarica, è il Piemonte (2160 e 910). Regione 2: circa 2300 prodotti e poco più di 300 in discarica, è il Veneto (2305 e 318)."},
+  {id:"e23-24", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d18,
+   testo:"Nel 2011 i rifiuti smaltiti in discarica nel Nord Italia (3241 migliaia di tonnellate) sono stati circa il 25% di quelli smaltiti in discarica in tutta Italia. Quante migliaia di tonnellate circa sono state smaltite in discarica in tutta Italia?", opzioni:["Circa 2 400", "Circa 13 000", "Circa 3 600", "Circa 10 000"], giusta:1,
+   spiegazione:"Il 25% è un quarto: il totale è 4 volte tanto. 3241 · 4 ≈ 12 964, cioè circa 13 000 migliaia di tonnellate."},
+  {id:"e23-25", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d19,
+   testo:"Un Istituto Comprensivo ha una scuola primaria e una scuola secondaria di I grado. Le tabelle mostrano le percentuali di docenti laureati e diplomati. Con questi dati si può calcolare la percentuale di docenti diplomati dell'intero Istituto? Indica la sola argomentazione corretta.",
+   opzioni:["Sì, perché basta fare la somma di 53,8 e 4,2", "Sì, perché basta fare la media delle due percentuali, cioè (53,8 + 4,2) : 2", "No, perché bisogna conoscere il numero totale di docenti diplomati dell'intero Istituto", "No, perché bisogna conoscere il numero di docenti nella primaria e nella secondaria"], giusta:3,
+   spiegazione:"Le percentuali sono calcolate su totali diversi: per unirle bisogna sapere quanti docenti ci sono in ciascuna scuola. La media semplice va bene solo se le due scuole hanno lo stesso numero di docenti."},
+  {id:"e23-26", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Prova INVALSI 2023", tipo:"multipla", figura:P23.d20,
+   testo:"Sofia ha 10 confezioni di caramelle; in media ogni confezione ne contiene 41. La tabella mostra quante caramelle ci sono in 9 confezioni. Quante caramelle contiene la decima confezione?", opzioni:["40", "41", "42", "43"], giusta:2,
+   spiegazione:"In tutto le caramelle sono 10 · 41 = 410. Nelle 9 confezioni: 39 · 3 + 40 · 2 + 41 + 42 + 44 · 2 = 368. Nella decima: 410 − 368 = 42."},
+  {id:"e23-27", classe:"3ª", ambito:"Dati e previsioni", capitolo:"Prova INVALSI 2023", tipo:"multipla",
+   testo:"Giovanni lancia due dadi non truccati. Afferma che la probabilità che escano due numeri pari è la stessa che escano un numero pari e uno dispari. Ha ragione? Indica la sola argomentazione corretta.",
+   opzioni:["Ha ragione, perché su ciascun dado ci sono tre numeri pari e tre dispari", "Ha ragione, perché la probabilità che escano un pari e un dispari è ½", "Non ha ragione, perché la probabilità che escano due pari è la stessa che escano due dispari", "Non ha ragione, perché la probabilità che escano due pari è la metà di quella che escano un pari e un dispari"], giusta:3,
+   spiegazione:"Due pari: 3 · 3 = 9 casi su 36, cioè 1/4. Un pari e un dispari: pari-dispari o dispari-pari, 9 + 9 = 18 casi, cioè 1/2. 1/4 è la metà di 1/2. La C dice una cosa vera, ma non risponde a quello che afferma Giovanni."}
 ];
