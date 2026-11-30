@@ -249,6 +249,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -281,8 +283,14 @@ const TAPPE3 = ["Fecondazione nella tuba di Falloppio", "Zigote: la prima cellul
 const ORD3 = mescola(TAPPE3.map((_, i) => i));
 const K3 = rnd(3, 9);
 
-const CODICE = [N_SP1, FASE2, K3];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const sperm = rnd(3, 9), mese = rnd(3, 8), cellule = pesca([2, 4, 8], 1)[0];
+  return {sperm, mese, mancano:9 - mese, cellule};
+})();
+const CODICE = GUIDATA ? [G.sperm, G.mancano, G.cellule] : [N_SP1, FASE2, K3];
+const INDIZI = GUIDATA ? ["Quanti spermatozoi ci sono vicino all'ovocita?", "Quanti mesi mancano alla nascita?", "Quante cellule vedi al microscopio?"] : [
   "Quante caratteristiche sono dello spermatozoo?",
   "In quale fase (1 = mestruazione, 2 = pre-ovulatoria, 3 = ovulazione, 4 = post-ovulatoria) cade il giorno con la stella?",
   `Quante divisioni servono per arrivare a ${2 ** K3} cellule?`
@@ -298,7 +306,8 @@ const S = {
   cat1:CARTE1.map(() => null), sbagliate1:new Set(), tappe1:{}, sbagliati1:new Set(),
   fasi2:{}, sbagliate2:new Set(), ruoli:[null,null,null,null], sbagliati2:new Set(), ovul:"", dom2:new Set(),
   tappe3:{}, sbagliati3:new Set(), div:0, k3:"", gemelli:null, dom3:new Set(),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -657,7 +666,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della sala è aperta e la guida torna con le cuffie per il video: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato i gameti, gli apparati, il ciclo ovarico e mestruale con i suoi ormoni, la fecondazione e lo sviluppo dallo zigote al feto.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("riproduttore")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della sala è aperta e la guida torna con le cuffie per il video: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto i gameti, gli organi dell'apparato riproduttore, la fecondazione e la crescita del bambino!" : `Hai ripassato i gameti, gli apparati, il ciclo ovarico e mestruale con i suoi ormoni, la fecondazione e lo sviluppo dallo zigote al feto.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("riproduttore")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("riproduttore"));
     return;
@@ -668,6 +677,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -676,7 +686,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -709,7 +719,78 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#F3EEFF";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${extra.includes("text-anchor") ? "" : ' text-anchor="middle"'} dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" stroke="${FONDO_G}" stroke-width="5" paint-order="stroke" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+/* l'ovocita grande e gli spermatozoi piccoli con la coda, tutti intorno */
+function figOvocitaG(){
+  const c = [150, 115], R = 52; let s = `<circle cx="${c[0]}" cy="${c[1]}" r="${R + 8}" fill="#FCE3EC" stroke="#E58AAE" stroke-width="3"/><circle cx="${c[0]}" cy="${c[1]}" r="${R}" fill="#FFD3E2" stroke="${INK_G}" stroke-width="2.5"/><circle cx="${c[0] - 10}" cy="${c[1] - 6}" r="14" fill="#E58AAE"/>`;
+  for(let i = 0; i < G.sperm; i++){
+    const a = -Math.PI / 2 + i * 2 * Math.PI / G.sperm + .3, x = c[0] + 88 * Math.cos(a), y = c[1] + 88 * Math.sin(a) * .95, ux = Math.cos(a), uy = Math.sin(a);
+    const t1 = [x + ux * 14 - uy * 6, y + uy * 14 + ux * 6], t2 = [x + ux * 26 + uy * 6, y + uy * 26 - ux * 6];
+    s += `<path d="M${(x + ux * 7).toFixed(1)} ${(y + uy * 7).toFixed(1)}Q${t1[0].toFixed(1)} ${t1[1].toFixed(1)} ${t2[0].toFixed(1)} ${t2[1].toFixed(1)}" fill="none" stroke="${BLU_G}" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="7.5" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#9AD0F5" stroke="${INK_G}" stroke-width="2"/>`;
+  }
+  return quadroG(300, 230, `Un ovocita grande e tondo al centro e ${G.sperm} spermatozoi piccoli con la coda intorno`, s);
+}
+/* i 9 mesi della gravidanza: quelli già passati sono colorati */
+function figMesiG(){
+  let s = "";
+  for(let i = 0; i < 9; i++){ const x = 60 + (i % 3) * 90, y = 42 + Math.floor(i / 3) * 62, fatto = i < G.mese;
+    s += `<circle cx="${x}" cy="${y}" r="24" fill="${fatto ? "#F7A8C4" : "#FFFFFF"}" stroke="${INK_G}" stroke-width="2.5"${fatto ? "" : ' stroke-dasharray="6 4"'}/>` + (fatto ? scrittaG(x, y, "✓", 20, INK_G, 'stroke="none"') : ""); }
+  return quadroG(300, 210, `I 9 mesi della gravidanza: ${G.mese} mesi sono già passati e sono colorati, gli altri sono vuoti`, s);
+}
+/* al microscopio: lo zigote si è diviso */
+function figCelluleG(){
+  const n = G.cellule, c = [150, 100]; let s = `<circle cx="${c[0]}" cy="${c[1]}" r="78" fill="#FCE3EC" stroke="#E58AAE" stroke-width="3"/>`;
+  const pos = n === 2 ? [[-24, 0], [24, 0]] : n === 4 ? [[-24, -24], [24, -24], [-24, 24], [24, 24]] : [[-36, -38], [0, -42], [36, -38], [-46, 0], [46, 0], [-36, 38], [0, 42], [36, 38]];
+  const r = n === 8 ? 19 : n === 4 ? 23 : 26;
+  pos.forEach(([dx, dy]) => { s += `<circle cx="${c[0] + dx}" cy="${c[1] + dy}" r="${r}" fill="#FFD3E2" stroke="${INK_G}" stroke-width="2.5"/><circle cx="${c[0] + dx}" cy="${c[1] + dy}" r="5" fill="#E58AAE"/>`; });
+  return quadroG(300, 200, `Al microscopio: lo zigote si è diviso in ${n} cellule`, s);
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("I GAMETI", "I NEURONI"), s2 = Guidata.scelte("L'OVOCITA", "LO SPERMATOZOO"), s3 = Guidata.scelte("LO SPERMATOZOO", "L'OVOCITA"), s4 = Guidata.vicini(G.sperm);
+    S.g[0].passi = [
+      {testo:"Per fare un bambino servono due cellule speciali. Si chiamano…", ...s1, aiuto:"Le due cellule speciali sono i gameti."},
+      {testo:"La cellula della donna è…", ...s2, aiuto:"La cellula della donna è l'ovocita: grande e tonda."},
+      {testo:"La cellula dell'uomo è…", ...s3, aiuto:"La cellula dell'uomo è lo spermatozoo: piccolo, con la coda."},
+      {testo:"Al centro c'è l'ovocita. Quanti spermatozoi ci sono intorno?", figura:figOvocitaG(), ...s4, aiuto:"Conta gli spermatozoi azzurri, uno alla volta, girando intorno all'ovocita."}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"Le due cellule speciali", intro:"Ogni persona nasce dall'unione di due cellule.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figOvocitaG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("I TESTICOLI", "LE OVAIE"), s2 = Guidata.scelte("LE OVAIE", "I TESTICOLI", "LO STOMACO"), s3 = Guidata.scelte("NELL'UTERO", "NELLO STOMACO"), s4 = Guidata.vicini(G.mancano);
+    S.g[1].passi = [
+      {testo:"Nell'apparato maschile la «fabbrica» degli spermatozoi sono…", ...s1, aiuto:"I testicoli sono la fabbrica degli spermatozoi."},
+      {testo:"Nell'apparato femminile gli ovociti li fanno…", ...s2, aiuto:"Le ovaie fanno gli ovociti."},
+      {testo:"Dove cresce il bambino?", ...s3, aiuto:"Il bambino cresce nell'utero, una piccola sacca di muscolo."},
+      {testo:`La gravidanza dura circa 9 mesi. I mesi colorati sono già passati. Quanti mesi mancano alla nascita?`, figura:figMesiG(), ...s4, aiuto:"Conta i cerchi vuoti: sono i mesi che mancano."}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"I pannelli e i 9 mesi", intro:"Guarda i pannelli degli apparati maschile e femminile.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figMesiG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("LA FECONDAZIONE", "LA DIGESTIONE"), s2 = Guidata.scelte("LO ZIGOTE", "IL FETO"), s3 = Guidata.scelte("EMBRIONE", "FETO"), s4 = Guidata.vicini(G.cellule);
+    S.g[2].passi = [
+      {testo:"Uno spermatozoo entra nell'ovocita. È…", ...s1, aiuto:"Quando lo spermatozoo entra nell'ovocita è la fecondazione. Ne entra solo uno!"},
+      {testo:"Nasce una nuova cellula. Si chiama…", ...s2, aiuto:"La nuova cellula è lo zigote: la prima cellula di ogni persona."},
+      {testo:"Nelle prime 8 settimane il bambino si chiama…", ...s3, aiuto:"Nelle prime 8 settimane si chiama embrione. Dopo si chiama feto."},
+      {testo:"Lo zigote si divide in tante cellule. Quante cellule vedi al microscopio?", figura:figCelluleG(), ...s4, aiuto:"Conta i cerchi dentro il cerchio grande, uno alla volta."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Dalla cellula al feto", intro:"Al microscopio guardi come comincia una nuova vita.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figCelluleG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -719,14 +800,20 @@ document.addEventListener("click", e => {
 
 
 /* segreti: toccare 3 volte l'ovocita, arrivare a 8 divisioni, scrivere "zigote" */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono il cesto dell'ovocita e il microscopio da usare: resta la parola segreta */
 const PAROLE_SEGRETE = [["zigote", () => segreto("zigote", "Ognuno di noi è stato uno zigote, una sola cellula più piccola di un granello di sabbia: oggi il tuo corpo ha circa 30 000 miliardi di cellule!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei alla mostra «Come siamo nati» e la porta della sala si è chiusa! Il lucchetto ha 3 numeri. Fai i 3 giochi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"ovocita", dove:"#ovocita h3", indizio:"Tocca 3 volte il titolo del cesto «Ovocita»: è la cellula più grande del corpo umano!"},
-  {id:"blastocisti", dove:"#dividi", indizio:"Al microscopio premi «Dividi» fino ad arrivare a 8 divisioni: quante cellule diventano?"},
+  ...(GUIDATA ? [] : [
+    {id:"ovocita", dove:"#ovocita h3", indizio:"Tocca 3 volte il titolo del cesto «Ovocita»: è la cellula più grande del corpo umano!"},
+    {id:"blastocisti", dove:"#dividi", indizio:"Al microscopio premi «Dividi» fino ad arrivare a 8 divisioni: quante cellule diventano?"}]),
   {id:"zigote", indizio:"La prima cellula di ogni persona, nata dall'incontro tra ovocita e spermatozoo: 6 lettere, comincia con la Z. Scrivila!"}
 ]);
 </script>
