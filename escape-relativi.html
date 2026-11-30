@@ -258,6 +258,8 @@ td.op{font-family:var(--f-display);font-weight:700;font-size:1.15rem;white-space
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== disegni ===== */
@@ -321,12 +323,22 @@ const OPERAZIONI = [
 /* tra i risultati ci sono anche quelli che vengono sbagliando il segno */
 const RISULTATI = [-12, 3, 4, 8, -4, 12, -3, -8];
 
-const CODICE = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  /* il gatto sta a un piano sopra lo zero, gli scatoloni in cantina sotto lo zero */
+  let su, giu; do { su = rnd(1, 5); giu = rnd(1, 3); } while(su + giu > 8);
+  /* il drone parte sotto lo zero e sale */
+  let da, sale; do { da = -rnd(1, 4); sale = rnd(3, 8); } while(da + sale < 1 || da + sale > 5);
+  const [a, b] = mescola([[1, 2], [1, 3], [2, 2], [1, 4], [2, 3], [3, 3], [1, 5], [1, 6], [2, 4]])[0];
+  return {su, giu, da, sale, arrivo:da + sale, a, b};
+})();
+const CODICE = GUIDATA ? [G.su + G.giu, G.arrivo, G.a * G.b] : [
   OGGETTI.find(o => o.k === "gatto").q - OGGETTI.find(o => o.k === "scatola").q,   // piani tra gatto e cantina
   Math.abs(VOLO.f.x),                                                               // valore assoluto della x del pacco
   Math.max(...OPERAZIONI.map(o => o.r))                                             // risultato più grande
 ];
-const INDIZI = [
+const INDIZI = GUIDATA ? ["Quanti piani separano il gatto dagli scatoloni?", "A che piano arriva il drone?", "Quanto fa (−a) · (−b)?"] : [
   "Quanti piani separano il gatto dagli scatoloni in cantina?",
   "Qual è il valore assoluto della x del pacco?",
   "Qual è il risultato più grande del pannello?"
@@ -342,7 +354,8 @@ const S = {
   piani: Object.fromEntries(OGGETTI.map(o => [o.k, null])), sbagliati1:new Set(),
   drone: {...VOLO.s}, batteria: BATTERIA,
   slot: OPERAZIONI.map(() => null), sbagliati3:new Set(), ordineRis: mescola(RISULTATI),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -711,7 +724,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta è aperta: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato piani sopra e sotto lo zero, opposti, punti nel piano cartesiano, regola dei segni e potenze.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("relativi")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta è aperta: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai usato i numeri relativi per salire e scendere tra i piani e hai applicato la regola dei segni!" : `Hai ripassato piani sopra e sotto lo zero, opposti, punti nel piano cartesiano, regola dei segni e potenze.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("relativi")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("relativi"));
     return;
@@ -722,6 +735,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -730,7 +744,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 
@@ -764,14 +778,82 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), 700);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#EEF5FB";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${extra.includes("text-anchor") ? "" : ' text-anchor="middle"'} dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+const segnoG = v => v > 0 ? "+" + v : v < 0 ? "−" + (-v) : "0";
+/* il palazzo: piani da −3 a +5, con il gatto e gli scatoloni */
+function figPalazzoG(){
+  const H = 30, top = 16, Y = p => top + (5 - p) * H, x0 = 96, w = 150;
+  let s = "";
+  for(let p = 5; p >= -3; p--){ const y = Y(p); s += `<rect x="${x0}" y="${y}" width="${w}" height="${H}" fill="${p > 0 ? "#FFFFFF" : p === 0 ? "#FFF3B0" : "#D5DBE4"}" stroke="${INK_G}" stroke-width="1.5"/>`
+    + scrittaG(x0 - 14, y + H / 2, segnoG(p), 16, p > 0 ? BLU_G : p < 0 ? ROSSO_G : INK_G, 'text-anchor="end"'); }
+  s += `<path d="M${x0 - 12} ${Y(0) + H}H${x0 + w + 12}" stroke="#6B4F2A" stroke-width="4"/>` + scrittaG(x0 + w + 16, Y(0) + H - 9, "terra", 12, "#6B4F2A", 'text-anchor="start"');
+  const gy = Y(G.su) + H / 2, sy = Y(-G.giu) + H / 2;
+  s += scrittaG(x0 + w / 2, gy, "🐈 GATTO", 15) + scrittaG(x0 + w / 2, sy, "📦 SCATOLONI", 15);
+  return quadroG(x0 + w + 64, 9 * H + 2 * top, `Un palazzo con i piani da meno 3 a più 5; il piano 0 è il piano terra. Il gatto è al piano ${segnoG(G.su)}, gli scatoloni sono al piano ${segnoG(-G.giu)}`, s);
+}
+/* il drone sulla retta verticale: parte da G.da e sale di G.sale */
+function figDroneG(){
+  const H = 26, top = 18, Y = q => top + (5 - q) * H, xr = 120;
+  let s = `<path d="M${xr} ${Y(5) - 10}V${Y(-4) + 10}" stroke="${INK_G}" stroke-width="2.5"/>`;
+  for(let q = 5; q >= -4; q--) s += `<path d="M${xr - 7} ${Y(q)}H${xr + 7}" stroke="${INK_G}" stroke-width="${q === 0 ? 3.5 : 2}"/>` + scrittaG(xr - 16, Y(q), segnoG(q), 15, q > 0 ? BLU_G : q < 0 ? ROSSO_G : INK_G, 'text-anchor="end"');
+  s += `<circle cx="${xr}" cy="${Y(G.da)}" r="7" fill="${ROSSO_G}" stroke="${INK_G}" stroke-width="1.5"/>` + scrittaG(xr + 22, Y(G.da), "🚁 PARTE QUI", 14, INK_G, 'text-anchor="start"');
+  s += `<path d="M${xr + 34} ${Y(G.da) - 14}V${Y(G.da) - G.sale * H + 16}" stroke="${BLU_G}" stroke-width="3"/><path d="M${xr + 27} ${Y(G.da) - G.sale * H + 20}L${xr + 34} ${Y(G.da) - G.sale * H + 8}L${xr + 41} ${Y(G.da) - G.sale * H + 20}Z" fill="${BLU_G}"/>`
+    + scrittaG(xr + 48, (Y(G.da) + Y(G.da + G.sale)) / 2, `SALE DI ${G.sale}`, 14, BLU_G, 'text-anchor="start"');
+  return quadroG(280, 9 * H + 2 * top + 4, `Una retta verticale dei numeri da meno 4 a più 5. Il drone parte dal ${segnoG(G.da)} e sale di ${G.sale}`, s);
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("0", "+1", "−1"), s2 = Guidata.scelte("−1", "+1"), s3 = Guidata.scelte("+2", "−2"), s4 = Guidata.vicini(G.su + G.giu);
+    S.g[0].passi = [
+      {testo:"Il piano terra è il piano…", figura:figPalazzoG(), ...s1, aiuto:"Il piano terra è lo zero: da lì si sale con il più e si scende con il meno."},
+      {testo:"La cantina è il primo piano SOTTO il piano terra. È il piano…", figura:figPalazzoG(), ...s2, aiuto:"Sotto lo zero i piani hanno il meno: il primo sotto è −1."},
+      {testo:"Il secondo piano sopra il piano terra è il piano…", ...s3, aiuto:"Sopra lo zero i piani hanno il più: +1, +2, +3…"},
+      {testo:"Quanti piani devi salire per andare dagli scatoloni al gatto?", figura:figPalazzoG(), ...s4, aiuto:"Parti dagli scatoloni e conta con il dito i piani, uno alla volta, fino al gatto."}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"I piani del palazzo", intro:"Il piano terra è lo zero. Sopra ci sono i piani con il più, sotto quelli con il meno.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figPalazzoG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("PIÙ (+)", "MENO (−)"), s2 = Guidata.scelte("MENO (−)", "PIÙ (+)"), s3 = Guidata.scelte("−2 °C", "+2 °C", "+8 °C"), s4 = Guidata.vicini(G.arrivo, 1, segnoG);
+    S.g[1].passi = [
+      {testo:"Salire vuol dire…", ...s1, aiuto:"Quando sali aggiungi: è il più."},
+      {testo:"Scendere vuol dire…", ...s2, aiuto:"Quando scendi togli: è il meno."},
+      {testo:"Il termometro segna +3 °C. La temperatura scende di 5 gradi. Arriva a…", ...s3, aiuto:"Da +3 scendi di 3 e arrivi a 0, poi scendi ancora di 2: −2 °C."},
+      {testo:`Il drone parte dal piano ${segnoG(G.da)} e sale di ${G.sale} piani. A che piano arriva?`, figura:figDroneG(), ...s4, aiuto:"Metti il dito sul punto rosso e sali una tacca alla volta, contando fino a " + G.sale + "."}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il drone sopra i tetti", intro:"Il drone sale e scende come il termometro. Salire è più, scendere è meno.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figDroneG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("−7", "+7", "−1"), s2 = Guidata.scelte("+4", "−4", "+8"), s3 = Guidata.scelte("−6", "+6", "−5"), s4 = Guidata.scelte("+" + G.a * G.b, "−" + G.a * G.b, "+" + (G.a + G.b));
+    S.g[2].passi = [
+      {testo:"(−3) + (−4) = ?   Segni uguali: sommo i numeri e tengo il segno.", ...s1, aiuto:"3 + 4 = 7, e il segno è lo stesso dei due numeri: −7."},
+      {testo:"(+6) + (−2) = ?   Segni diversi: tolgo il piccolo dal grande e tengo il segno del più grande.", ...s2, aiuto:"6 − 2 = 4; il numero più grande è il +6, quindi vince il più: +4."},
+      {testo:"Perdi 2 punti per 3 volte: 3 · (−2) = ?   Segni diversi: il risultato ha il meno.", ...s3, aiuto:"3 · 2 = 6, e con i segni diversi il risultato è negativo: −6."},
+      {testo:`(−${G.a}) · (−${G.b}) = ?   Segni uguali: il risultato ha il più.`, ...s4, aiuto:`${G.a} · ${G.b} = ${G.a * G.b}, e meno per meno fa più: +${G.a * G.b}.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Il pannello delle operazioni", intro:"Per fare i conti con i numeri relativi guarda bene i segni. Rispondi una domanda alla volta.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:"", premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
   [disegna1, disegna2, disegna3][i]();
 });
 /* segreti: drone fino alle nuvole (y = +5), toccare 3 volte il gatto degli indizi, scrivere "zero" sulla tastiera */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono il drone libero e l'elenco degli indizi: resta la parola segreta */
 const PAROLE_SEGRETE = [["zero", () => segreto("zero", "Lo zero non è né positivo né negativo: è il piano terra, il confine tra i piani di sopra e quelli di sotto!")]];
 let tocchiGatto = 0;
 document.addEventListener("click", e => {
@@ -779,12 +861,18 @@ document.addEventListener("click", e => {
   suona("miao");
   if(++tocchiGatto >= 3) segreto("gatto", "Miao! Il gatto dice: dal terrazzo al piano +4 vedo tutta la città.");
 });
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei chiuso nel laboratorio della scuola! Il lucchetto ha 3 numeri. Sopra lo zero i numeri hanno il più, sotto lo zero hanno il meno. Fai i 3 giochi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"nuvole", dove:"#drone", indizio:"Porta il drone più in alto che puoi, fino alle nuvole: il piano +5!"},
-  {id:"gatto", dove:'.indizi-lista li[data-k="gatto"]', indizio:"Tra gli indizi c'è un gatto che sa qualcosa: tocca 3 volte il suo indizio!"},
+  ...(GUIDATA ? [] : [
+    {id:"nuvole", dove:"#drone", indizio:"Porta il drone più in alto che puoi, fino alle nuvole: il piano +5!"},
+    {id:"gatto", dove:'.indizi-lista li[data-k="gatto"]', indizio:"Tra gli indizi c'è un gatto che sa qualcosa: tocca 3 volte il suo indizio!"}]),
   {id:"zero", indizio:"Il numero che non è né positivo né negativo, come il piano terra: 4 lettere. Scrivilo in lettere!"}
 ]);
 </script>
