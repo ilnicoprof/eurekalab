@@ -253,6 +253,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -308,8 +310,18 @@ const MUT3 = (() => {
   return {tipo, nuovo};
 })();
 
-const CODICE = [INC1.cifra, N_T2, PAROLA3.length];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const file = rnd(1, 3), verdi = Array.from({length:file}, () => rnd(0, 3));
+  const gradini = rnd(6, 8), nA = rnd(2, 5);
+  const sinistra = mescola([...Array(nA).fill("A"), ...Array.from({length:gradini - nA}, () => pesca(["C", "G", "T"], 1)[0])]);
+  const nSemi = rnd(6, 8), nGialli = rnd(2, nSemi - 1);
+  const semi = mescola([...Array.from({length:nGialli}, () => pesca(["GG", "Gg"], 1)[0]), ...Array(nSemi - nGialli).fill("gg")]);
+  return {file, verdi, gialli:3 * file, sinistra, nA, semi, nGialli};
+})();
+const CODICE = GUIDATA ? [G.gialli, G.nA, G.nGialli] : [INC1.cifra, N_T2, PAROLA3.length];
+const INDIZI = GUIDATA ? ["Quanti semi gialli ci sono nel baccello?", "Quante T servono sulla scala del DNA?", "Quanti semi sono gialli, leggendo le lettere?"] : [
   `Quanti ${CAR1.cosa} ${CAR1.rec === "verde" ? "verdi" : "bianchi"} ti aspetti su ${INC1.N}?`,
   "Quante T ci sono nel filamento che hai costruito?",
   "Di quante lettere (amminoacidi) è fatta la proteina?"
@@ -325,7 +337,8 @@ const S = {
   testate:{t0:null, t1:null, s0:null, s1:null}, sbagliate1:new Set(), recq:"", attesi:"", dom1:new Set(),
   filo:FILO2.map(() => null), sbagliate2:new Set(), gameti:null, dom2:new Set(),
   mrna:MRNA3.map(() => ""), parola:"", mut:null, sbagliati3:new Set(), dom3:new Set(),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -634,7 +647,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della serra si apre e la ricercatrice torna con le fragole: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato le leggi di Mendel e il quadrato di Punnett, la doppia elica e le basi complementari, la trascrizione, la traduzione e le mutazioni.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("genetica")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della serra si apre e la ricercatrice torna con le fragole: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto dominante e recessivo, genotipo e fenotipo e le coppie di lettere del DNA!" : `Hai ripassato le leggi di Mendel e il quadrato di Punnett, la doppia elica e le basi complementari, la trascrizione, la traduzione e le mutazioni.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("genetica")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("genetica"));
     return;
@@ -645,6 +658,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -653,7 +667,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -686,7 +700,92 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#F3EEFF";
+const GIALLO_G = "#F5C824", VERDE_G = "#4CAF50";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${extra.includes("text-anchor") ? "" : ' text-anchor="middle"'} dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" stroke="${FONDO_G}" stroke-width="5" paint-order="stroke" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+const semeG = (x, y, c, r = 17) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK_G}" stroke-width="2.5"/>`;
+/* giallo × verde → tutti gialli */
+function figIncrocioG(){
+  let s = semeG(70, 50, GIALLO_G) + scrittaG(150, 50, "×", 26) + semeG(230, 50, VERDE_G) + `<path d="M150 78v24m-8 -9l8 10 8 -10" fill="none" stroke="${INK_G}" stroke-width="3"/>`;
+  for(let i = 0; i < 4; i++) s += semeG(75 + i * 50, 140, GIALLO_G);
+  return quadroG(300, 180, "Un seme giallo per un seme verde: nascono 4 semi, tutti gialli", s);
+}
+/* il baccello: file da 4 semi, 3 gialli e 1 verde */
+function figBaccelloG(){
+  const h = 30 + G.file * 52; let s = "";
+  for(let r = 0; r < G.file; r++){
+    s += `<rect x="30" y="${22 + r * 52}" width="240" height="44" rx="22" fill="#A8D99A" stroke="#2E7D32" stroke-width="2.5"/>`;
+    for(let i = 0; i < 4; i++) s += semeG(75 + i * 50, 44 + r * 52, i === G.verdi[r] ? VERDE_G : GIALLO_G, 16);
+  }
+  return quadroG(300, h + 10, `Il baccello con ${G.file * 4} semi in file da 4: in ogni fila 3 semi gialli e 1 verde`, s);
+}
+/* la scala del DNA: lettere a sinistra, a destra quelle da trovare */
+function figScalaG(){
+  const n = G.sinistra.length, h = 26 + n * 40; let s = `<path d="M96 14V${h - 6}M204 14V${h - 6}" stroke="#7A4FC9" stroke-width="5" stroke-linecap="round"/>`;
+  G.sinistra.forEach((l, i) => { const y = 32 + i * 40;
+    s += `<path d="M120 ${y}H180" stroke="${INK_G}" stroke-width="3"/><rect x="74" y="${y - 14}" width="44" height="28" rx="7" fill="${l === "A" ? "#FFE08A" : "#FFFFFF"}" stroke="${INK_G}" stroke-width="2"/><rect x="182" y="${y - 14}" width="44" height="28" rx="7" fill="#FFFFFF" stroke="${INK_G}" stroke-width="2" stroke-dasharray="5 4"/>`
+      + scrittaG(96, y, l, 18, INK_G, 'stroke="none"') + scrittaG(204, y, "?", 18, "#7A4FC9", 'stroke="none"');
+  });
+  return quadroG(300, h + 8, `La scala del DNA con ${n} gradini: a sinistra le lettere ${G.sinistra.join(", ")}, a destra le lettere da trovare`, s);
+}
+/* i semi con la loro ricetta (genotipo) */
+function figRicetteG(){
+  const n = G.semi.length, righe = Math.ceil(n / 4), h = 20 + righe * 62; let s = "";
+  G.semi.forEach((g, i) => { const x = 22 + (i % 4) * 66, y = 16 + Math.floor(i / 4) * 62;
+    s += `<rect x="${x}" y="${y}" width="58" height="50" rx="10" fill="#FFFFFF" stroke="${INK_G}" stroke-width="2"/>` + scrittaG(x + 29, y + 25, g, 20, INK_G, 'stroke="none"'); });
+  return quadroG(300, h + 8, `Le ricette di ${n} semi: ${G.semi.join(", ")}`, s).replace("<svg ", '<svg style="text-transform:none" ');
+}
+/* la ricetta Gg (le lettere restano come sono anche in maiuscolo) */
+function figGgG(seme){
+  return quadroG(300, 110, seme ? "La ricetta G grande g piccola e il seme da scoprire" : "Una ricetta scritta con due lettere: G grande e g piccola",
+    `<rect x="${seme ? 60 : 110}" y="25" width="80" height="60" rx="10" fill="#FFFFFF" stroke="${INK_G}" stroke-width="2"/>` + scrittaG(seme ? 100 : 150, 55, "Gg", 26, INK_G, 'stroke="none"')
+    + (seme ? `<path d="M152 55h40m-9 -8l10 8 -10 8" fill="none" stroke="${INK_G}" stroke-width="3"/>` + semeG(225, 55, "#FFFFFF", 22) + scrittaG(225, 55, "?", 22, "#7A4FC9", 'stroke="none"') : "")).replace("<svg ", '<svg style="text-transform:none" ');
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("EREDITARIETÀ", "MEIOSI"), s2 = Guidata.scelte("DOMINANTE", "RECESSIVO"), s3 = Guidata.scelte("NASCOSTO", "SPARITO"), s4 = Guidata.vicini(G.gialli);
+    S.g[0].passi = [
+      {testo:"Leo ha gli occhi azzurri come la mamma. I genitori passano ai figli il colore degli occhi e dei capelli: è…", ...s1, aiuto:"I genitori passano ai figli le caratteristiche: è l'ereditarietà."},
+      {testo:"Giallo × verde: nascono tutti gialli. Il giallo vince: è…", figura:figIncrocioG(), ...s2, aiuto:"Il giallo vince: è dominante. Il verde si nasconde: è recessivo."},
+      {testo:"Mendel mette insieme due figli gialli e torna anche il verde! Il verde era…", ...s3, aiuto:"Il verde non era sparito: era solo nascosto. Su 4 semi: 3 gialli e 1 verde."},
+      {testo:"Nel baccello in ogni fila ci sono 3 semi gialli e 1 verde. Quanti semi gialli ci sono in tutto?", figura:figBaccelloG(), ...s4, aiuto:G.file === 1 ? "Conta i semi gialli con il dito." : `Ci sono ${G.file} file da 3 semi gialli: conta i gialli fila per fila.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"I piselli di Mendel", intro:"Mendel studiava i semi dei piselli: gialli e verdi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figBaccelloG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("IL DNA", "LA PROTEINA"), s2 = Guidata.scelte("UNA DOPPIA ELICA", "UN CERCHIO"), s3 = Guidata.scelte("LA T", "LA G", "LA C"), s4 = Guidata.vicini(G.nA);
+    S.g[1].passi = [
+      {testo:"In ogni cellula c'è un libretto di istruzioni. Si chiama…", ...s1, aiuto:"Il libretto di istruzioni è il DNA."},
+      {testo:"Il DNA è fatto come una scala attorcigliata. È…", ...s2, aiuto:"La scala attorcigliata si chiama doppia elica."},
+      {testo:"Sui gradini le lettere stanno in coppia. La A va con…", ...s3, aiuto:"La A va con la T. La C va con la G."},
+      {testo:"Ogni A della scala vuole una T vicino. Quante T servono?", figura:figScalaG(), ...s4, aiuto:"Conta le A (sono in giallo): ogni A vuole una T."}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"La doppia elica", intro:"La ricercatrice ti mostra il modello del DNA.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figScalaG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("IL GENOTIPO", "IL FENOTIPO"), s2 = Guidata.scelte("IL FENOTIPO", "IL GENOTIPO"), s3 = Guidata.scelte("GIALLO", "VERDE"), s4 = Guidata.vicini(G.nGialli);
+    S.g[2].passi = [
+      {testo:"La ricetta scritta con le lettere è…", figura:figGgG(false), ...s1, aiuto:"Il genotipo è come una ricetta scritta: le lettere."},
+      {testo:"Il colore del seme che vedo è…", figura:quadroG(300, 90, "Un seme giallo", semeG(150, 45, GIALLO_G, 26)), ...s2, aiuto:"Il fenotipo è come la torta che vedo: il colore del seme."},
+      {testo:"Questa ricetta ha una G grande e una g piccola. Il seme è…", figura:figGgG(true), ...s3, aiuto:"La G grande è il giallo, che vince: il seme è giallo."},
+      {testo:"Basta una G grande per avere il seme giallo. Quanti semi sono gialli?", figura:figRicetteG(), ...s4, aiuto:"Cerca le ricette con almeno una G grande. Se le due lettere sono tutte e due piccole, il seme è verde."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Il messaggio segreto", intro:"Ogni seme ha la sua ricetta scritta con le lettere.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figRicetteG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -696,14 +795,20 @@ document.addEventListener("click", e => {
 
 
 /* segreti: toccare 3 volte le piante, costruire l'elica giusta al primo tentativo, scrivere "fragola" */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono le piante da toccare e la doppia elica da costruire: resta la parola segreta */
 const PAROLE_SEGRETE = [["fragola", () => segreto("fragola", "Le fragole sono perfette per estrarre il DNA: ogni loro cellula ha 8 copie di ogni cromosoma, così il DNA si vede a occhio nudo come una nuvoletta bianca!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei nella serra dell'orto botanico e la porta si è chiusa! Il lucchetto ha 3 numeri. Fai i 3 giochi sulla genetica: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"piselli", dove:"[data-pianta]", indizio:"Le piante di pisello di Mendel vogliono attenzione: tocca 3 volte una pianta dei genitori!"},
-  {id:"elica", dove:".elica", quando:() => S.risolto[0] && !S.risolto[1] && tentativi2 === 0, indizio:"Costruisci la doppia elica senza sbagliare: se è giusta al primo «Controlla», trovi un segreto! Ricorda: A con T, C con G."},
+  ...(GUIDATA ? [] : [
+    {id:"piselli", dove:"[data-pianta]", indizio:"Le piante di pisello di Mendel vogliono attenzione: tocca 3 volte una pianta dei genitori!"},
+    {id:"elica", dove:".elica", quando:() => S.risolto[0] && !S.risolto[1] && tentativi2 === 0, indizio:"Costruisci la doppia elica senza sbagliare: se è giusta al primo «Controlla», trovi un segreto! Ricorda: A con T, C con G."}]),
   {id:"fragola", indizio:"Il frutto rosso da cui si estrae il DNA più facilmente: 7 lettere, comincia con la F. Scrivilo!"}
 ]);
 </script>
