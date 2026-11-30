@@ -258,12 +258,15 @@ const OggettoSegreto = (() => {
     if(!Trofei.nome()) passoNome(); else passoEsplora();
     if(!f.open) f.showModal();
   }
+  /* in modalità guidata ogni testo della finestra ha il suo 🔊 (Guidata è definita in guidata.js, solo nelle stanze) */
+  const voceG = testo => (typeof Guidata !== "undefined" && Guidata.attiva) ? Guidata.bottoneVoce(String(testo).replace(/<[^>]+>/g, "")) : "";
+  const rigaG = (html, testo) => { const b = voceG(testo ?? html); return b ? `<div class="g-riga" style="width:100%"><p style="flex:1">${html}</p>${b}</div>` : `<p>${html}</p>`; };
   function testa(titolo){ return `<div class="os-testa"><h2 id="os-t">${titolo}</h2><button class="os-x" type="button" aria-label="Chiudi" onclick="this.closest('dialog').close()">✕</button></div>`; }
 
   /* 1. il nome: il codice sarà valido solo per lui */
   function passoNome(){
     fin.innerHTML = testa("Di chi è questo codice?") + `<div class="os-corpo">
-      <p>Il codice segreto sarà <b>solo tuo</b>: funzionerà nella bacheca dei trofei soltanto con il tuo nome.</p>
+      ${rigaG("Il codice segreto sarà <b>solo tuo</b>: funzionerà nella bacheca dei trofei soltanto con il tuo nome.", "Il codice segreto sarà solo tuo: funzionerà nella bacheca dei trofei soltanto con il tuo nome. Scrivi il tuo nome e l'iniziale del cognome, poi premi Continua.")}
       <form class="os-riga" id="os-form-nome" autocomplete="off" style="width:100%">
         <input class="os-campo" id="os-nome" placeholder="Nome e iniziale del cognome, es. Marco R." maxlength="40" aria-label="Il tuo nome">
         <button class="os-btn blu" type="submit">Continua</button></form>
@@ -282,7 +285,7 @@ const OggettoSegreto = (() => {
   function passoEsplora(){
     if(!codice) codice = Trofei.nuovoCodice(idTrofeo);
     fin.innerHTML = testa(NOMI[scelto][0].toUpperCase() + NOMI[scelto].slice(1)) + `<div class="os-corpo">
-      <p>${ISTRUZIONI[scelto]}</p>
+      ${rigaG(ISTRUZIONI[scelto])}
       <div class="os-scena" id="os-scena"></div>
       <div class="os-riga" id="os-comandi"></div>
       <div id="os-premio" style="width:100%"></div></div>`;
@@ -294,7 +297,7 @@ const OggettoSegreto = (() => {
     const p = fin.querySelector("#os-premio"); if(!p || p.innerHTML) return;
     const t = TROFEI.find(x => x.id === idTrofeo);
     p.innerHTML = `<div class="os-trovato" role="status">
-      <p><b>Hai trovato il codice segreto!</b></p>
+      ${rigaG("<b>Hai trovato il codice segreto!</b>", `Hai trovato il codice segreto! Il codice è: ${codice.split("").map(c => c === "-" ? "," : c).join(" ")}. Vale il trofeo ${t ? t.nome : ""}. Copialo, oppure vai alla bacheca dei trofei.`)}
       <span class="os-codice">${codice}</span>
       <p class="os-nota">Vale il trofeo «${esc(t ? t.nome : "")}» ed è intestato a <b>${esc(Trofei.nome())}</b>${/\.$/.test(Trofei.nome()) ? "" : "."}</p>
       ${segretiOra ? `<p class="os-nota">Segreti trovati: <b>${segretiOra.n} su ${segretiOra.tot}</b> · stelline del trofeo: <span style="font-size:1.2em;letter-spacing:.1em"><span style="color:#E0A800">${"★".repeat(segretiOra.stelle)}</span><span style="color:#A9B4C6">${"★".repeat(3 - segretiOra.stelle)}</span></span>${segretiOra.stelle < 3 ? "<br>Trova tutti i segreti per avere tutte e 3 le stelline!" : ""}</p>` : ""}
