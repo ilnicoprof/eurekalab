@@ -251,6 +251,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -285,8 +287,16 @@ const TH3 = 360 / N3;
 const K3 = pesca(Array.from({length: N3 - 1}, (_, i) => i + 1).filter(k => (2 * R3 * k) % N3 === 0), 1)[0];
 const ALFA3 = K3 * TH3, ARCO3 = 2 * R3 * K3 / N3, SETT3 = R3 * R3 / N3;
 
-const CODICE = [R1, R2, SETT3];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const raggio = rnd(2, 4);
+  const fette = pesca([3, 4, 5, 6, 8, 9], 1)[0];
+  const diam = rnd(2, 3);
+  return {raggio, fette, gradi:360 / fette, diam};
+})();
+const CODICE = GUIDATA ? [2 * G.raggio, G.fette, 3 * G.diam] : [R1, R2, SETT3];
+const INDIZI = GUIDATA ? ["Quanto è lungo il diametro della ruota?", "In quante fette è tagliata la pizza?", "Quanto è lungo, circa, il bordo della giostra?"] : [
   "Quanti metri misura il raggio della ruota panoramica?",
   `Quanti centimetri misura il raggio ${DOLCE2.del} ${DOLCE2.n}?`,
   "Quanti π m² misura l'area di un settore del pavimento della giostra?"
@@ -302,7 +312,8 @@ const S = {
   slot1:{}, sbagliati1:new Set(), r1:"", d1:"", dom1:new Set(),
   n2:8, fila:false, base:null, alt:null, pizza:null, r2:"", dom2:new Set(),
   giro:0, totale:0, a3:"", l3:"", s3:"", dom3:new Set(),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -734,7 +745,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della cabina è aperta e il giostraio ti regala un giro gratis sulla ruota: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato gli elementi della circonferenza, π, la lunghezza della circonferenza, l'area del cerchio, gli archi e i settori circolari.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("cerchio")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta della cabina è aperta e il giostraio ti regala un giro gratis sulla ruota: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto circonferenza e cerchio, raggio e diametro, corde, archi e settori!" : `Hai ripassato gli elementi della circonferenza, π, la lunghezza della circonferenza, l'area del cerchio, gli archi e i settori circolari.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("cerchio")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("cerchio"));
     return;
@@ -745,6 +756,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -753,7 +765,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -786,7 +798,76 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#F3EEFF";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${extra.includes("text-anchor") ? "" : ' text-anchor="middle"'} dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" stroke="${FONDO_G}" stroke-width="5" paint-order="stroke" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+/* circonferenza (bordo rosso) e cerchio (dentro giallo) */
+function figMonetaG(){
+  return quadroG(300, 200, "Una moneta: il bordo rosso è la circonferenza, tutta la parte gialla con il bordo è il cerchio",
+    `<circle cx="100" cy="100" r="70" fill="#FFE08A" stroke="${ROSSO_G}" stroke-width="7"/>` + scrittaG(240, 70, "BORDO", 15, ROSSO_G) + scrittaG(240, 130, "DENTRO", 15, "#A27800")
+    + `<path d="M188 70H172" stroke="${ROSSO_G}" stroke-width="2.5"/><path d="M188 130H130" stroke="#A27800" stroke-width="2.5"/>`);
+}
+/* la ruota panoramica con il raggio scritto e il diametro da trovare */
+function figRuotaG(){
+  const c = [150, 120], r = 90; let s = `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="#FFFFFF" stroke="${INK_G}" stroke-width="3"/>`;
+  for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4; s += `<circle cx="${(c[0] + r * Math.cos(a)).toFixed(1)}" cy="${(c[1] + r * Math.sin(a)).toFixed(1)}" r="9" fill="#9AD0F5" stroke="${INK_G}" stroke-width="1.5"/>`; }
+  s += `<path d="M${c[0]} ${c[1]}H${c[0] + r}" stroke="${ROSSO_G}" stroke-width="4"/><path d="M${c[0] - r} ${c[1] + 0}H${c[0]}" stroke="${BLU_G}" stroke-width="4" stroke-dasharray="8 6"/>`
+    + `<circle cx="${c[0]}" cy="${c[1]}" r="6" fill="${INK_G}"/>` + scrittaG(c[0] + r / 2, c[1] - 18, `r = ${G.raggio} m`, 17, ROSSO_G) + scrittaG(c[0] - r / 2, c[1] + 22, "diametro = ?", 15, BLU_G);
+  return quadroG(300, 240, `La ruota panoramica: il raggio rosso, dal centro al bordo, è lungo ${G.raggio} metri; il diametro attraversa tutta la ruota passando per il centro`, s);
+}
+/* la pizza tagliata in fette uguali */
+function figPizzaG(){
+  const c = [130, 125], r = 100; let s = `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="#F7D27A" stroke="#B5651D" stroke-width="8"/>`;
+  for(let i = 0; i < G.fette; i++){ const a = -Math.PI / 2 + i * 2 * Math.PI / G.fette; s += `<path d="M${c[0]} ${c[1]}L${(c[0] + r * Math.cos(a)).toFixed(1)} ${(c[1] + r * Math.sin(a)).toFixed(1)}" stroke="${INK_G}" stroke-width="2.5"/>`; }
+  const a0 = -Math.PI / 2, a1 = a0 + 2 * Math.PI / G.fette, P = a => `${(c[0] + r * Math.cos(a)).toFixed(1)} ${(c[1] + r * Math.sin(a)).toFixed(1)}`;
+  s += `<path d="M${c[0]} ${c[1]}L${P(a0)}A${r} ${r} 0 0 1 ${P(a1)}Z" fill="#E5534B" fill-opacity=".55" stroke="${INK_G}" stroke-width="2.5"/>`;
+  const am = (a0 + a1) / 2; s += scrittaG(c[0] + r * .62 * Math.cos(am), c[1] + r * .62 * Math.sin(am), G.gradi + "°", 16);
+  return quadroG(260, 250, `Una pizza tagliata in fette uguali; una fetta colorata misura ${G.gradi} gradi`, s);
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("CIRCONFERENZA", "CERCHIO", "RAGGIO"), s2 = Guidata.scelte("IL RAGGIO", "IL DIAMETRO", "L'ARCO"), s3 = Guidata.scelte("2 RAGGI", "1 RAGGIO", "3 RAGGI"), s4 = Guidata.vicini(2 * G.raggio, 1, n => n + " m");
+    S.g[0].passi = [
+      {testo:"Il bordo tondo (in rosso) si chiama…", figura:figMonetaG(), ...s1, aiuto:"Il bordo è la circonferenza. Tutta la moneta, bordo e dentro, è il cerchio."},
+      {testo:"Un filo che va dal centro al bordo è…", ...s2, aiuto:"Dal centro al bordo: è il raggio."},
+      {testo:"Il diametro va da bordo a bordo passando per il centro. È lungo…", ...s3, aiuto:"Il diametro è fatto di due raggi: raggio + raggio."},
+      {testo:"Il raggio della ruota panoramica è scritto in rosso. Quanto è lungo il diametro?", figura:figRuotaG(), ...s4, aiuto:`Il diametro è 2 raggi: ${G.raggio} + ${G.raggio}.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"La ruota panoramica", intro:"La ruota panoramica è un grande cerchio. Guarda e rispondi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figRuotaG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("UNA CORDA", "UN ARCO", "UN RAGGIO"), s2 = Guidata.scelte("UN ARCO", "UNA CORDA"), s3 = Guidata.scelte("SETTORE CIRCOLARE", "TRIANGOLO"), s4 = Guidata.vicini(G.fette);
+    S.g[1].passi = [
+      {testo:"Unisco due punti del bordo con una riga dritta. È…", ...s1, aiuto:"La riga dritta tra due punti del bordo è una corda, come un elastico tra due chiodi."},
+      {testo:"Il pezzo di bordo tra due punti è…", ...s2, aiuto:"Il pezzo curvo di bordo è un arco."},
+      {testo:"Taglio la pizza a fette: ogni fetta è un…", ...s3, aiuto:"Ogni fetta di pizza è un settore circolare."},
+      {testo:`Il giro intero è 360°. Ogni fetta di questa pizza misura ${G.gradi}°. In quante fette è tagliata?`, figura:figPizzaG(), ...s4, aiuto:`Conta le fette con il dito, oppure fai 360 : ${G.gradi}.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il chiosco della pizza", intro:"Al chiosco tagliano la pizza. Guarda bene corde, archi e fette.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figPizzaG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("DIAMETRO × 3,14", "RAGGIO + 3,14"), s2 = Guidata.scelte("IL RAGGIO", "IL DIAMETRO"), s3 = Guidata.scelte("360°", "100°", "180°"), s4 = Guidata.vicini(3 * G.diam, 1, n => "circa " + n + " m");
+    S.g[2].passi = [
+      {testo:"Per sapere quanto è lungo il bordo (la circonferenza) faccio…", ...s1, aiuto:"Bordo ≈ diametro × 3,14. Per esempio diametro 10 cm: bordo ≈ 31,4 cm."},
+      {testo:"Per l'area del cerchio faccio raggio × raggio × 3,14. Uso…", ...s2, aiuto:"Per l'area si usa il raggio, non il diametro!"},
+      {testo:"Il giro intero della giostra misura…", ...s3, aiuto:"Un giro intero è 360°."},
+      {testo:`La giostra ha il diametro di ${G.diam} m. Il bordo è lungo circa 3 volte il diametro. Quanto è lungo, circa, il bordo?`, ...s4, aiuto:`Fai 3 × ${G.diam}.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"La giostra dei cavalli", intro:"I cavalli girano sul bordo della giostra. Calcola con il cerchio.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:"", premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -796,15 +877,21 @@ document.addEventListener("click", e => {
 
 
 /* segreti: toccare 3 volte il mozzo della ruota, scrivere "archimede", mettere in fila 32 spicchi (oppure far girare la giostra di 3 giri) */
-const SEGRETI = 4;
+const SEGRETI = GUIDATA ? 1 : 4;   /* in modalità guidata non ci sono il mozzo, la pizza in fila e la giostra da girare: resta la parola segreta */
 const PAROLE_SEGRETE = [["archimede", () => segreto("archimede", "Archimede di Siracusa, più di 2000 anni fa, scoprì che π sta tra 3 + 10/71 e 3 + 1/7 disegnando poligoni con 96 lati dentro e fuori dal cerchio!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei al luna park e la porta della cabina della ruota panoramica si chiude! Il lucchetto ha 3 numeri. Fai i 3 giochi sul cerchio: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"pi", dove:"#mozzo", indizio:"Al centro della ruota panoramica c'è un bullone rotondo: è il centro del cerchio. Toccalo 3 volte!"},
-  {id:"rettangolo", dove:"#pizza-svg", indizio:"Al chiosco taglia la pizza nel numero più grande di spicchi (32) e poi mettili in fila: che forma viene fuori?"},
-  {id:"giri", dove:"#giostra-svg", indizio:"Fai girare la giostra tanto, tanto: almeno 3 giri completi, cioè più di 1080°!"},
+  ...(GUIDATA ? [] : [
+    {id:"pi", dove:"#mozzo", indizio:"Al centro della ruota panoramica c'è un bullone rotondo: è il centro del cerchio. Toccalo 3 volte!"},
+    {id:"rettangolo", dove:"#pizza-svg", indizio:"Al chiosco taglia la pizza nel numero più grande di spicchi (32) e poi mettili in fila: che forma viene fuori?"},
+    {id:"giri", dove:"#giostra-svg", indizio:"Fai girare la giostra tanto, tanto: almeno 3 giri completi, cioè più di 1080°!"}]),
   {id:"archimede", indizio:"Il grande matematico di Siracusa che studiò il π ha un nome di 9 lettere che comincia con la A. Scrivilo!"}
 ]);
 </script>
