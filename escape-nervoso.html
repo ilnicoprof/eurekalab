@@ -259,6 +259,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -313,8 +315,17 @@ const MOMENTI = [
 ];
 const STELLA3 = rnd(0, 2);
 
-const CODICE = [IMP.v / 10, N_STELLA2, MOMENTI[STELLA3].b];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const neuroni = rnd(3, 6);
+  const cervelletto = pesca(["Andare in bici", "Stare in piedi su un piede", "Camminare sulla trave", "Andare sullo skateboard", "Pattinare"], rnd(2, 4));
+  const cervello = pesca(["Ricordare una poesia", "Fare un calcolo", "Leggere un libro", "Pensare a una risposta"], 3);
+  const carte = mescola([...cervelletto.map(t => ({t, eq:true})), ...cervello.map(t => ({t, eq:false}))]);
+  return {neuroni, carte, eq:cervelletto.length, battiti:rnd(5, 9)};
+})();
+const CODICE = GUIDATA ? [G.neuroni, G.eq, G.battiti] : [IMP.v / 10, N_STELLA2, MOMENTI[STELLA3].b];
+const INDIZI = GUIDATA ? ["Quanti neuroni ci sono nella catena?", "Quante attività usano il cervelletto?", "Quanti battiti ci sono sul monitor?"] : [
   "Qual è la cifra delle decine della velocità dell'impulso, in m/s?",
   "Quante attività vanno nella parte con la stella?",
   "Quanti battiti ha registrato il monitor in 5 secondi nel momento con la stella?"
@@ -330,7 +341,8 @@ const S = {
   slot1:{}, sbagliati1:new Set(), v1:"", k1:"", dom1:new Set(),
   cat2:CARTE2.map(() => null), sbagliate2:new Set(), grigio:null, midollo:null, dom2:new Set(),
   ascoltato:[false,false,false], bpm:["","",""], sis:[null,null,null], sbagliati3:new Set(),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -731,7 +743,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta dello studio è aperta e la dottoressa ti consegna il certificato per lo sport: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato il neurone e l'impulso nervoso, le parti dell'encefalo, il midollo spinale e il sistema nervoso autonomo.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("nervoso")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta dello studio è aperta e la dottoressa ti consegna il certificato per lo sport: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto il neurone, il cervello, il cervelletto e il midollo, i riflessi e il battito del cuore!" : `Hai ripassato il neurone e l'impulso nervoso, le parti dell'encefalo, il midollo spinale e il sistema nervoso autonomo.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("nervoso")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("nervoso"));
     return;
@@ -742,6 +754,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -750,7 +763,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -783,7 +796,74 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#F3EEFF";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${extra.includes("text-anchor") ? "" : ' text-anchor="middle"'} dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" stroke="${FONDO_G}" stroke-width="5" paint-order="stroke" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+/* un neurone: rami corti a sinistra, corpo, filo lungo verso destra */
+function neuroneG(x, y){
+  const rami = [[-22, -14], [-24, 0], [-22, 14], [-12, -20], [-12, 20]].map(([dx, dy]) => `<path d="M${x} ${y}l${dx} ${dy}" stroke="#7A4FC9" stroke-width="3" stroke-linecap="round"/>`).join("");
+  return rami + `<path d="M${x} ${y}h44" stroke="#E0B53A" stroke-width="6" stroke-linecap="round"/><path d="M${x + 44} ${y}l8 -6M${x + 44} ${y}l8 6" stroke="#7A4FC9" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="11" fill="#B9A3F0" stroke="${INK_G}" stroke-width="2"/>`;
+}
+function figNeuroniG(){
+  let s = "";
+  for(let i = 0; i < G.neuroni; i++){ const r = Math.floor(i / 3), c = i % 3; s += neuroneG(50 + c * 92, 52 + r * 84); }
+  return quadroG(300, G.neuroni > 3 ? 190 : 106, `Una catena di ${G.neuroni} neuroni che si passano il messaggio`, s);
+}
+/* il monitor con il battito del cuore */
+function figBattitoG(){
+  const n = G.battiti, x0 = 20, x1 = 280, passo = (x1 - x0) / n, y = 100;
+  let d = `M${x0} ${y}`;
+  for(let i = 0; i < n; i++){ const a = x0 + i * passo; d += `H${(a + passo * .35).toFixed(1)}l4 -48l6 70l4 -22H${(a + passo).toFixed(1)}`; }
+  return quadroG(300, 170, `Il monitor del cardiofrequenzimetro con ${n} battiti in 5 secondi`,
+    `<rect x="12" y="30" width="276" height="110" rx="8" fill="#10233F"/><path d="${d}" fill="none" stroke="#5FE08F" stroke-width="3.5" stroke-linejoin="round"/>` + scrittaG(150, 156, "5 secondi", 15));
+}
+function figCarteG(){
+  return `<ul class="g-carte" style="list-style:none;margin:0;padding:0;display:grid;gap:8px">${G.carte.map(c => `<li style="padding:8px 14px;border:2px dashed #7A4FC9;border-radius:8px;background:#F3EEFF;font-weight:700">${c.t}</li>`).join("")}</ul>`;
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("RICEVE", "DIGERISCE", "DORME"), s2 = Guidata.scelte("I RAMI CORTI", "IL FILO LUNGO"), s3 = Guidata.scelte("IL FILO LUNGO (ASSONE)", "I RAMI CORTI (DENDRITI)"), s4 = Guidata.vicini(G.neuroni);
+    S.g[0].passi = [
+      {testo:"Vedo la palla arrivare. Il sistema nervoso prima…", ...s1, aiuto:"Prima riceve le informazioni, poi le elabora e infine risponde: prendo la palla!"},
+      {testo:"Il neurone porta i messaggi. Chi riceve il messaggio?", ...s2, aiuto:"I rami corti (dendriti) ricevono il messaggio."},
+      {testo:"Chi manda avanti il messaggio?", ...s3, aiuto:"Il filo lungo, l'assone, manda avanti il messaggio al neurone dopo."},
+      {testo:"Sul monitor il messaggio passa da un neurone all'altro. Quanti neuroni ci sono?", figura:figNeuroniG(), ...s4, aiuto:"Conta i pallini viola con il dito: ogni pallino è un neurone."}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"Il monitor del neurone", intro:"Il sistema nervoso comanda il corpo con messaggi velocissimi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figNeuroniG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("L'ENCEFALO", "IL CUORE", "LO STOMACO"), s2 = Guidata.scelte("IL CERVELLO", "IL CERVELLETTO"), s3 = Guidata.scelte("UN'AUTOSTRADA", "UNA ROTONDA"), s4 = Guidata.vicini(G.eq);
+    S.g[1].passi = [
+      {testo:"Nella testa, protetto dal cranio, c'è…", ...s1, aiuto:"Nella testa c'è l'encefalo: cervello, cervelletto e tronco encefalico."},
+      {testo:"Chi pensa e ricorda?", ...s2, aiuto:"Il cervello pensa e ricorda. Il cervelletto tiene l'equilibrio."},
+      {testo:"Il midollo spinale, nella schiena, è come…", ...s3, aiuto:"È un'autostrada per i messaggi: da qui partono i comandi per le gambe."},
+      {testo:"Il cervelletto tiene l'equilibrio. Quante di queste attività usano il cervelletto?", figura:figCarteG(), ...s4, aiuto:"Cerca le attività dove potresti cadere: lì serve l'equilibrio."}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il modello del cervello", intro:"Guarda il modello dell'encefalo e del midollo.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:"", premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("TOLGO SUBITO LA MANO", "CI PENSO UN PO'"), s2 = Guidata.scelte("VELOCISSIMO", "LENTISSIMO"), s3 = Guidata.scelte("IL CASCO", "IL CAPPELLO", "LA SCIARPA"), s4 = Guidata.vicini(G.battiti);
+    S.g[2].passi = [
+      {testo:"Tocco una pentola che scotta. Cosa succede?", ...s1, aiuto:"Il corpo risponde da solo, senza pensarci: è un riflesso."},
+      {testo:"Il riflesso mi protegge. È…", ...s2, aiuto:"Il riflesso è velocissimo."},
+      {testo:"Un neurone rotto non si aggiusta da solo. In bici metto…", ...s3, aiuto:"In bici metto il casco, in auto la cintura."},
+      {testo:"Dopo la corsa il cuore batte forte. Quanti battiti ci sono sul monitor?", figura:figBattitoG(), ...s4, aiuto:"Conta le punte verdi, una alla volta, da sinistra a destra."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Il cardio­frequenzimetro", intro:"La dottoressa controlla i riflessi e il battito del cuore.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figBattitoG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -793,14 +873,20 @@ document.addEventListener("click", e => {
 
 
 /* segreti: afferrare il righello entro 15 cm, scrivere "sinapsi", ascoltare tutte e tre le registrazioni */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono la prova del righello e le registrazioni del battito: resta la parola segreta */
 const PAROLE_SEGRETE = [["sinapsi", () => segreto("sinapsi", "Nel tuo encefalo ci sono circa 86 miliardi di neuroni e ognuno può avere migliaia di sinapsi: più collegamenti che stelle nella nostra galassia!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei al centro sportivo e la porta dello studio della dottoressa si è chiusa! Il lucchetto ha 3 numeri. Fai i 3 giochi sul sistema nervoso: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"righello", dove:"#pista", indizio:"Nella prova del righello prendilo prestissimo: sotto i 15 cm hai i riflessi di un campione!"},
-  {id:"medico", dove:"[data-play]", indizio:"Ascolta tutte e tre le registrazioni del battito, una dopo l'altra, come fa un medico sportivo!"},
+  ...(GUIDATA ? [] : [
+    {id:"righello", dove:"#pista", indizio:"Nella prova del righello prendilo prestissimo: sotto i 15 cm hai i riflessi di un campione!"},
+    {id:"medico", dove:"[data-play]", indizio:"Ascolta tutte e tre le registrazioni del battito, una dopo l'altra, come fa un medico sportivo!"}]),
   {id:"sinapsi", indizio:"Il punto dove due neuroni si passano il messaggio: 7 lettere, comincia con la S. Scrivilo!"}
 ]);
 </script>
