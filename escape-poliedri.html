@@ -243,6 +243,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -305,8 +307,17 @@ const VPIR3 = PIR3[0] * PIR3[0] * PIR3[1] / 3;
 const CASSA3 = pesca([[1, 2, 2, 3], [2, 4, 4, 6], [2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [3, 6, 6, 9]], 1)[0];   /* a, b, c e diagonale intera, in dm */
 const SCETTRO3 = CASSA3[3] + (Math.random() < .5 ? -1 : 1);
 
-const CODICE = [SOL1[STELLA1].f, REP2[STELLA2].V, CASSA3[3]];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const solido = pesca(["cubo", "piramide", "prisma", "tetraedro"], 1)[0];
+  const facce = {cubo:6, piramide:5, prisma:5, tetraedro:4}[solido];
+  const strato = pesca([[2, 2], [2, 3], [2, 4], [3, 3]], 1)[0];
+  const cassa = pesca([[3, 2, 1], [2, 2, 2], [3, 1, 3], [4, 2, 1], [5, 1, 1], [2, 1, 2], [7, 1, 1]], 1)[0];   /* lunga, larga, alta */
+  return {solido, facce, strato, cubetti:strato[0] * strato[1], cassa, vol:cassa[0] * cassa[1] * cassa[2]};
+})();
+const CODICE = GUIDATA ? [G.facce, G.cubetti, G.vol] : [SOL1[STELLA1].f, REP2[STELLA2].V, CASSA3[3]];
+const INDIZI = GUIDATA ? ["Quante facce ha il solido della vetrina?", "Quanti cubetti ci sono nella scatola?", "Quanto è il volume della cassa?"] : [
   "Quante facce ha il solido con la stella?",
   "Di quanti millilitri sale l'acqua con il reperto con la stella? (è il suo volume in cm³)",
   "Quanti decimetri misura la diagonale della cassa?"
@@ -322,7 +333,8 @@ const S = {
   fvs:SOL1.map(() => ({f:"", v:"", s:""})), sbagliati1:new Set(),
   bil:null, cil:null, misurati:REP2.map(() => ({m:false, V:false})), dens:["","",""], mat:[null,null,null], sbagliati2:new Set(),
   versate:0, frazione:null, vpir:"", diag:"", scettro:null, dom3:new Set(),
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -731,7 +743,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta del deposito è aperta e la restauratrice ti ringrazia per l'aiuto con la mostra: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato i poliedri e la relazione di Eulero, il volume e la densità, la piramide, il prisma e la diagonale del parallelepipedo.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("poliedri")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta del deposito è aperta e la restauratrice ti ringrazia per l'aiuto con la mostra: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto i poliedri, contato facce e cubetti e calcolato il volume della scatola!" : `Hai ripassato i poliedri e la relazione di Eulero, il volume e la densità, la piramide, il prisma e la diagonale del parallelepipedo.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("poliedri")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("poliedri"));
     return;
@@ -742,6 +754,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -750,7 +763,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -783,7 +796,90 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#F3EEFF";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${extra.includes("text-anchor") ? "" : ' text-anchor="middle"'} dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" stroke="${FONDO_G}" stroke-width="5" paint-order="stroke" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+/* proiezione obliqua: x a destra, y in su, z indietro (in alto a destra) */
+const pjG = (o, s) => ([x, y, z]) => [o[0] + (x + z * .5) * s, o[1] - (y + z * .38) * s];
+const polyG = (pts, fill) => `<path d="M${pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L")}Z" fill="${fill}" stroke="${INK_G}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const latoG = (a, b, nascosto) => `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}" stroke="${INK_G}" stroke-width="2.5"${nascosto ? ' stroke-dasharray="6 5" opacity=".7"' : ""}/>`;
+const SOLIDI_G = {
+  cubo:{nome:"un cubo", V:[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]], facce:[[0,1,2,3],[3,2,6,7],[1,5,6,2]], nasc:[[4,0],[4,5],[4,7]], aiuto:"Il cubo è come un dado: 6 facce quadrate. Davanti, dietro, sopra, sotto, destra, sinistra."},
+  piramide:{nome:"una piramide con la base quadrata", V:[[0,0,0],[1,0,0],[1,0,1],[0,0,1],[.5,1.15,.5]], facce:[[0,1,4],[1,2,4]], lati:[[0,1],[1,2],[0,4],[1,4],[2,4]], nasc:[[3,0],[3,2],[3,4]], aiuto:"La base quadrata è 1 faccia, poi ci sono 4 triangoli: 1 + 4 = 5."},
+  prisma:{nome:"un prisma con la base a triangolo", V:[[0,0,0],[1,0,0],[.5,.85,0],[0,0,1.1],[1,0,1.1],[.5,.85,1.1]], facce:[[0,1,2],[1,4,5,2]], nasc:[[3,0],[3,4],[3,5]], aiuto:"2 triangoli (davanti e dietro) + 3 rettangoli intorno: 2 + 3 = 5."},
+  tetraedro:{nome:"una piramide con la base a triangolo", V:[[0,0,0],[1.1,0,0],[1,0,1.2],[.55,1.1,.4]], facce:[[0,1,3],[1,2,3]], nasc:[[0,2]], aiuto:"La base a triangolo è 1 faccia, poi ci sono 3 triangoli: 1 + 3 = 4."}
+};
+function figSolidoG(){
+  const d = SOLIDI_G[G.solido], P = pjG([70, 175], 110), V = d.V.map(P);
+  let s = d.facce.map((f, i) => polyG(f.map(k => V[k]), ["#9AD0F5", "#C7E6FA", "#6FB7EA"][i % 3])).join("");
+  s += (d.lati || []).map(([a, b]) => latoG(V[a], V[b])).join("") + d.nasc.map(([a, b]) => latoG(V[a], V[b], true)).join("");
+  return quadroG(260, 210, `Nella vetrina c'è ${d.nome}. Le righe tratteggiate sono gli spigoli che stanno dietro`, s);
+}
+/* uno strato di cubetti, visto un po' dall'alto */
+function cubettoG(P, x, z){
+  const v = (a, b, c) => P([x + a, b, z + c]);
+  return polyG([v(0,0,0), v(1,0,0), v(1,1,0), v(0,1,0)], "#F2B33D") + polyG([v(0,1,0), v(1,1,0), v(1,1,1), v(0,1,1)], "#FFD978") + polyG([v(1,0,0), v(1,0,1), v(1,1,1), v(1,1,0)], "#D9922A");
+}
+function figCubettiG(){
+  const [righe, col] = G.strato, s = 40, P = pjG([30, 190 - 0], s);
+  let d = "";
+  for(let z = righe - 1; z >= 0; z--) for(let x = 0; x < col; x++) d += cubettoG(P, x, z);
+  return quadroG(260, 220, `Una scatola riempita con un solo strato di cubetti: ${righe} file da ${col} cubetti`, d);
+}
+/* la cassa con le tre misure */
+function figCassaG(){
+  const [L, W, H] = G.cassa, s = Math.min(160 / (L + W * .5), 150 / (H + W * .38), 34);
+  const P = pjG([68, Math.min(185, 108 + (H + W * .38) * s / 2)], s), v = (a, b, c) => P([a, b, c]);
+  let d = polyG([v(0,0,0), v(L,0,0), v(L,H,0), v(0,H,0)], "#E8C9A0") + polyG([v(0,H,0), v(L,H,0), v(L,H,W), v(0,H,W)], "#F3DDBE") + polyG([v(L,0,0), v(L,0,W), v(L,H,W), v(L,H,0)], "#CFA678");
+  const a = v(0,0,0), b = v(L,0,0), c = v(L,0,W), h = v(0,H,0);
+  d += scrittaG((a[0] + b[0]) / 2, a[1] + 20, `lunga ${L}`, 16, ROSSO_G) + scrittaG(c[0] + 8, (b[1] + c[1]) / 2 + 4, `larga ${W}`, 16, BLU_G, 'text-anchor="start"') + scrittaG(a[0] - 8, (a[1] + h[1]) / 2, `alta ${H}`, 16, "#2E8B57", 'text-anchor="end"');
+  return quadroG(300, 220, `La cassa della mostra: lunga ${L}, larga ${W}, alta ${H}`, d);
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("NO, È UN POLIEDRO", "SÌ, ROTOLA"), s2 = Guidata.scelte("IL PALLONE", "IL DADO", "LA SCATOLA"), s3 = Guidata.scelte("QUADRATI", "TRIANGOLI", "CERCHI"), s4 = Guidata.vicini(G.facce);
+    S.g[0].passi = [
+      {testo:"Una scatola ha solo facce piatte. Rotola?", ...s1, aiuto:"Con solo facce piatte non rotola: la scatola è un poliedro."},
+      {testo:"Quale di questi oggetti rotola?", ...s2, aiuto:"Il pallone ha una parte curva: rotola. Il dado e la scatola no."},
+      {testo:"Il cubo ha 6 facce tutte uguali. Sono…", ...s3, aiuto:"Pensa a un dado: ogni faccia è un quadrato."},
+      {testo:`Nella vetrina c'è ${SOLIDI_G[G.solido].nome}. Quante facce ha?`, figura:figSolidoG(), ...s4, aiuto:SOLIDI_G[G.solido].aiuto}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"La vetrina dei solidi", intro:"Nella vetrina ci sono tanti solidi. Guarda e rispondi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figSolidoG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("LE FACCE", "GLI SPIGOLI", "I VERTICI"), s2 = Guidata.scelte("I VERTICI", "LE FACCE", "GLI SPIGOLI"), s3 = Guidata.scelte("IL VOLUME", "IL PERIMETRO"), s4 = Guidata.vicini(G.cubetti);
+    S.g[1].passi = [
+      {testo:"Le parti piatte di un solido sono…", ...s1, aiuto:"Le parti piatte sono le facce. Una scatola ha 6 facce."},
+      {testo:"Le punte di un solido sono…", ...s2, aiuto:"Le punte sono i vertici. Le righe dove si toccano le facce sono gli spigoli."},
+      {testo:"Riempio un solido di cubetti e li conto. Questo numero è…", ...s3, aiuto:"Il numero di cubetti che ci stanno dentro è il volume."},
+      {testo:"La restauratrice ha riempito la scatola con i cubetti. Quanti sono?", figura:figCubettiG(), ...s4, aiuto:`Ci sono ${G.strato[0]} file da ${G.strato[1]} cubetti: conta una fila alla volta.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il laboratorio di restauro", intro:"La restauratrice usa i cubetti per misurare. Aiutala.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figCubettiG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("TRIANGOLI", "QUADRATI", "CERCHI"), s2 = Guidata.scelte("L'ALTEZZA", "IL PESO"), s3 = Guidata.scelte("LE MOLTIPLICO", "LE SOMMO"), s4 = Guidata.vicini(G.vol);
+    const [L, W, H] = G.cassa;
+    S.g[2].passi = [
+      {testo:"La piramide ha una base sola. Le altre facce sono…", ...s1, aiuto:"Le altre facce sono triangoli che si incontrano in una punta, come le piramidi d'Egitto."},
+      {testo:"Per il volume della scatola uso 3 misure: lunghezza, larghezza e…", ...s2, aiuto:"La terza misura è l'altezza."},
+      {testo:"Le 3 misure della scatola…", ...s3, aiuto:"Le moltiplico. Esempio: lunga 4, larga 2, alta 3. Volume 4 · 2 · 3 = 24."},
+      {testo:"Quanto è il volume della cassa?", figura:figCassaG(), ...s4, aiuto:`Moltiplica le 3 misure: ${L} · ${W} · ${H}.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Le casse della mostra", intro:"Le statue viaggiano dentro casse a forma di scatola. Calcola il volume.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figCassaG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -793,14 +889,20 @@ document.addEventListener("click", e => {
 
 
 /* segreti: far fare a un solido un giro completo, misurare tutti i reperti, scrivere "eulero" */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non si gira il solido e non si usa la bilancia: resta la parola segreta */
 const PAROLE_SEGRETE = [["eulero", () => segreto("eulero", "Leonhard Eulero scoprì la sua regola nel 1750. Era così bravo che continuò a fare matematica anche dopo essere diventato cieco: faceva i calcoli a mente!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei nel deposito del museo e la porta si è chiusa! Il lucchetto ha 3 numeri. Fai i 3 giochi sui solidi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"giro", dove:"[data-vista]", indizio:"Trascina un solido della vetrina con il dito o con il mouse e fagli fare un giro completo su se stesso!"},
-  {id:"archimede", dove:'[data-zona="bilancia"]', indizio:"Metti ogni reperto sia sulla bilancia sia nel cilindro d'acqua: misurali tutti, nessuno escluso!"},
+  ...(GUIDATA ? [] : [
+    {id:"giro", dove:"[data-vista]", indizio:"Trascina un solido della vetrina con il dito o con il mouse e fagli fare un giro completo su se stesso!"},
+    {id:"archimede", dove:'[data-zona="bilancia"]', indizio:"Metti ogni reperto sia sulla bilancia sia nel cilindro d'acqua: misurali tutti, nessuno escluso!"}]),
   {id:"eulero", indizio:"Il matematico svizzero della regola F + V − S = 2: 6 lettere, comincia con la E. Scrivilo!"}
 ]);
 </script>
