@@ -267,6 +267,8 @@ td.op .stella{color:var(--giallo);-webkit-text-stroke:1.2px var(--ink);margin-ri
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="trofei.js?v=52810126"></script>
 <script src="oggetto-segreto.js?v=d695262a"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
 <script src="segreti.js?v=18e11d77"></script>
 <script>
 /* ===== dati ===== */
@@ -363,8 +365,17 @@ function generaOperazioni(){
 const GRU = generaOperazioni();
 const STELLA3 = rnd(0, 4);
 
-const CODICE = [FORMULE[2].val % 10, grado(MAG.parti[STELLA2]), GRU.ops[STELLA3].esp];
-const INDIZI = [
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  /* valore numerico di k·a + c (oppure − c) con un risultato da 1 a 9 */
+  let k, a, c, segno, val; do { k = rnd(2, 3); a = rnd(2, 3); c = rnd(1, 3); segno = Math.random() < .5 ? 1 : -1; val = k * a + segno * c; } while(val < 1 || val > 9);
+  let m1, m2; do { m1 = rnd(2, 5); m2 = rnd(1, 4); } while(m1 + m2 > 9);
+  const [p, q] = pesca([[2, 2], [2, 3], [2, 4], [3, 3], [4, 2], [3, 2]], 1)[0];
+  return {k, a, c, segno, val, m1, m2, p, q};
+})();
+const CODICE = GUIDATA ? [G.val, G.m1 + G.m2, G.p * G.q] : [FORMULE[2].val % 10, grado(MAG.parti[STELLA2]), GRU.ops[STELLA3].esp];
+const INDIZI = GUIDATA ? ["Quanto vale la formula del cartello?", "Quante mele a ci sono in tutto?", "Qual è il numero davanti al risultato della gru?"] : [
   "Qual è la cifra delle unità del costo del cemento?",
   "Qual è il grado dei monomi sullo scaffale con la stella?",
   "Qual è l'esponente nel risultato dell'operazione con la stella?"
@@ -380,7 +391,8 @@ const S = {
   sost:{l:null, b:null, h:null, n:null}, risposte:{p:"", A:"", C:""}, sbagliate1:new Set(), slotSbagliati:new Set(),
   posto2: MAG.casse.map(() => null), sbagliate2:new Set(), muletto:1, mulettoPrima:1,
   slot3: GRU.ops.map(() => null), sbagliate3:new Set(), gruAlzata:false,
-  rotelle:[0,0,0], libero:false, inizio:null, fine:null
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
 };
 const $ = s => document.querySelector(s);
 const annuncia = t => { $("#annuncio").textContent = t; };
@@ -752,7 +764,7 @@ function controlla3(){
 function disegna4(){
   const sez = $("#e4"), pronto = S.risolto.every(Boolean);
   if(S.libero){
-    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>Il cancello del cantiere è aperto: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>Hai ripassato formule e valore numerico, monomi simili, forma normale e grado, e le operazioni con i monomi.</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("letterale")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>Il cancello del cantiere è aperto: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai usato le lettere al posto dei numeri, hai sommato i monomi simili e li hai moltiplicati!" : `Hai ripassato formule e valore numerico, monomi simili, forma normale e grado, e le operazioni con i monomi.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("letterale")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
     $("#ricomincia").addEventListener("click", () => location.reload());
     $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("letterale"));
     return;
@@ -763,6 +775,7 @@ function disegna4(){
       <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
       <output aria-label="Cifra ${i+1}">${v}</output>
       <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri il cancello.")}</div>` : ""}
     ${pronto ? `<button class="btn" type="button" id="apri">Apri il cancello</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
     <p class="esito" id="esito3"></p></div></div>`;
   sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
@@ -771,7 +784,7 @@ function disegna4(){
   }));
   $("#apri")?.addEventListener("click", () => {
     if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
-    else { suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
   });
 }
 /* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
@@ -804,7 +817,69 @@ function risolvi(i){
   const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
   setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
 }
-function tutto(){ disegnaIndizi(); disegna1(); disegna2(); disegna3(); disegna4(); }
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", ROSSO_G = "#D7263D", BLU_G = "#2F6FDE", FONDO_G = "#FFF8E6";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const scrittaG = (x, y, s, size = 16, fill = INK_G, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${extra.includes("text-anchor") ? "" : ' text-anchor="middle"'} dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const quadroG = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+const formulaG = () => `${G.k}a ${G.segno > 0 ? "+" : "−"} ${G.c}`;
+/* il cartello del cantiere con la formula e il valore di a */
+function figCartelloG(){
+  return quadroG(280, 170, `Cartello del cantiere: la formula ${formulaG()}, con a uguale a ${G.a}`,
+    `<rect x="40" y="22" width="200" height="96" rx="10" fill="#FFD23F" stroke="${INK_G}" stroke-width="2.5"/><path d="M80 118V156M200 118V156" stroke="#6B4F2A" stroke-width="7"/>`
+    + scrittaG(140, 56, formulaG(), 30, INK_G, 'font-style="italic"') + scrittaG(140, 96, `con a = ${G.a}`, 20, ROSSO_G));
+}
+/* le mele a nelle due cassette */
+function figMeleG(){
+  const mela = (x, y) => `<circle cx="${x}" cy="${y}" r="15" fill="#E5534B" stroke="${INK_G}" stroke-width="1.6"/><path d="M${x} ${y - 15}q2 -7 7 -9" stroke="#3B7A2A" stroke-width="2.4" fill="none"/>` + scrittaG(x, y + 1, "a", 15, "#FFFFFF", 'font-style="italic"');
+  const cassa = (x0, n) => { const col = 3, righe = Math.ceil(n / col), w = col * 36 + 14, h = righe * 36 + 14;
+    return { w, h, s:`<rect x="${x0}" y="24" width="${w}" height="${h}" rx="8" fill="#E8C9A0" stroke="${INK_G}" stroke-width="2"/>` + Array.from({length:n}, (_, i) => mela(x0 + 25 + (i % col) * 36, 24 + 25 + Math.floor(i / col) * 36)).join("") }; };
+  const c1 = cassa(16, G.m1), c2 = cassa(16 + c1.w + 44, G.m2), h = Math.max(c1.h, c2.h) + 44;
+  return quadroG(16 + c1.w + 44 + c2.w + 16, h, `Due cassette di mele a: nella prima ${G.m1}, nella seconda ${G.m2}`,
+    c1.s + c2.s + scrittaG(16 + c1.w + 22, 24 + Math.max(c1.h, c2.h) / 2, "+", 30));
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("UNA LETTERA", "UNA FRECCIA", "UNA FRAZIONE"), s2 = Guidata.scelte("4 · L", "L + 4", "4 + 4"), s3 = Guidata.scelte("2x", "x + 2", "x²"), s4 = Guidata.vicini(G.val);
+    S.g[0].passi = [
+      {testo:"Quando non conosco un numero, al suo posto scrivo…", ...s1, aiuto:"Al posto del numero che non conosco scrivo una lettera, per esempio a o x."},
+      {testo:"Il quadrato ha 4 lati uguali, lunghi L. Il contorno (perimetro) è…", ...s2, aiuto:"Sono 4 lati lunghi L: L + L + L + L = 4 · L."},
+      {testo:"Il doppio di x si scrive…", ...s3, aiuto:"Il doppio è 2 volte: 2 · x, che si scrive 2x."},
+      {testo:"Metti il numero al posto della lettera e fai il conto. Quanto vale la formula del cartello?", figura:figCartelloG(), ...s4, aiuto:`Al posto di a metti ${G.a}: ${G.k} · ${G.a} ${G.segno > 0 ? "+" : "−"} ${G.c} = ${G.k * G.a} ${G.segno > 0 ? "+" : "−"} ${G.c}.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"Il container del capocantiere", intro:"Nel calcolo letterale le lettere prendono il posto dei numeri. Leggi e rispondi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figCartelloG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("COEFFICIENTE", "MONOMIO", "RISULTATO"), s2 = Guidata.scelte("3a e 5a", "3a e 3b"), s3 = Guidata.scelte("OPPOSTI", "UGUALI"), s4 = Guidata.vicini(G.m1 + G.m2, 1, n => n + "a");
+    S.g[1].passi = [
+      {testo:"5ab vuol dire 5 · a · b. Il numero davanti, 5, si chiama…", ...s1, aiuto:"Il numero davanti alle lettere è il coefficiente."},
+      {testo:"Due monomi con le stesse lettere sono simili. Quali sono simili?", ...s2, aiuto:"3a e 5a hanno la stessa lettera a: sono simili. 3a e 3b hanno lettere diverse."},
+      {testo:"2x e −2x hanno le stesse lettere e lo stesso numero, ma uno ha il meno. Sono…", ...s3, aiuto:"Stesso numero e segno diverso: sono opposti."},
+      {testo:"Si sommano solo i monomi simili, come mele con mele. Quanto fa?   " + G.m1 + "a + " + G.m2 + "a", figura:figMeleG(), ...s4, aiuto:`Conta tutte le mele: ${G.m1} + ${G.m2}. La lettera a resta uguale.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il magazzino dei monomi", intro:"Un monomio è un numero per delle lettere, come 5ab. Guarda e rispondi.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figMeleG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("a²", "2a"), s2 = Guidata.scelte("6a²", "5a", "6a"), s3 = Guidata.scelte("6ab", "5ab"), s4 = Guidata.vicini(G.p * G.q, 1, n => n + "ab");
+    S.g[2].passi = [
+      {testo:"a · a si scrive…", ...s1, aiuto:"a per a è a al quadrato: a²."},
+      {testo:"2a · 3a = ?   Moltiplico i numeri con i numeri e le lettere con le lettere.", ...s2, aiuto:"2 · 3 = 6 e a · a = a²: il risultato è 6a²."},
+      {testo:"3a · 2b = ?", ...s3, aiuto:"3 · 2 = 6 e a · b = ab: il risultato è 6ab. Nella moltiplicazione i numeri si moltiplicano, non si sommano."},
+      {testo:`Il quadro della gru chiede: ${G.p}a · ${G.q}b = ?`, ...s4, aiuto:`${G.p} · ${G.q} = ${G.p * G.q}, e le lettere a · b = ab.`}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Il quadro comandi della gru", intro:"Per moltiplicare i monomi: numeri con numeri, lettere con lettere.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:"", premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-aiuto]"); if(!b) return;
   const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
@@ -813,14 +888,20 @@ document.addEventListener("click", e => {
 
 
 /* segreti: toccare 3 volte il casco, toccare 3 volte il bancale dei sacchi, scrivere "monomio" sulla tastiera */
-const SEGRETI = 3;
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono il casco e il bancale: resta la parola segreta */
 const PAROLE_SEGRETE = [["monomio", () => segreto("monomio", "Monomio viene dal greco: \"mono\" = uno e \"nomos\" = parte. Un monomio è un'espressione fatta di una parte sola!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "Sei nel cantiere della nuova palestra e il cancello si chiude! Il lucchetto ha 3 numeri. Fai i 3 giochi con le lettere: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
 tutto();
 aggiornaSuoni();
 /* gli indizi dei segreti: scintillio e lente 🔍 */
 Segreti.imposta([
-  {id:"casco", dove:"#casco", indizio:"Il capocantiere ha lasciato qualcosa di giallo da mettere in testa. Toccalo 3 volte!"},
-  {id:"sacchi", dove:"#bancale", indizio:"Quanto peserà il bancale con i sacchi di cemento? Tocca 3 volte il bancale!"},
+  ...(GUIDATA ? [] : [
+    {id:"casco", dove:"#casco", indizio:"Il capocantiere ha lasciato qualcosa di giallo da mettere in testa. Toccalo 3 volte!"},
+    {id:"sacchi", dove:"#bancale", indizio:"Quanto peserà il bancale con i sacchi di cemento? Tocca 3 volte il bancale!"}]),
   {id:"monomio", indizio:"Un'espressione fatta di una parte sola, come 3a², si chiama… 7 lettere, comincia con la M. Scrivila!"}
 ]);
 </script>
