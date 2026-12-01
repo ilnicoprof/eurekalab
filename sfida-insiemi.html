@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sfida a sorpresa: insiemi e grafici</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su insiemi, tabelle e grafici (1ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Sfida a sorpresa · Insiemi, tabelle e grafici (1ª media) =====
+   Domande prese dagli appunti e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+
+/* due insiemi che si intersecano: A = pari fino a 8, B = multipli di 3 fino a 9 */
+const VENN = foglio(440, 250, "Diagramma di Eulero-Venn: A contiene 2, 4, 8 e 6; B contiene 3, 9 e 6; il 6 sta nella parte comune",
+  `<circle cx="170" cy="135" r="92" fill="#9FD0FF" fill-opacity=".55" stroke="${INK}" stroke-width="3"/>
+   <circle cx="275" cy="135" r="92" fill="#FFB8C6" fill-opacity=".55" stroke="${INK}" stroke-width="3"/>`
+  + scritta(110, 30, "A", 28) + scritta(335, 30, "B", 28)
+  + [["2", 115, 100], ["4", 105, 160], ["8", 150, 200], ["6", 222, 135], ["3", 320, 100], ["9", 330, 170]].map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${INK}"/>` + scritta(x + 18, y, n, 26)).join(""));
+/* B dentro A: i mesi di 30 giorni dentro i mesi dell'anno */
+const SOTTO = foglio(440, 250, "Diagramma: l'insieme B è disegnato tutto dentro l'insieme A",
+  `<ellipse cx="220" cy="130" rx="190" ry="100" fill="#C9B8FF" fill-opacity=".45" stroke="${INK}" stroke-width="3"/>
+   <ellipse cx="250" cy="140" rx="90" ry="52" fill="#8EDDB4" fill-opacity=".8" stroke="${INK}" stroke-width="3"/>` + scritta(70, 70, "A", 30) + scritta(250, 140, "B", 30));
+/* tabella delle frequenze: lo sport preferito */
+const TABELLA = foglio(420, 230, "Tabella: calcio 8, pallavolo 6, basket 5",
+  `<rect x="40" y="24" width="340" height="46" fill="#FFD966" stroke="${INK}" stroke-width="2.5"/>`
+  + scritta(140, 47, "SPORT", 22) + scritta(305, 47, "FREQUENZA", 22)
+  + [["CALCIO", 8], ["PALLAVOLO", 6], ["BASKET", 5]].map(([s, n], i) => `<rect x="40" y="${70 + i * 44}" width="340" height="44" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><path d="M230 ${70 + i * 44}v44" stroke="${INK}" stroke-width="2.5"/>` + scritta(135, 92 + i * 44, s, 22) + scritta(305, 92 + i * 44, n, 26)).join("")
+  + `<path d="M230 24v46" stroke="${INK}" stroke-width="2.5"/>`);
+/* ideogramma: una pizza vale 4 persone */
+const pizza = (x, y) => `<g transform="translate(${x} ${y})"><circle r="30" fill="#F2B33D" stroke="${INK}" stroke-width="3"/><circle r="23" fill="#E5534B"/><circle cx="-10" cy="-8" r="4.5" fill="#FFF3B0"/><circle cx="11" cy="-4" r="4.5" fill="#FFF3B0"/><circle cx="-3" cy="12" r="4.5" fill="#FFF3B0"/><circle cx="13" cy="12" r="3" fill="#2E7D32"/><circle cx="-14" cy="6" r="3" fill="#2E7D32"/><path d="M-30 0H30M-15-26L15 26M15-26L-15 26" stroke="#B5651D" stroke-width="2"/></g>`;
+const IDEO = foglio(440, 210, "Ideogramma: una pizza vale 4 persone; nella riga della classe ci sono 3 pizze",
+  pizza(60, 55) + scritta(195, 55, "= 4 persone", 26) + `<path d="M20 102h400" stroke="#C9D5E6" stroke-width="2"/>` + scritta(80, 155, "CLASSE", 22) + pizza(190, 155) + pizza(265, 155) + pizza(340, 155));
+/* diagramma a barre: il colore preferito */
+const BARRE = foglio(440, 280, "Diagramma a barre del colore preferito: rosso 8, blu 5, verde 3, giallo 6",
+  `<path d="M60 30V230H420" fill="none" stroke="${INK}" stroke-width="3"/>`
+  + [0, 2, 4, 6, 8].map(v => `<path d="M56 ${230 - v * 22}h364" stroke="#D9E4F2" stroke-width="1.5"/>` + scritta(36, 230 - v * 22, v, 22)).join("")
+  + [["ROSSO", 8, "#E5534B"], ["BLU", 5, "#2F6FDE"], ["VERDE", 3, "#22975A"], ["GIALLO", 6, "#FFD966"]].map(([n, v, c], i) => `<rect x="${85 + i * 85}" y="${230 - v * 22}" width="54" height="${v * 22}" fill="${c}" stroke="${INK}" stroke-width="2.5"/>` + scritta(112 + i * 85, 255, n, 19)).join(""));
+/* diagramma cartesiano: il peso del cucciolo */
+const PESI = [2, 3, 5, 6, 8];
+const CART = foglio(440, 312, "Diagramma cartesiano del peso del cucciolo: settimana 1 kg 2, settimana 2 kg 3, settimana 3 kg 5, settimana 4 kg 6, settimana 5 kg 8",
+  `<path d="M70 26V236H420" fill="none" stroke="${INK}" stroke-width="3"/>`
+  + [0, 2, 4, 6, 8].map(v => `<path d="M66 ${236 - v * 24}h354" stroke="#D9E4F2" stroke-width="1.5"/>` + scritta(46, 236 - v * 24, v, 22)).join("")
+  + [1, 2, 3, 4, 5].map(s => scritta(70 + s * 64, 257, s, 22)).join("")
+  + `<path d="M${PESI.map((p, i) => `${70 + (i + 1) * 64} ${236 - p * 24}`).join("L")}" fill="none" stroke="#2F6FDE" stroke-width="4"/>`
+  + PESI.map((p, i) => `<circle cx="${70 + (i + 1) * 64}" cy="${236 - p * 24}" r="7" fill="#FFD966" stroke="${INK}" stroke-width="2.5"/>`).join("")
+  + scritta(245, 290, "SETTIMANE", 19) + scritta(98, 22, "kg", 20));
+
+const SFIDA = {
+  id:"insiemi", titolo:"Insiemi, tabelle e grafici", classe:"1ª", materia:"Aritmetica",
+  domande:[
+    /* che cos'è un insieme */
+    {d:"«Le canzoni più belle» è un insieme? Perché?", r:"No: manca un criterio preciso, uguale per tutti (ognuno ha i suoi gusti)."},
+    {d:"«I mesi che hanno 30 giorni» è un insieme? Perché?", r:"Sì: tutti sanno chi è dentro (aprile, giugno, settembre, novembre)."},
+    {d:"Come si legge il simbolo ∈ ?", r:"«Appartiene a»", scelte:["appartiene a", "non appartiene a", "è uguale a"]},
+    {d:"A = lettere della parola «LUNA». La lettera f appartiene ad A? Scrivilo con il simbolo.", r:"No: f ∉ A (non appartiene)."},
+    {d:"Con che lettere si scrivono i nomi degli insiemi? E gli elementi?", r:"Insiemi con la lettera MAIUSCOLA, elementi con la minuscola."},
+    {d:"L'insieme dei numeri naturali è finito o infinito?", r:"Infinito: i numeri non finiscono mai.", scelte:["finito", "infinito", "vuoto"]},
+    {d:"Le note musicali formano un insieme finito o infinito? Quanti elementi ha?", r:"Finito: 7 elementi (do, re, mi, fa, sol, la, si)."},
+    {d:"Fai un esempio di insieme vuoto. Con quale simbolo si scrive?", r:"Si scrive ∅. Esempio: i gatti con le ali (vanno bene altri esempi senza elementi)."},
+    /* rappresentare */
+    {d:"Scrivi per elencazione l'insieme delle vocali.", r:"V = {a, e, i, o, u}"},
+    {d:"Scrivi per elencazione l'insieme delle lettere della parola «MAMMA».", r:"{m, a}: ogni elemento si scrive una volta sola."},
+    {d:"A = {x | x è un giorno della settimana}. Che modo di rappresentare un insieme è?", r:"Per proprietà caratteristica: scrivo la regola che dice chi sta dentro."},
+    {d:"Come si chiama il disegno con gli elementi dentro una linea chiusa?", r:"Diagramma di Eulero-Venn.", scelte:["istogramma", "diagramma di Eulero-Venn", "ideogramma"]},
+    {d:"Guarda il disegno: che relazione c'è tra B e A? Scrivila con il simbolo.", r:"B ⊂ A: B è un sottoinsieme di A (tutti gli elementi di B stanno anche in A).", fig:SOTTO},
+    {d:"I mesi di 30 giorni sono un sottoinsieme di quale insieme?", r:"Dei mesi dell'anno."},
+    /* intersezione e unione */
+    {d:"{1, 2, 3} ∩ {2, 3, 4} = ?", r:"{2, 3}: gli elementi in comune."},
+    {d:"{1, 2} ∪ {2, 3} = ?", r:"{1, 2, 3}: tutti gli elementi, presi una volta sola."},
+    {d:"Qual è la parola chiave dell'intersezione? E quella dell'unione?", r:"Intersezione: «e». Unione: «o»."},
+    {d:"Numeri pari ∩ numeri dispari = ?", r:"∅: non hanno elementi in comune, sono disgiunti."},
+    {d:"Come si chiamano due insiemi che non hanno nessun elemento in comune?", r:"Disgiunti.", scelte:["uguali", "disgiunti", "sottoinsiemi"]},
+    {d:"Guarda il diagramma: quali elementi ci sono in A ∩ B?", r:"Solo il 6.", fig:VENN},
+    {d:"Guarda il diagramma: scrivi A ∪ B per elencazione.", r:"A ∪ B = {2, 3, 4, 6, 8, 9}: 6 elementi, il 6 una volta sola.", fig:VENN},
+    {d:"{a, b, c} ∪ ∅ = ?", r:"{a, b, c}: l'insieme vuoto non aggiunge niente."},
+    {d:"{a, b, c} ∩ ∅ = ?", r:"∅: con l'insieme vuoto non c'è niente in comune."},
+    /* tabelle e grafici */
+    {d:"Come si chiama il numero di volte che compare un dato?", r:"Frequenza.", scelte:["frequenza", "media", "ordinata"]},
+    {d:"Guarda la tabella: quanti alunni hanno risposto in tutto?", r:"19 alunni (8 + 6 + 5).", fig:TABELLA},
+    {d:"Guarda la tabella: quale sport ha la frequenza più bassa?", r:"Il basket, con frequenza 5.", fig:TABELLA},
+    {d:"Nell'ideogramma una pizza vale 4 persone. Quante persone ci sono nella classe?", r:"12 persone (3 pizze × 4).", fig:IDEO},
+    {d:"Come si chiama il grafico in cui un disegno vale un numero?", r:"Ideogramma.", scelte:["ideogramma", "diagramma a barre", "diagramma cartesiano"]},
+    {d:"Guarda il diagramma a barre: qual è il colore più votato e quanti voti ha?", r:"Il rosso, con 8 voti.", fig:BARRE},
+    {d:"Guarda il diagramma a barre: quanti voti ha preso il blu? Quanti in più ne ha il giallo?", r:"Il blu 5 voti; il giallo ne ha 6, cioè 1 in più.", fig:BARRE},
+    {d:"Quale grafico uso per far vedere come cambia il peso di un cucciolo settimana per settimana?", r:"Il diagramma cartesiano.", scelte:["ideogramma", "diagramma cartesiano", "diagramma di Eulero-Venn"]},
+    {d:"Come si chiamano l'asse orizzontale e l'asse verticale?", r:"Orizzontale: asse delle ascisse. Verticale: asse delle ordinate."},
+    {d:"Guarda il grafico: in quale settimana il cucciolo pesava 5 kg?", r:"Nella settimana 3.", fig:CART},
+    {d:"Guarda il grafico: di quanti kg è cresciuto il cucciolo dalla settimana 1 alla settimana 5?", r:"Di 6 kg (da 2 kg a 8 kg).", fig:CART}
+  ]
+};
+</script>
+<script src="sfida.js?v=4000e5c3"></script>
+</body>
+</html>

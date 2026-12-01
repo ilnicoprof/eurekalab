@@ -7,6 +7,9 @@
    Un gioco senza materia è "generale": si vede sempre, con qualsiasi filtro.
 */
 const GIOCHI = [
+  {titolo:"La sfida a sorpresa", tipo:"sfida", materia:"aritmetica", classe:"1ª", capitolo:"Insiemi, tabelle e grafici",
+   descr:"Gioco a squadre per la LIM: scegliete un bigliettino, rispondete alle domande su insiemi, tabelle e grafici e affrontate i colpi di scena che fanno vincere, perdere o rubare punti.",
+   link:"sfida-insiemi.html"},
   {titolo:"Eureka Game Lite", tipo:"minigioco",
    descr:"Indovina la frase misteriosa di aritmetica, geometria, algebra o scienze, una lettera alla volta.",
    link:"eureka-solo.html"},
