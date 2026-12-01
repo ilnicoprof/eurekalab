@@ -260,7 +260,7 @@ dialog::backdrop{background:var(--veil)}
 
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="materiali.js?v=6c21fd1c"></script>
-<script src="giochi.js?v=ad8f39a7"></script>
+<script src="giochi.js?v=263e4613"></script>
 <script src="frasi.js?v=abf57d0f"></script>
 <script src="trofei.js?v=52810126"></script>
 <script>
@@ -290,7 +290,7 @@ const IC = {
 const TIPI_GIOCO = {
   minigioco: {nome:"Minigioco", icona:IC.gioco, esterno:false},
   escape:    {nome:"Escape room", icona:IC.lucchetto, esterno:false},
-  sfida:     {nome:"Sfida a squadre · LIM", icona:IC.coppa, esterno:false},
+  sfida:     {nome:"Gioco a squadre per la LIM", icona:IC.coppa, esterno:false},
   eureka:    {nome:"Eureka", icona:IC.lampadina, esterno:true}
 };
 const tipoGioco = g => TIPI_GIOCO[g.tipo] || {nome:"Link", icona:IC.freccia, esterno:true};
@@ -364,7 +364,8 @@ function cartaGioco(g, extra=""){
     <span class="vai">${t.esterno ? "Apri" : "Gioca"} ${IC.freccia}</span></a>`;
 }
 function disegnaGiochi(){
-  const tutti = GIOCHI.filter(g => g.tipo !== "escape"), res = filtraGiochi(tutti);
+  /* i ripassi a sorpresa (tipo "sfida") per ora stanno solo dentro la scheda del loro capitolo */
+  const tutti = GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida"), res = filtraGiochi(tutti);
   $("#giochi").innerHTML = res.length ? res.map(g => cartaGioco(g)).join("")
     : `<div class="vuoto" style="grid-column:1/-1">${tutti.length ? "Nessun gioco per questa scelta… per ora!" : "Presto qui troverai i giochi per ripassare!"}</div>`;
 }

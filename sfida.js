@@ -1,4 +1,4 @@
-/* ===== La sfida a sorpresa: gioco di ripasso a squadre da proiettare sulla LIM =====
+/* ===== Ripasso a sorpresa: gioco di ripasso a squadre da proiettare sulla LIM =====
    Motore comune a tutti i capitoli. La pagina del capitolo definisce prima di questo file:
      const SFIDA = {
        id:"insiemi",                      // nome breve: serve per salvare la partita nel browser
@@ -18,7 +18,7 @@
 (() => {
 "use strict";
 const DATI = window.SFIDA || (typeof SFIDA !== "undefined" ? SFIDA : null);
-if(!DATI){ document.body.textContent = "Mancano le domande della sfida."; return; }
+if(!DATI){ document.body.textContent = "Mancano le domande del ripasso."; return; }
 
 const U = 10;                       /* una risposta giusta vale 10 punti */
 const K_PARTITA = "eurekalab:sfida:" + DATI.id, K_IMPOST = "eurekalab:sfida:impostazioni", K_SUONI = "eurekalab:sfida:suoni";
@@ -338,8 +338,8 @@ function mostraImpostazioni(){
   const radio = (nome, val, testo, att) => `<label class="scelta-imp"><input type="radio" name="${nome}" value="${val}"${String(att) === String(val) ? " checked" : ""}><span>${testo}</span></label>`;
   radice().innerHTML = `<div class="imp">
     <a class="torna" href="index.html">← Eureka! Lab</a>
-    <div class="eyebrow"><span class="tag">${esc(DATI.materia)}</span>${esc(DATI.classe)} media · ${esc(DATI.titolo)} · sfida a squadre per la LIM</div>
-    <h1>la sfida <span class="hl">a sorpresa</span></h1>
+    <div class="eyebrow"><span class="tag">${esc(DATI.materia)}</span>${esc(DATI.classe)} media · ${esc(DATI.titolo)} · gioco a squadre per la LIM</div>
+    <h1>ripasso <span class="hl">a sorpresa</span></h1>
     <p class="lead">Ogni squadra a turno sceglie un bigliettino. Sotto c'è una domanda… oppure un colpo di scena che fa vincere, perdere o rubare punti! Vince la squadra con più punti quando i bigliettini sono finiti.</p>
     ${ripresa ? `<div class="riquadro" style="border-color:var(--accent);box-shadow:5px 5px 0 var(--accent)"><h2>C'è una partita in corso</h2>
       <p class="nota" style="font-size:1rem">${salvata.squadre.map((s, i) => `${esc(s.nome)} ${salvata.punti[i]}`).join(" · ")} — bigliettini aperti: ${salvata.aperte} su ${salvata.imp.caselle}</p>
@@ -352,7 +352,7 @@ function mostraImpostazioni(){
       <div class="campo"><span>Colpi di scena</span><div class="scelte-imp">${radio("poteri", "normale", "Sì, 1 su 4", imp.poteri)}${radio("poteri", "pochi", "Pochi, 1 su 6", imp.poteri)}${radio("poteri", "no", "No, solo domande", imp.poteri)}</div></div>
       <div class="campo"><span>Se la risposta è sbagliata</span><div class="scelte-imp">${radio("sbagliata", "rimbalzo", "Rimbalza alla squadra dopo (metà punti)", imp.sbagliata)}${radio("sbagliata", "zero", "Nessun punto", imp.sbagliata)}</div></div>
       <div class="campo"><span>Tempo per rispondere</span><div class="scelte-imp">${radio("timer", 0, "Senza tempo", imp.timer)}${radio("timer", 30, "30 secondi", imp.timer)}${radio("timer", 60, "60 secondi", imp.timer)}</div></div>
-      <div class="azioni"><button class="btn blu grande" type="submit">${ripresa ? "Nuova partita" : "Inizia la sfida"} ▶</button>
+      <div class="azioni"><button class="btn blu grande" type="submit">${ripresa ? "Nuova partita" : "Inizia il ripasso"} ▶</button>
         <span class="nota">Sulla LIM conviene lo schermo intero (tasto F).</span></div>
     </form>
     <div class="riquadro"><h2>Come si gioca</h2>
@@ -394,7 +394,7 @@ function mostraGioco(){
   const c = colonne(S.imp.caselle);
   radice().innerHTML = `<div class="gioco">
     <div class="testa">
-      <h1>${esc(DATI.titolo)}<small>La sfida a sorpresa · ${esc(DATI.classe)} media</small></h1>
+      <h1>${esc(DATI.titolo)}<small>Ripasso a sorpresa · ${esc(DATI.classe)} media</small></h1>
       <div class="strumenti">
         <button class="btn piccolo" type="button" id="b-annulla" title="Annulla l'ultima mossa (Z)">↶ Annulla</button>
         <button class="btn piccolo" type="button" id="b-correggi" aria-pressed="false" title="Correggi i punti a mano">± Punti</button>

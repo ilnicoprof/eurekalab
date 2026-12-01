@@ -1,13 +1,13 @@
 /* Giochi di ripasso del nicoprof (questo elenco si modifica a mano)
    Ogni gioco è una riga così:
-   {titolo:"…", tipo:"minigioco" oppure "eureka", materia:"aritmetica", classe:"1ª",
+   {titolo:"…", tipo:"minigioco" oppure "eureka" (oppure "sfida": il Ripasso a sorpresa, che compare solo nella scheda del capitolo), materia:"aritmetica", classe:"1ª",
     capitolo:"Le frazioni", descr:"…", link:"…"}
    capitolo: titolo esatto del capitolo, così il gioco compare anche dentro la sua scheda
    (per più capitoli: capitolo:["…", "…"])
    Un gioco senza materia è "generale": si vede sempre, con qualsiasi filtro.
 */
 const GIOCHI = [
-  {titolo:"La sfida a sorpresa", tipo:"sfida", materia:"aritmetica", classe:"1ª", capitolo:"Insiemi, tabelle e grafici",
+  {titolo:"Ripasso a sorpresa", tipo:"sfida", materia:"aritmetica", classe:"1ª", capitolo:"Insiemi, tabelle e grafici",
    descr:"Gioco a squadre per la LIM: scegliete un bigliettino, rispondete alle domande su insiemi, tabelle e grafici e affrontate i colpi di scena che fanno vincere, perdere o rubare punti.",
    link:"sfida-insiemi.html"},
   {titolo:"Eureka Game Lite", tipo:"minigioco",
