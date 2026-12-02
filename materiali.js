@@ -179,7 +179,7 @@ const CAPITOLI = [
    {
     "nome": "Appunti",
     "formato": "PDF",
-    "kb": 25456,
+    "kb": 5398,
     "link": "materiali/GEOMETRIA/1 - I segmenti/I segmenti - Appunti.pdf"
    },
    {
@@ -191,7 +191,7 @@ const CAPITOLI = [
    {
     "nome": "Slide",
     "formato": "PDF",
-    "kb": 3371,
+    "kb": 4477,
     "link": "materiali/GEOMETRIA/1 - I segmenti/I segmenti - Slides.pdf"
    }
   ],
