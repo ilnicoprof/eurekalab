@@ -156,6 +156,36 @@ h2{font-family:var(--f-display);font-weight:700;font-size:1.6rem;margin:0;text-w
 .giochi.prof .gioco b{font-size:1.5rem}
 .giochi.prof .gioco .ico{background:var(--card);color:var(--ink)}
 .vuoto{text-align:center;padding:36px 16px;font-family:var(--f-hand);font-size:1.4rem;color:var(--ink-soft)}
+/* la classe scelta e le schede della home */
+.mia-classe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mia-classe>span{font-family:var(--f-hand);font-size:1.2rem;color:var(--ink-soft)}
+.mia-classe .chip{font-size:1rem;padding:8px 16px}
+.benvenuto{margin-top:26px;display:grid;gap:16px;justify-items:center;text-align:center;padding:28px 18px;background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink)}
+.benvenuto h2{font-size:clamp(1.6rem,5vw,2.1rem)}
+.benvenuto p{margin:0;font-family:var(--f-hand);font-size:1.25rem;color:var(--ink-soft)}
+.scelte-classe{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.scelta{all:unset;box-sizing:border-box;cursor:pointer;width:130px;padding:16px 10px;display:grid;gap:2px;justify-items:center;border:2px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);font-family:var(--f-display);font-weight:800}
+.scelta b{font-size:2.6rem;line-height:1}
+.scelta span{font-size:1rem}
+.scelta:nth-child(1){background:var(--giallo);color:var(--giallo-ink)}
+.scelta:nth-child(2){background:var(--azzurro);color:var(--azzurro-ink)}
+.scelta:nth-child(3){background:var(--verde);color:var(--verde-ink)}
+.scelta:hover{transform:translateY(-3px);box-shadow:6px 7px 0 var(--ink)}
+.scelta:focus-visible,.link-tutto:focus-visible,.scheda-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.link-tutto{all:unset;cursor:pointer;font-weight:800;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.schede{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:8px;margin:22px 0 0;padding:10px 0;background:var(--paper);border-bottom:2px dashed var(--line);overflow-x:auto;scrollbar-width:none}
+.scheda-btn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-family:var(--f-display);font-weight:800;font-size:1.08rem}
+.scheda-btn svg{width:20px;height:20px}
+.scheda-btn .n{font-family:var(--f-body);font-size:.8rem;font-weight:800;background:var(--pill);border:1.5px solid var(--line);border-radius:999px;padding:0 8px}
+.scheda-btn[aria-selected="true"]{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--accent)}
+.scheda-btn[aria-selected="true"] .n{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.pannello>section:first-child .sec-head{margin-top:20px}
+@media (max-width:560px){
+  .schede{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .scheda-btn{justify-content:center;gap:5px;font-size:.92rem;padding:8px 4px;text-align:center;flex-wrap:wrap;row-gap:2px}
+  .scheda-btn svg{display:none}
+  .mia-classe .chip{font-size:.9rem;padding:6px 10px}
+  .scelta{width:96px}.scelta b{font-size:2.1rem}}
 footer{margin-top:48px;font-family:var(--f-hand);font-size:1.15rem;color:var(--ink-soft);text-align:center}
 
 dialog{width:min(680px,calc(100% - 24px));max-height:calc(100% - 32px);padding:0;border:2px solid var(--ink);border-radius:18px;
@@ -206,13 +236,26 @@ dialog::backdrop{background:var(--veil)}
     <!-- i pulsanti in alto a destra: qui se ne possono aggiungere altri -->
     <nav class="menu" aria-label="Sezioni speciali"><a class="bacheca-btn" href="bacheca.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/></svg>Bacheca dei trofei <span class="conta-trofei"></span></a><a class="bacheca-btn invalsi-btn" href="invalsi.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l3 3v15H5V3z"/><path d="M9 11l2 2 4-4M9 17h6"/></svg>Allenamento INVALSI</a></nav>
     </div>
-    <p class="sub">Appunti, mappe e slide di ogni capitolo. Scegli la materia e la tua classe!</p>
+    <p class="sub">Appunti, mappe e slide di ogni capitolo, escape room e giochi per ripassare.</p>
     <label class="search" for="cerca">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="cerca" type="search" placeholder="Cerca: frazioni, triangoli, equazioni…" aria-label="Cerca un capitolo">
     </label>
+    <div class="mia-classe" id="mia-classe" hidden><span>La mia classe:</span><div class="classi" id="classi" role="group" aria-label="La mia classe"></div></div>
   </header>
 
+  <!-- la prima volta: si sceglie la classe (il browser se la ricorda, solo su questo dispositivo) -->
+  <section class="benvenuto" id="benvenuto" aria-labelledby="t-benv" hidden>
+    <h2 id="t-benv">Scegli la tua classe</h2>
+    <p>Così ti faccio vedere solo i capitoli e i giochi che ti servono.</p>
+    <div class="scelte-classe" id="scelte-classe"></div>
+    <button class="link-tutto" type="button" data-c="tutte">Voglio vedere tutto</button>
+  </section>
+
+  <div id="contenuti">
+  <nav class="schede" id="schede" role="tablist" aria-label="Sezioni del sito"></nav>
+
+  <div class="pannello" id="p-capitoli" role="tabpanel">
   <section aria-labelledby="t-materie">
     <div class="sec-head"><h2 id="t-materie">Le materie</h2><span class="note">tocca una materia per filtrare</span></div>
     <div class="materie" id="materie"></div>
@@ -221,19 +264,23 @@ dialog::backdrop{background:var(--veil)}
   <section aria-labelledby="t-capitoli">
     <div class="sec-head">
       <h2 id="t-capitoli">Capitoli</h2>
-      <div class="classi" id="classi" role="group" aria-label="Filtra per classe"></div>
     </div>
     <div id="elenco" aria-live="polite"></div>
   </section>
+  </div>
+
+  <div class="pannello" id="p-escape" role="tabpanel" hidden>
 
   <section aria-labelledby="t-escape">
     <div class="sec-head"><h2 id="t-escape">Escape room</h2><a class="bacheca-btn" href="bacheca.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/></svg>Bacheca dei trofei <span class="conta-trofei"></span></a></div>
     <div class="esc-filtri">
-      <div class="classi" id="esc-classi" role="group" aria-label="Escape room: filtra per classe"></div>
       <div class="classi" id="esc-materie" role="group" aria-label="Escape room: filtra per materia"></div>
     </div>
     <div class="giochi escape" id="giochi-escape"></div>
   </section>
+  </div>
+
+  <div class="pannello" id="p-giochi" role="tabpanel" hidden>
 
   <section aria-labelledby="t-giochi">
     <div class="sec-head"><h2 id="t-giochi">Giochi di ripasso</h2><span class="note">ripassa giocando</span></div>
@@ -244,6 +291,8 @@ dialog::backdrop{background:var(--veil)}
     <div class="sec-head"><h2 id="t-prof">I giochi del prof</h2><span class="note">le sfide più grandi</span></div>
     <div class="giochi prof" id="giochi-prof"></div>
   </section>
+  </div>
+  </div>
 
   <footer>ilnicoprof · materiali per la scuola media</footer>
 </div>
@@ -303,7 +352,11 @@ const BLOCCHI = [
   {titolo:"Esercitazioni", icona:IC.matita, prende:() => true}
 ];
 
-const stato = {materia:null, classe:"tutte", q:""};
+/* la classe scelta resta salvata in questo browser; la scheda aperta resta finché la finestra è aperta */
+const K_CLASSE = "eurekalab:classe", K_SCHEDA = "eurekalab:scheda-home";
+const leggiK = (k, d = sessionStorage) => { try { return d.getItem(k); } catch { return null; } };
+const scriviK = (k, v, d = sessionStorage) => { try { d.setItem(k, v); } catch {} };
+const stato = {materia:null, classe:leggiK(K_CLASSE, localStorage) || "", q:"", scheda:leggiK(K_SCHEDA) || "capitoli"};
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -316,20 +369,34 @@ CAPITOLI.forEach(c => {
 
 function disegnaMaterie(){
   $("#materie").innerHTML = Object.entries(MATERIE).map(([k,m])=>{
-    const n = CAPITOLI.filter(x=>x.materia===k).length;
+    const n = CAPITOLI.filter(x=>x.materia===k && (!stato.classe || stato.classe==="tutte" || x.classe===stato.classe)).length;
     return `<button class="materia c-${m.colore}" data-k="${k}" aria-pressed="${stato.materia===k}">
       <svg viewBox="0 0 24 24" aria-hidden="true">${m.icona}</svg><b>${m.nome}</b><small>${n ? `${n} ${n===1?"capitolo":"capitoli"}` : "in arrivo"}</small></button>`;
   }).join("");
 }
 function disegnaClassi(){
-  $("#classi").innerHTML = ["tutte",...CLASSI].map(c=>
-    `<button class="chip" data-c="${c}" aria-pressed="${stato.classe===c}">${c==="tutte"?"Tutte le classi":"Classe "+c}</button>`).join("");
+  const scelta = !!stato.classe;
+  $("#benvenuto").hidden = scelta; $("#contenuti").hidden = !scelta; $("#mia-classe").hidden = !scelta;
+  $(".search").hidden = !scelta;
+  $("#scelte-classe").innerHTML = CLASSI.map(c => `<button class="scelta" type="button" data-c="${c}"><b>${c}</b><span>media</span></button>`).join("");
+  $("#classi").innerHTML = [...CLASSI,"tutte"].map(c=>
+    `<button class="chip" data-c="${c}" aria-pressed="${stato.classe===c}">${c==="tutte"?"Tutte":c+" media"}</button>`).join("");
+}
+/* le schede: una sezione per volta */
+const SCHEDE = [
+  {id:"capitoli", nome:"Capitoli", icona:() => IC.libro, conta:() => CAPITOLI.filter(c => stato.classe==="tutte" || c.classe===stato.classe).length},
+  {id:"escape", nome:"Escape room", icona:() => IC.lucchetto, conta:() => GIOCHI.filter(g => g.tipo==="escape" && (stato.classe==="tutte" || g.classe===stato.classe)).length},
+  {id:"giochi", nome:"Giochi", icona:() => IC.gioco, conta:() => filtraGiochi(GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione")).length + GIOCHI_PROF.length}
+];
+function disegnaSchede(){
+  $("#schede").innerHTML = SCHEDE.map(t => `<button class="scheda-btn" type="button" role="tab" id="tab-${t.id}" aria-controls="p-${t.id}" aria-selected="${stato.scheda===t.id}" data-tab="${t.id}">${t.icona()}${t.nome} <span class="n">${t.conta()}</span></button>`).join("");
+  SCHEDE.forEach(t => { const p = $("#p-"+t.id); p.hidden = stato.scheda !== t.id; p.setAttribute("aria-labelledby", "tab-"+t.id); });
 }
 function disegnaElenco(){
   const q = norm(stato.q.trim());
   const res = CAPITOLI
     .filter(c=>!stato.materia || c.materia===stato.materia)
-    .filter(c=>stato.classe==="tutte" || c.classe===stato.classe)
+    .filter(c=>!stato.classe || stato.classe==="tutte" || c.classe===stato.classe)
     .filter(c=>!q || norm(c.titolo+" "+MATERIE[c.materia].nome).includes(q));
   if(!res.length){ $("#elenco").innerHTML = `<div class="vuoto">Nessun capitolo trovato… prova un'altra parola o un'altra classe!</div>`; return; }
   const gruppi = [];
@@ -351,7 +418,7 @@ function filtraGiochi(lista){
   const q = norm(stato.q.trim());
   return lista
     .filter(g=>!g.materia || !stato.materia || g.materia===stato.materia)
-    .filter(g=>!g.materia || stato.classe==="tutte" || g.classe===stato.classe)
+    .filter(g=>!g.materia || !stato.classe || stato.classe==="tutte" || g.classe===stato.classe)
     .filter(g=>!q || norm(g.titolo+" "+g.descr+" "+[].concat(g.capitolo||[]).join(" ")+" "+(MATERIE[g.materia]?.nome||"")).includes(q))
     .sort((a,b)=>!!a.materia - !!b.materia);
 }
@@ -379,12 +446,11 @@ function disegnaFiltriEscape(){
   const tutte = GIOCHI.filter(g => g.tipo === "escape");
   const classi = CLASSI.filter(c => tutte.some(g => g.classe === c));
   const materie = Object.keys(MATERIE).filter(k => tutte.some(g => g.materia === k));
-  $("#esc-classi").innerHTML = ["tutte", ...classi].map(c =>
-    `<button class="chip" type="button" data-ec="${c}" aria-pressed="${statoEsc.classe===c}">${c==="tutte" ? "Tutte le classi" : c+" media"}</button>`).join("");
   $("#esc-materie").innerHTML = ["tutte", ...materie].map(k =>
     `<button class="chip" type="button" data-em="${k}" aria-pressed="${statoEsc.materia===k}"${k==="tutte" ? "" : ` style="--cm:var(--${MATERIE[k].colore})"`}>${k==="tutte" ? "Tutte le materie" : MATERIE[k].nome}</button>`).join("");
 }
 function disegnaEscape(){
+  statoEsc.classe = stato.classe || "tutte";
   disegnaFiltriEscape();
   const q = norm(stato.q.trim()), ordMat = Object.keys(MATERIE);
   const tutte = GIOCHI.filter(g => g.tipo === "escape");
@@ -423,7 +489,7 @@ function disegnaGiochiProf(){
       <span class="vai">Gioca ${IC.freccia}</span></a>`;
   }).join("") : `<div class="vuoto" style="grid-column:1/-1">${GIOCHI_PROF.length ? "Nessun gioco trovato con questa ricerca." : "Qui arriveranno i giochi più grandi del prof!"}</div>`;
 }
-function tutto(){disegnaMaterie();disegnaClassi();disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf()}
+function tutto(){disegnaMaterie();disegnaClassi();disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf();disegnaSchede()}
 
 const fileLink = (f, ico) => `<a class="file" href="${encodeURI(f.link)}" download target="_blank" rel="noopener">
   <span class="ico">${ico}</span><b>${esc(f.nome)}</b><small>${f.formato} · ${peso(f.kb)}</small></a>`;
@@ -467,10 +533,13 @@ $("#chiudi").addEventListener("click", chiudi);
 window.addEventListener("hashchange", () => { const id = location.hash.slice(1); id ? apri(id) : chiudi(); });
 
 $("#materie").addEventListener("click",e=>{const b=e.target.closest(".materia");if(!b)return;stato.materia=stato.materia===b.dataset.k?null:b.dataset.k;tutto()});
-$("#classi").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;stato.classe=b.dataset.c;tutto()});
-$("#esc-classi").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;statoEsc.classe=b.dataset.ec;disegnaEscape()});
+function scegliClasse(c){ stato.classe = c; scriviK(K_CLASSE, c, localStorage); tutto(); }
+$("#classi").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)scegliClasse(b.dataset.c)});
+$("#benvenuto").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;scegliClasse(b.dataset.c);$("#tab-"+stato.scheda)?.focus()});
+$("#schede").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;stato.scheda=b.dataset.tab;scriviK(K_SCHEDA,stato.scheda);disegnaSchede();b.focus()});
+$("#schede").addEventListener("keydown",e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const i=SCHEDE.findIndex(t=>t.id===stato.scheda),j=(i+(e.key==="ArrowRight"?1:-1)+SCHEDE.length)%SCHEDE.length;stato.scheda=SCHEDE[j].id;scriviK(K_SCHEDA,stato.scheda);disegnaSchede();$("#tab-"+stato.scheda).focus()});
 $("#esc-materie").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;statoEsc.materia=b.dataset.em;disegnaEscape()});
-$("#cerca").addEventListener("input",e=>{stato.q=e.target.value;disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf()});
+$("#cerca").addEventListener("input",e=>{stato.q=e.target.value;disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf();disegnaSchede()});
 $("#elenco").addEventListener("click",e=>{const b=e.target.closest(".cap");if(b)apri(b.dataset.id)});
 
 let tt;
