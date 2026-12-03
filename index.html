@@ -78,18 +78,24 @@ h2{font-family:var(--f-display);font-weight:700;font-size:1.6rem;margin:0;text-w
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:36px 0 14px}
 .sec-head .note{font-family:var(--f-hand);font-size:1.15rem;color:var(--ink-soft)}
 
-.materie{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
-.materia{all:unset;cursor:pointer;display:grid;gap:6px;padding:16px 14px 14px;border-radius:6px 6px 18px 6px;
-  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .15s ease,box-shadow .15s ease;position:relative}
-.materia:nth-child(odd){transform:rotate(-1.2deg)}
-.materia:nth-child(even){transform:rotate(1deg)}
-.materia:hover{transform:rotate(0) translateY(-3px);box-shadow:6px 7px 0 var(--ink)}
+.materie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-top:6px}
+/* post-it medi: icona a sinistra, nome e numero a destra, un pezzetto di nastro adesivo in alto */
+.materia{all:unset;box-sizing:border-box;cursor:pointer;position:relative;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 10px;
+  padding:18px 16px 16px;border-radius:4px 4px 18px 4px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease}
+.materia::before{content:"";position:absolute;top:-8px;left:50%;width:46px;height:14px;transform:translateX(-50%) rotate(-3deg);background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:2px}
+.materia:nth-child(odd){transform:rotate(-1.4deg)}
+.materia:nth-child(even){transform:rotate(1.2deg)}
+.materia:hover{transform:rotate(0) translateY(-3px);box-shadow:5px 6px 0 var(--ink)}
 .materia:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.materia[aria-pressed="true"]{transform:rotate(0) translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.materia[aria-pressed="true"]::after{content:"✓";position:absolute;top:8px;right:10px;font-weight:800;font-size:1.1rem}
-.materia svg{width:34px;height:34px}
-.materia b{font-family:var(--f-display);font-size:1.2rem;font-weight:700;line-height:1.1}
-.materia small{font-size:.85rem;font-weight:600;opacity:.85}
+.materia[aria-pressed="true"]{transform:rotate(0) translate(2px,2px) scale(1.03);box-shadow:1px 1px 0 var(--ink);outline:3px solid var(--ink);outline-offset:2px}
+.materia[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;font-weight:900;font-size:1rem}
+.materie.filtro .materia[aria-pressed="false"]{opacity:.5}
+.materia svg{grid-row:span 2;width:36px;height:36px}
+.materia b{font-family:var(--f-display);font-size:1.3rem;font-weight:700;line-height:1.1;min-width:0;overflow-wrap:anywhere}
+.materia small{font-size:.85rem;font-weight:700;opacity:.85}
+.filtro-materie{margin-top:16px;display:grid;gap:8px}
+.filtro-materie>span{font-family:var(--f-hand);font-size:1.2rem;color:var(--ink-soft)}
+@media (max-width:640px){.materie{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.materia{padding:12px 10px 10px;gap:0 8px}.materia svg{width:24px;height:24px}.materia b{font-size:1.02rem}}
 .c-giallo{background:var(--giallo);color:var(--giallo-ink)}
 .c-verde{background:var(--verde);color:var(--verde-ink)}
 .c-azzurro{background:var(--azzurro);color:var(--azzurro-ink)}
@@ -181,7 +187,7 @@ h2{font-family:var(--f-display);font-weight:700;font-size:1.6rem;margin:0;text-w
 .scheda-btn[aria-selected="true"] .n{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 .pannello>section:first-child .sec-head{margin-top:20px}
 @media (max-width:560px){
-  .schede{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .schede{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
   .scheda-btn{justify-content:center;gap:5px;font-size:.92rem;padding:8px 4px;text-align:center;flex-wrap:wrap;row-gap:2px}
   .scheda-btn svg{display:none}
   .mia-classe .chip{font-size:.9rem;padding:6px 10px}
@@ -253,13 +259,11 @@ dialog::backdrop{background:var(--veil)}
   </section>
 
   <div id="contenuti">
+  <div class="filtro-materie"><span id="t-materie">La materia: <small>(tocca di nuovo per vederle tutte)</small></span>
+    <div class="materie" id="materie" role="group" aria-labelledby="t-materie"></div></div>
   <nav class="schede" id="schede" role="tablist" aria-label="Sezioni del sito"></nav>
 
   <div class="pannello" id="p-capitoli" role="tabpanel">
-  <section aria-labelledby="t-materie">
-    <div class="sec-head"><h2 id="t-materie">Le materie</h2><span class="note">tocca una materia per filtrare</span></div>
-    <div class="materie" id="materie"></div>
-  </section>
 
   <section aria-labelledby="t-capitoli">
     <div class="sec-head">
@@ -273,9 +277,6 @@ dialog::backdrop{background:var(--veil)}
 
   <section aria-labelledby="t-escape">
     <div class="sec-head"><h2 id="t-escape">Escape room</h2><a class="bacheca-btn" href="bacheca.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/></svg>Bacheca dei trofei <span class="conta-trofei"></span></a></div>
-    <div class="esc-filtri">
-      <div class="classi" id="esc-materie" role="group" aria-label="Escape room: filtra per materia"></div>
-    </div>
     <div class="giochi escape" id="giochi-escape"></div>
   </section>
   </div>
@@ -367,11 +368,16 @@ CAPITOLI.forEach(c => {
   c.id = norm(`${c.materia}-${c.classe[0]}-${c.titolo}`).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 });
 
+/* i post-it delle materie: valgono per tutte e due le schede; il numero dipende dalla scheda aperta */
 function disegnaMaterie(){
+  const classeOk = x => !stato.classe || stato.classe==="tutte" || x.classe===stato.classe;
+  const esc = stato.scheda === "escape";
+  $("#materie").classList.toggle("filtro", !!stato.materia);
   $("#materie").innerHTML = Object.entries(MATERIE).map(([k,m])=>{
-    const n = CAPITOLI.filter(x=>x.materia===k && (!stato.classe || stato.classe==="tutte" || x.classe===stato.classe)).length;
+    const n = esc ? GIOCHI.filter(g => g.tipo==="escape" && g.materia===k && classeOk(g)).length : CAPITOLI.filter(x=>x.materia===k && classeOk(x)).length;
+    const conta = n ? `${n} ${esc ? (n===1 ? "escape room" : "escape room") : (n===1 ? "capitolo" : "capitoli")}` : "in arrivo";
     return `<button class="materia c-${m.colore}" data-k="${k}" aria-pressed="${stato.materia===k}">
-      <svg viewBox="0 0 24 24" aria-hidden="true">${m.icona}</svg><b>${m.nome}</b><small>${n ? `${n} ${n===1?"capitolo":"capitoli"}` : "in arrivo"}</small></button>`;
+      <svg viewBox="0 0 24 24" aria-hidden="true">${m.icona}</svg><b>${m.nome}</b><small>${conta}</small></button>`;
   }).join("");
 }
 function disegnaClassi(){
@@ -384,8 +390,8 @@ function disegnaClassi(){
 }
 /* le schede: una sezione per volta */
 const SCHEDE = [
-  {id:"capitoli", nome:"Capitoli", icona:() => IC.libro, conta:() => CAPITOLI.filter(c => stato.classe==="tutte" || c.classe===stato.classe).length},
-  {id:"escape", nome:"Escape room", icona:() => IC.lucchetto, conta:() => GIOCHI.filter(g => g.tipo==="escape" && (stato.classe==="tutte" || g.classe===stato.classe)).length},
+  {id:"capitoli", nome:"Capitoli", icona:() => IC.libro, conta:() => CAPITOLI.filter(c => (stato.classe==="tutte" || c.classe===stato.classe) && (!stato.materia || c.materia===stato.materia)).length},
+  {id:"escape", nome:"Escape room", icona:() => IC.lucchetto, conta:() => GIOCHI.filter(g => g.tipo==="escape" && (stato.classe==="tutte" || g.classe===stato.classe) && (!stato.materia || g.materia===stato.materia)).length},
   /* la scheda "Giochi" è tolta finché non ci sarà una vera sezione giochi (Eureka Game Lite resta dentro le schede dei capitoli).
      Per rimetterla basta questa riga:
   {id:"giochi", nome:"Giochi", icona:() => IC.gioco, conta:() => filtraGiochi(GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione")).length + GIOCHI_PROF.length} */
@@ -450,11 +456,9 @@ function disegnaFiltriEscape(){
   const tutte = GIOCHI.filter(g => g.tipo === "escape");
   const classi = CLASSI.filter(c => tutte.some(g => g.classe === c));
   const materie = Object.keys(MATERIE).filter(k => tutte.some(g => g.materia === k));
-  $("#esc-materie").innerHTML = ["tutte", ...materie].map(k =>
-    `<button class="chip" type="button" data-em="${k}" aria-pressed="${statoEsc.materia===k}"${k==="tutte" ? "" : ` style="--cm:var(--${MATERIE[k].colore})"`}>${k==="tutte" ? "Tutte le materie" : MATERIE[k].nome}</button>`).join("");
 }
 function disegnaEscape(){
-  statoEsc.classe = stato.classe || "tutte";
+  statoEsc.classe = stato.classe || "tutte"; statoEsc.materia = stato.materia || "tutte";
   disegnaFiltriEscape();
   const q = norm(stato.q.trim()), ordMat = Object.keys(MATERIE);
   const tutte = GIOCHI.filter(g => g.tipo === "escape");
@@ -540,9 +544,8 @@ $("#materie").addEventListener("click",e=>{const b=e.target.closest(".materia");
 function scegliClasse(c){ stato.classe = c; scriviK(K_CLASSE, c, localStorage); tutto(); }
 $("#classi").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)scegliClasse(b.dataset.c)});
 $("#benvenuto").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;scegliClasse(b.dataset.c);$("#tab-"+stato.scheda)?.focus()});
-$("#schede").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;stato.scheda=b.dataset.tab;scriviK(K_SCHEDA,stato.scheda);disegnaSchede();b.focus()});
-$("#schede").addEventListener("keydown",e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const i=SCHEDE.findIndex(t=>t.id===stato.scheda),j=(i+(e.key==="ArrowRight"?1:-1)+SCHEDE.length)%SCHEDE.length;stato.scheda=SCHEDE[j].id;scriviK(K_SCHEDA,stato.scheda);disegnaSchede();$("#tab-"+stato.scheda).focus()});
-$("#esc-materie").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;statoEsc.materia=b.dataset.em;disegnaEscape()});
+$("#schede").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;stato.scheda=b.dataset.tab;scriviK(K_SCHEDA,stato.scheda);disegnaSchede();disegnaMaterie();b.focus()});
+$("#schede").addEventListener("keydown",e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const i=SCHEDE.findIndex(t=>t.id===stato.scheda),j=(i+(e.key==="ArrowRight"?1:-1)+SCHEDE.length)%SCHEDE.length;stato.scheda=SCHEDE[j].id;scriviK(K_SCHEDA,stato.scheda);disegnaSchede();disegnaMaterie();$("#tab-"+stato.scheda).focus()});
 $("#cerca").addEventListener("input",e=>{stato.q=e.target.value;disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf();disegnaSchede()});
 $("#elenco").addEventListener("click",e=>{const b=e.target.closest(".cap");if(b)apri(b.dataset.id)});
 
