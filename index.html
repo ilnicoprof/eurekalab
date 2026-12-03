@@ -386,11 +386,15 @@ function disegnaClassi(){
 const SCHEDE = [
   {id:"capitoli", nome:"Capitoli", icona:() => IC.libro, conta:() => CAPITOLI.filter(c => stato.classe==="tutte" || c.classe===stato.classe).length},
   {id:"escape", nome:"Escape room", icona:() => IC.lucchetto, conta:() => GIOCHI.filter(g => g.tipo==="escape" && (stato.classe==="tutte" || g.classe===stato.classe)).length},
-  {id:"giochi", nome:"Giochi", icona:() => IC.gioco, conta:() => filtraGiochi(GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione")).length + GIOCHI_PROF.length}
+  /* la scheda "Giochi" è tolta finché non ci sarà una vera sezione giochi (Eureka Game Lite resta dentro le schede dei capitoli).
+     Per rimetterla basta questa riga:
+  {id:"giochi", nome:"Giochi", icona:() => IC.gioco, conta:() => filtraGiochi(GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione")).length + GIOCHI_PROF.length} */
 ];
+if(!SCHEDE.some(t => t.id === stato.scheda)) stato.scheda = "capitoli";
 function disegnaSchede(){
   $("#schede").innerHTML = SCHEDE.map(t => `<button class="scheda-btn" type="button" role="tab" id="tab-${t.id}" aria-controls="p-${t.id}" aria-selected="${stato.scheda===t.id}" data-tab="${t.id}">${t.icona()}${t.nome} <span class="n">${t.conta()}</span></button>`).join("");
   SCHEDE.forEach(t => { const p = $("#p-"+t.id); p.hidden = stato.scheda !== t.id; p.setAttribute("aria-labelledby", "tab-"+t.id); });
+  $("#p-giochi").hidden = !SCHEDE.some(t => t.id === "giochi") || stato.scheda !== "giochi";
 }
 function disegnaElenco(){
   const q = norm(stato.q.trim());
