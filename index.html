@@ -192,6 +192,26 @@ h2{font-family:var(--f-display);font-weight:700;font-size:1.6rem;margin:0;text-w
   .scheda-btn svg{display:none}
   .mia-classe .chip{font-size:.9rem;padding:6px 10px}
   .scelta{width:96px}.scelta b{font-size:2.1rem}}
+/* la scheda Allenati: una «stazione» per ogni tipo di attività */
+.stazioni{columns:300px 3;column-gap:20px}
+.stazioni>*{break-inside:avoid;margin-bottom:20px}
+.stazione{display:grid;gap:12px;background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:18px;box-shadow:4px 4px 0 var(--ink);min-width:0}
+.stazione .st-testa{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center}
+.stazione .st-ico{grid-row:span 2;width:48px;height:48px;border-radius:14px;border:2px solid var(--ink);display:grid;place-items:center;transform:rotate(-3deg)}
+.stazione .st-ico svg{width:26px;height:26px}
+.stazione h3{margin:0;font-family:var(--f-display);font-size:1.3rem;line-height:1.15}
+.stazione .st-per{font-family:var(--f-hand);font-size:1.1rem;color:var(--ink-soft)}
+.stazione>p{margin:0;color:var(--ink-soft);font-size:.95rem}
+.attivita{display:grid;gap:8px}
+.att{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--pill);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.att:hover{border-color:var(--ink)}
+.att:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.att .pallino{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}
+.att b{font-weight:800;line-height:1.2;min-width:0}
+.att small{display:block;font-size:.8rem;font-weight:600;color:var(--ink-soft)}
+.att svg{width:18px;height:18px;color:var(--accent)}
+.altri{all:unset;cursor:pointer;justify-self:start;font-weight:800;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.altri:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 footer{margin-top:48px;font-family:var(--f-hand);font-size:1.15rem;color:var(--ink-soft);text-align:center}
 
 dialog{width:min(680px,calc(100% - 24px));max-height:calc(100% - 32px);padding:0;border:2px solid var(--ink);border-radius:18px;
@@ -281,6 +301,13 @@ dialog::backdrop{background:var(--veil)}
   </section>
   </div>
 
+  <div class="pannello" id="p-allenati" role="tabpanel" hidden>
+  <section aria-labelledby="t-allenati">
+    <div class="sec-head"><h2 id="t-allenati">Allenati</h2><span class="note">tanti modi per ripassare</span></div>
+    <div class="stazioni" id="stazioni"></div>
+  </section>
+  </div>
+
   <div class="pannello" id="p-giochi" role="tabpanel" hidden>
 
   <section aria-labelledby="t-giochi">
@@ -336,6 +363,7 @@ const IC = {
   freccia: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   coppa: svg('<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/>'),
   fumetto: svg('<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>'),
+  invalsi: svg('<path d="M8 3h8l3 3v15H5V3z"/><path d="M9 11l2 2 4-4M9 17h6"/>'),
   lucchetto: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3M12 15v2"/>')
 };
 const TIPI_GIOCO = {
@@ -374,8 +402,11 @@ function disegnaMaterie(){
   const esc = stato.scheda === "escape";
   $("#materie").classList.toggle("filtro", !!stato.materia);
   $("#materie").innerHTML = Object.entries(MATERIE).map(([k,m])=>{
-    const n = esc ? GIOCHI.filter(g => g.tipo==="escape" && g.materia===k && classeOk(g)).length : CAPITOLI.filter(x=>x.materia===k && classeOk(x)).length;
-    const conta = n ? `${n} ${esc ? (n===1 ? "escape room" : "escape room") : (n===1 ? "capitolo" : "capitoli")}` : "in arrivo";
+    const all = stato.scheda === "allenati";
+    const n = esc ? GIOCHI.filter(g => g.tipo==="escape" && g.materia===k && classeOk(g)).length
+      : all ? (() => { const m = stato.materia; stato.materia = k; const x = attivitaAllenati().length; stato.materia = m; return x; })()
+      : CAPITOLI.filter(x=>x.materia===k && classeOk(x)).length;
+    const conta = n ? `${n} ${esc ? "escape room" : all ? (n===1 ? "allenamento" : "allenamenti") : (n===1 ? "capitolo" : "capitoli")}` : "in arrivo";
     return `<button class="materia c-${m.colore}" data-k="${k}" aria-pressed="${stato.materia===k}">
       <svg viewBox="0 0 24 24" aria-hidden="true">${m.icona}</svg><b>${m.nome}</b><small>${conta}</small></button>`;
   }).join("");
@@ -392,6 +423,7 @@ function disegnaClassi(){
 const SCHEDE = [
   {id:"capitoli", nome:"Capitoli", icona:() => IC.libro, conta:() => CAPITOLI.filter(c => (stato.classe==="tutte" || c.classe===stato.classe) && (!stato.materia || c.materia===stato.materia)).length},
   {id:"escape", nome:"Escape room", icona:() => IC.lucchetto, conta:() => GIOCHI.filter(g => g.tipo==="escape" && (stato.classe==="tutte" || g.classe===stato.classe) && (!stato.materia || g.materia===stato.materia)).length},
+  {id:"allenati", nome:"Allenati", icona:() => IC.lampadina, conta:() => attivitaAllenati().length},
   /* la scheda "Giochi" è tolta finché non ci sarà una vera sezione giochi (Eureka Game Lite resta dentro le schede dei capitoli).
      Per rimetterla basta questa riga:
   {id:"giochi", nome:"Giochi", icona:() => IC.gioco, conta:() => filtraGiochi(GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione")).length + GIOCHI_PROF.length} */
@@ -497,7 +529,56 @@ function disegnaGiochiProf(){
       <span class="vai">Gioca ${IC.freccia}</span></a>`;
   }).join("") : `<div class="vuoto" style="grid-column:1/-1">${GIOCHI_PROF.length ? "Nessun gioco trovato con questa ricerca." : "Qui arriveranno i giochi più grandi del prof!"}</div>`;
 }
-function tutto(){disegnaMaterie();disegnaClassi();disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf();disegnaSchede()}
+/* ===== Allenati: le attività per ripassare, divise in «stazioni» =====
+   Si riempie da solo: Allenamenti interrogazione e Ripassi a sorpresa da giochi.js, Eureka Game Lite dalle frasi di ogni capitolo,
+   l'INVALSI per la 3ª (i quesiti sono tutti di 3ª, matematica). */
+const MATEMATICA = ["aritmetica", "geometria", "algebra"];
+const STAZIONI = [
+  {id:"invalsi", nome:"Verso l'INVALSI", per:"matematica · 3ª media", icona:"invalsi", colore:"azzurro",
+   descr:"La prova come quella vera: scegli l'ambito e quanti quesiti, poi guarda la correzione."},
+  {id:"interrogazione", nome:"Preparati all'interrogazione", per:"scienze", icona:"fumetto", colore:"verde",
+   descr:"Quattro domande, la prima a piacere: rispondi a voce e spunta le parole chiave che hai detto."},
+  {id:"eureka", nome:"Ripassa giocando", per:"tutte le materie", icona:"gioco", colore:"giallo",
+   descr:"Eureka Game Lite: indovina la frase del capitolo, una lettera alla volta."},
+  {id:"sfida", nome:"In classe alla LIM", per:"a squadre", icona:"coppa", colore:"viola",
+   descr:"Ripasso a sorpresa: bigliettini, domande e colpi di scena per sfidarsi a squadre."}
+];
+function attivitaAllenati(){
+  const classeOk = x => !stato.classe || stato.classe==="tutte" || x.classe===stato.classe;
+  const materiaOk = x => !stato.materia || x.materia===stato.materia;
+  const q = norm(stato.q.trim());
+  const capDi = g => CAPITOLI.find(c => c.materia===g.materia && [].concat(g.capitolo||[]).includes(c.titolo));
+  const out = [];
+  if((stato.classe==="tutte" || stato.classe==="3ª") && (!stato.materia || MATEMATICA.includes(stato.materia)))
+    out.push({stazione:"invalsi", titolo:"Allenamento INVALSI", sotto:"matematica · 3ª media", materia:null, link:"invalsi.html"});
+  for(const tipo of ["interrogazione", "sfida"])
+    GIOCHI.filter(g => g.tipo===tipo && classeOk(g) && materiaOk(g)).forEach(g => {
+      const c = capDi(g);
+      out.push({stazione:tipo, titolo:[].concat(g.capitolo || g.titolo).join(" e "), sotto:`${MATERIE[g.materia]?.nome || ""} · ${g.classe}`, materia:g.materia, link:g.link});
+    });
+  CAPITOLI.filter(c => classeOk(c) && materiaOk(c)).forEach(c => {
+    const n = (typeof FRASI !== "undefined" ? FRASI : []).filter(f => f.materia===c.materia && norm(f.argomento)===norm(c.titolo)).length;
+    if(n) out.push({stazione:"eureka", titolo:c.titolo, sotto:`${MATERIE[c.materia].nome} · ${c.classe} · ${n} frasi`, materia:c.materia,
+      link:"eureka-solo.html#" + norm(c.materia+"-"+c.titolo).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")});
+  });
+  return out.filter(a => !q || norm(a.titolo+" "+a.sotto).includes(q));
+}
+const MAX_ATT = 4;   /* in ogni stazione si vedono le prime 4 attività, le altre con «Mostra gli altri» */
+function disegnaAllenati(){
+  const tutte = attivitaAllenati();
+  const html = STAZIONI.map(st => {
+    const att = tutte.filter(a => a.stazione===st.id);
+    if(!att.length) return "";
+    return `<section class="stazione" aria-labelledby="st-${st.id}">
+      <div class="st-testa"><span class="st-ico c-${st.colore}">${IC[st.icona]}</span><h3 id="st-${st.id}">${st.nome}</h3><span class="st-per">${st.per}</span></div>
+      <p>${st.descr}</p>
+      <div class="attivita">${att.map((a, i) => `<a class="att" href="${encodeURI(a.link)}"${i >= MAX_ATT ? " hidden" : ""}><span class="pallino ${a.materia ? "c-"+MATERIE[a.materia].colore : "c-azzurro"}"></span><span><b>${esc(a.titolo)}</b><small>${esc(a.sotto)}</small></span>${IC.freccia}</a>`).join("")}</div>
+      ${att.length > MAX_ATT ? `<button class="altri" type="button">Mostra gli altri ${att.length - MAX_ATT}</button>` : ""}
+    </section>`;
+  }).join("");
+  $("#stazioni").innerHTML = html || `<div class="vuoto" style="grid-column:1/-1">Per questa classe e questa materia non ci sono ancora allenamenti… arriveranno presto!</div>`;
+}
+function tutto(){disegnaMaterie();disegnaClassi();disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf();disegnaAllenati();disegnaSchede()}
 
 const fileLink = (f, ico) => `<a class="file" href="${encodeURI(f.link)}" download target="_blank" rel="noopener">
   <span class="ico">${ico}</span><b>${esc(f.nome)}</b><small>${f.formato} · ${peso(f.kb)}</small></a>`;
@@ -546,7 +627,8 @@ $("#classi").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b
 $("#benvenuto").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;scegliClasse(b.dataset.c);$("#tab-"+stato.scheda)?.focus()});
 $("#schede").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;stato.scheda=b.dataset.tab;scriviK(K_SCHEDA,stato.scheda);disegnaSchede();disegnaMaterie();b.focus()});
 $("#schede").addEventListener("keydown",e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const i=SCHEDE.findIndex(t=>t.id===stato.scheda),j=(i+(e.key==="ArrowRight"?1:-1)+SCHEDE.length)%SCHEDE.length;stato.scheda=SCHEDE[j].id;scriviK(K_SCHEDA,stato.scheda);disegnaSchede();disegnaMaterie();$("#tab-"+stato.scheda).focus()});
-$("#cerca").addEventListener("input",e=>{stato.q=e.target.value;disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf();disegnaSchede()});
+$("#stazioni").addEventListener("click",e=>{const b=e.target.closest(".altri");if(!b)return;b.closest(".stazione").querySelectorAll(".att[hidden]").forEach(x=>x.hidden=false);b.remove()});
+$("#cerca").addEventListener("input",e=>{stato.q=e.target.value;disegnaElenco();disegnaGiochi();disegnaEscape();disegnaGiochiProf();disegnaAllenati();disegnaSchede()});
 $("#elenco").addEventListener("click",e=>{const b=e.target.closest(".cap");if(b)apri(b.dataset.id)});
 
 let tt;
