@@ -260,7 +260,7 @@ dialog::backdrop{background:var(--veil)}
 
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="materiali.js?v=384bbe6d"></script>
-<script src="giochi.js?v=263e4613"></script>
+<script src="giochi.js?v=8b754493"></script>
 <script src="frasi.js?v=abf57d0f"></script>
 <script src="trofei.js?v=52810126"></script>
 <script>
@@ -285,12 +285,14 @@ const IC = {
   lampadina: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/>'),
   freccia: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   coppa: svg('<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/>'),
+  fumetto: svg('<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>'),
   lucchetto: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3M12 15v2"/>')
 };
 const TIPI_GIOCO = {
   minigioco: {nome:"Minigioco", icona:IC.gioco, esterno:false},
   escape:    {nome:"Escape room", icona:IC.lucchetto, esterno:false},
   sfida:     {nome:"Gioco a squadre per la LIM", icona:IC.coppa, esterno:false},
+  interrogazione: {nome:"Simulazione dell'interrogazione", icona:IC.fumetto, esterno:false},
   eureka:    {nome:"Eureka", icona:IC.lampadina, esterno:true}
 };
 const tipoGioco = g => TIPI_GIOCO[g.tipo] || {nome:"Link", icona:IC.freccia, esterno:true};
@@ -364,8 +366,8 @@ function cartaGioco(g, extra=""){
     <span class="vai">${t.esterno ? "Apri" : "Gioca"} ${IC.freccia}</span></a>`;
 }
 function disegnaGiochi(){
-  /* i ripassi a sorpresa (tipo "sfida") per ora stanno solo dentro la scheda del loro capitolo */
-  const tutti = GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida"), res = filtraGiochi(tutti);
+  /* i ripassi a sorpresa (tipo "sfida") e gli allenamenti interrogazione per ora stanno solo dentro la scheda del loro capitolo */
+  const tutti = GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione"), res = filtraGiochi(tutti);
   $("#giochi").innerHTML = res.length ? res.map(g => cartaGioco(g)).join("")
     : `<div class="vuoto" style="grid-column:1/-1">${tutti.length ? "Nessun gioco per questa scelta… per ora!" : "Presto qui troverai i giochi per ripassare!"}</div>`;
 }

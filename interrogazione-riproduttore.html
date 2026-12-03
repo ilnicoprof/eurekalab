@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Allenamento interrogazione: apparato riproduttore</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Simulazione dell'interrogazione di scienze sull'apparato riproduttore (3ª media): 4 domande, la prima a piacere, risposta a voce e parole chiave da spuntare.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="interrogazione"></main>
+<script>
+/* ===== Allenamento interrogazione · Apparato riproduttore (3ª media) =====
+   Domande e parole chiave prese dagli appunti e dalle slide del capitolo.
+   Parole con * davanti = essenziali (valgono doppio, restano anche nella modalità guidata).
+   trappola = una frase sbagliata messa in mezzo alle parole chiave; correzione = che cosa è giusto. */
+const INTERROGAZIONE = {
+  id:"riproduttore", titolo:"Apparato riproduttore", classe:"3ª", materia:"Scienze",
+  argomenti:[
+    {titolo:"I gameti",
+     piacere:["*i gameti sono le cellule sessuali", "*spermatozoo: gamete maschile", "*ovocita: gamete femminile",
+              "lo spermatozoo si forma nei testicoli", "l'ovocita matura nelle ovaie", "*testa, collo e coda",
+              "*dalla pubertà matura un ovocita al mese: ovulazione", "spermatozoo: circa 3 giorni · ovocita: circa 1 giorno",
+              "l'ovocita è la cellula più grande del corpo"],
+     trappola:"gli ovociti si formano ogni mese, da zero", correzione:"Gli ovociti ci sono già dalla nascita: dalla pubertà ne matura uno al mese.",
+     r:"I gameti sono le cellule sessuali: lo spermatozoo è il gamete maschile e si forma nei testicoli, l'ovocita è il gamete femminile e matura nelle ovaie. Lo spermatozoo è piccolissimo e ha testa (con il DNA), collo (con i mitocondri) e coda per nuotare; nel corpo femminile vive circa 3 giorni. L'ovocita è la cellula più grande del corpo: dalla pubertà ne matura uno al mese (ovulazione) e, se non incontra uno spermatozoo, vive circa un giorno.",
+     domande:[
+      {d:"Che cosa sono i gameti? Quali differenze ci sono tra spermatozoo e ovocita?",
+       chiavi:["*cellule sessuali", "*spermatozoo: maschile", "*ovocita: femminile", "lo spermatozoo è piccolo e si muove da solo",
+               "l'ovocita è grande e pieno di sostanze nutritive", "spermatozoi prodotti in continuazione, ovocita uno al mese"],
+       trappola:"lo spermatozoo è il gamete femminile", correzione:"Lo spermatozoo è il gamete maschile, l'ovocita quello femminile.",
+       aiuto:"Parti da «gameti = cellule…». Poi confrontali: chi è più grande? Chi si muove?",
+       r:"I gameti sono le cellule sessuali. Lo spermatozoo è il gamete maschile: è piccolo, si muove da solo e viene prodotto in continuazione. L'ovocita è il gamete femminile: è grande, pieno di sostanze nutritive, e ne matura uno al mese."},
+      {d:"Com'è fatto lo spermatozoo? A che cosa serve ogni sua parte?",
+       chiavi:["*testa con il DNA", "una «cuffia» di enzimi sulla testa", "*collo con i mitocondri", "i mitocondri danno l'energia",
+               "*coda per nuotare", "*si forma nei testicoli", "vive circa 3 giorni nel corpo femminile"],
+       trappola:"la coda contiene il DNA", correzione:"Il DNA è nella testa; la coda serve a nuotare.",
+       aiuto:"È diviso in tre parti, dall'alto in basso. Per ognuna: che cosa contiene?",
+       r:"Lo spermatozoo è una cellula fatta per nuotare. Ha la testa, con il DNA e una «cuffia» di enzimi; il collo, con i mitocondri che danno l'energia; la coda, che batte e lo fa nuotare. Si forma nei testicoli e nel corpo femminile vive circa 3 giorni."},
+      {d:"Parlami dell'ovocita: dove si trova, quando matura e quanto vive?",
+       chiavi:["*gamete femminile", "*nelle ovaie", "ci sono già dalla nascita", "*dalla pubertà ne matura uno al mese",
+               "*ovulazione", "vive circa un giorno", "è la cellula più grande del corpo"],
+       trappola:"l'ovocita vive circa un mese", correzione:"Se non incontra uno spermatozoo, l'ovocita vive circa un giorno.",
+       aiuto:"Dove sono conservati? Ogni quanto ne matura uno? Come si chiama quel momento?",
+       r:"L'ovocita è il gamete femminile. Gli ovociti ci sono già dalla nascita, immaturi, conservati nelle ovaie. Dalla pubertà ne matura uno al mese: è l'ovulazione. Se non incontra uno spermatozoo vive circa un giorno. È la cellula più grande del corpo umano."}
+     ]},
+
+    {titolo:"L'apparato maschile",
+     piacere:["*testicoli", "*epididimi", "*dotti deferenti", "*vescicole seminali e prostata", "organi esterni: pene e scroto",
+              "*produce spermatozoi e testosterone", "*il viaggio: testicoli → epididimo → dotti → uretra",
+              "*sperma = spermatozoi + liquido seminale", "esce dall'uretra"],
+     trappola:"gli spermatozoi maturano nell'utero", correzione:"Gli spermatozoi maturano nell'epididimo.",
+     r:"L'apparato maschile ha organi esterni (pene e scroto) e interni: testicoli, epididimi, dotti deferenti, vescicole seminali e prostata. Produce gli spermatozoi e il testosterone. Gli spermatozoi si formano nei testicoli, maturano nell'epididimo, viaggiano nei dotti deferenti; vescicole seminali e prostata aggiungono il liquido seminale. Spermatozoi e liquido insieme formano lo sperma, che esce dall'uretra.",
+     domande:[
+      {d:"Quali sono gli organi dell'apparato riproduttore maschile? Che cosa produce?",
+       chiavi:["organi esterni: pene e scroto", "*testicoli", "*epididimi", "*dotti deferenti", "*vescicole seminali e prostata",
+               "*produce gli spermatozoi", "produce il testosterone"],
+       trappola:"le ovaie", correzione:"Le ovaie fanno parte dell'apparato femminile.",
+       aiuto:"Dividi in organi esterni e interni. Poi di' che cosa produce.",
+       r:"L'apparato maschile ha organi esterni, pene e scroto, e interni: testicoli, epididimi, dotti deferenti, vescicole seminali e prostata. Produce spermatozoi e testosterone."},
+      {d:"Racconta il viaggio degli spermatozoi, dalla produzione all'uscita.",
+       chiavi:["*si formano nei testicoli", "*maturano nell'epididimo", "*viaggiano nei dotti deferenti",
+               "*vescicole seminali e prostata aggiungono il liquido", "*escono dall'uretra", "le tappe nell'ordine giusto"],
+       trappola:"escono attraverso l'uretere", correzione:"Gli spermatozoi escono dall'uretra; l'uretere porta l'urina dal rene alla vescica.",
+       aiuto:"Sono 5 tappe: si formano… maturano… viaggiano… si aggiunge il liquido… escono.",
+       r:"Gli spermatozoi si formano nei testicoli, maturano nell'epididimo e viaggiano nei dotti deferenti. Le vescicole seminali e la prostata aggiungono il liquido seminale. Alla fine escono dall'uretra."},
+      {d:"Che cos'è lo sperma? Da dove viene il liquido seminale?",
+       chiavi:["*spermatozoi + liquido seminale", "*vescicole seminali", "*prostata", "*esce dall'uretra", "con l'eiaculazione"],
+       trappola:"il liquido seminale lo producono i testicoli", correzione:"Il liquido seminale viene dalle vescicole seminali e dalla prostata.",
+       aiuto:"Lo sperma è fatto di due cose. Chi produce la seconda?",
+       r:"Lo sperma è formato da spermatozoi e liquido seminale. Il liquido viene dalle vescicole seminali e dalla prostata. Lo sperma esce dall'uretra con l'eiaculazione."}
+     ]},
+
+    {titolo:"L'apparato femminile",
+     piacere:["organi esterni: la vulva", "*vagina: canale elastico", "*utero: muscolo cavo", "*endometrio riveste l'utero",
+              "*tube di Falloppio uniscono utero e ovaie", "*ovaie", "*le ovaie producono ovociti", "*estrogeni e progesterone",
+              "la fecondazione avviene nella tuba"],
+     trappola:"le tube di Falloppio collegano l'utero alla vagina", correzione:"Le tube di Falloppio uniscono l'utero alle ovaie.",
+     r:"L'apparato femminile ha organi esterni (la vulva) e interni: vagina, utero, tube di Falloppio e ovaie. La vagina è un canale elastico; l'utero è un muscolo cavo foderato dall'endometrio, dove cresce il bambino; le tube di Falloppio uniscono l'utero alle ovaie e lì avviene la fecondazione. Le ovaie producono ovociti, estrogeni e progesterone.",
+     domande:[
+      {d:"Quali sono gli organi dell'apparato riproduttore femminile? Come sono collegati?",
+       chiavi:["organi esterni: la vulva", "*vagina", "*utero", "*tube di Falloppio", "*ovaie", "*le tube uniscono utero e ovaie"],
+       trappola:"i testicoli", correzione:"I testicoli fanno parte dell'apparato maschile.",
+       aiuto:"Parti dall'esterno e sali: vagina, poi… fino alle ovaie.",
+       r:"L'apparato femminile ha la vulva all'esterno e, all'interno, vagina, utero, tube di Falloppio e ovaie. La vagina porta all'utero; le tube di Falloppio uniscono l'utero alle ovaie."},
+      {d:"Che cos'è l'utero? Com'è fatto all'interno e a che cosa serve?",
+       chiavi:["*muscolo cavo", "*l'endometrio riveste l'interno", "*qui cresce il bambino", "l'endometrio si prepara ogni mese",
+               "nel parto si contrae", "il collo dell'utero si chiama cervice"],
+       trappola:"l'endometrio riveste l'esterno dell'utero", correzione:"L'endometrio riveste l'interno dell'utero.",
+       aiuto:"Di che tessuto è fatto? Come si chiama il suo «rivestimento»? Chi ospita?",
+       r:"L'utero è un muscolo cavo. All'interno è foderato dall'endometrio, che ogni mese si prepara ad accogliere un embrione. Nell'utero cresce il bambino e durante il parto l'utero si contrae. La sua parte bassa, il collo, si chiama cervice."},
+      {d:"Che cosa fanno le ovaie?",
+       chiavi:["*conservano e fanno maturare gli ovociti", "*un ovocita al mese: ovulazione", "*producono estrogeni",
+               "*producono progesterone", "gli ovociti ci sono dalla nascita"],
+       trappola:"producono il testosterone", correzione:"Il testosterone è prodotto dai testicoli; le ovaie producono estrogeni e progesterone.",
+       aiuto:"Le ovaie fanno due lavori: uno con le cellule, uno con gli ormoni.",
+       r:"Le ovaie conservano gli ovociti, che ci sono già dalla nascita, e dalla pubertà ne fanno maturare uno al mese: l'ovulazione. Producono anche gli ormoni estrogeni e progesterone."}
+     ]},
+
+    {titolo:"Il ciclo ovarico e mestruale",
+     piacere:["*due cicli insieme: nelle ovaie e nell'utero", "*dura circa 28 giorni", "mestruazione: giorni 1-6",
+              "fase pre-ovulatoria: il follicolo matura", "*ovulazione a metà ciclo (giorni 13-15)", "fase più fertile",
+              "dopo l'ovulazione si forma il corpo luteo", "*senza fecondazione l'endometrio si sfalda: mestruazione",
+              "*menarca: la prima mestruazione, tra 10 e 15 anni"],
+     trappola:"il ciclo dura sempre esattamente 28 giorni", correzione:"Il ciclo dura circa 28 giorni: può essere un po' più corto o più lungo.",
+     r:"Ogni mese avvengono due cicli insieme, di circa 28 giorni: il ciclo ovarico, nelle ovaie, in cui matura e viene rilasciata una cellula uovo, e il ciclo mestruale, nell'utero, in cui l'endometrio si prepara ad accogliere un embrione. A metà ciclo, nei giorni 13-15, c'è l'ovulazione: è la fase più fertile. Se non c'è fecondazione l'endometrio si sfalda ed esce con un po' di sangue: è la mestruazione. La prima si chiama menarca e arriva di solito tra i 10 e i 15 anni.",
+     domande:[
+      {d:"Che cosa sono il ciclo ovarico e il ciclo mestruale?",
+       chiavi:["*sono due cicli che avvengono insieme", "*ciclo ovarico: nelle ovaie", "*matura una cellula uovo",
+               "*ciclo mestruale: nell'utero", "l'endometrio si prepara ad accogliere un embrione", "*durano circa 28 giorni"],
+       trappola:"il ciclo mestruale avviene nelle ovaie", correzione:"Il ciclo mestruale avviene nell'utero; nelle ovaie c'è il ciclo ovarico.",
+       aiuto:"Sono due: dove avviene ognuno? Che cosa succede lì? Quanto durano?",
+       r:"Sono due cicli che avvengono insieme e durano circa 28 giorni. Il ciclo ovarico avviene nelle ovaie: ogni mese matura e viene rilasciata una cellula uovo. Il ciclo mestruale avviene nell'utero: l'endometrio si prepara ad accogliere un embrione."},
+      {d:"Descrivi le fasi del ciclo di 28 giorni.",
+       chiavi:["*giorni 1-6: mestruazione", "giorni 7-12: il follicolo matura", "l'endometrio si ispessisce",
+               "*giorni 13-15: ovulazione", "è la fase più fertile", "*giorni 16-28: si forma il corpo luteo"],
+       trappola:"l'ovulazione avviene il primo giorno del ciclo", correzione:"Il primo giorno inizia la mestruazione; l'ovulazione è a metà ciclo, giorni 13-15.",
+       aiuto:"Le fasi sono quattro. Parti dal giorno 1: che cosa succede all'endometrio?",
+       r:"Nei giorni 1-6 c'è la mestruazione: l'endometrio si sfalda. Nei giorni 7-12 il follicolo matura e l'endometrio si ispessisce. Nei giorni 13-15 c'è l'ovulazione: la cellula uovo esce, è la fase più fertile. Nei giorni 16-28 si forma il corpo luteo."},
+      {d:"Che cos'è l'ovulazione? E la mestruazione?",
+       chiavi:["*la cellula uovo esce dall'ovaia", "*a metà ciclo", "è la fase più fertile",
+               "*senza fecondazione l'endometrio si sfalda", "*esce con un po' di sangue", "dura 4-5 giorni",
+               "*menarca: la prima mestruazione"],
+       trappola:"in gravidanza le mestruazioni continuano ogni mese", correzione:"In gravidanza non ci sono mestruazioni: l'endometrio serve all'embrione.",
+       aiuto:"Ovulazione: chi esce, da dove, quando? Mestruazione: che cosa si stacca e perché?",
+       r:"L'ovulazione è l'uscita della cellula uovo dall'ovaia, a metà ciclo: è la fase più fertile. La mestruazione avviene se non c'è fecondazione: l'endometrio si sfalda ed esce con un po' di sangue, per 4-5 giorni. La prima mestruazione si chiama menarca."},
+      {d:"Dopo l'ovulazione ci sono due strade: che cosa succede se c'è la fecondazione e se non c'è?",
+       chiavi:["*senza fecondazione il corpo luteo degenera", "*gli ormoni calano", "*l'endometrio si sfalda: mestruazione",
+               "*con la fecondazione il corpo luteo continua a lavorare", "*l'endometrio accoglie l'embrione",
+               "niente ovulazione e mestruazioni: gravidanza"],
+       trappola:"con la fecondazione l'endometrio si sfalda subito", correzione:"Con la fecondazione l'endometrio resta e accoglie l'embrione.",
+       aiuto:"Pensa al corpo luteo e agli ormoni: in un caso continuano, nell'altro…",
+       r:"Se non c'è fecondazione il corpo luteo degenera, gli ormoni calano e l'endometrio si sfalda: è la mestruazione. Se c'è la fecondazione il corpo luteo continua a lavorare, l'endometrio resta e accoglie l'embrione: non ci sono più ovulazione e mestruazioni, inizia la gravidanza."}
+     ]},
+
+    {titolo:"Gli ormoni del ciclo",
+     piacere:["*l'ipofisi è una ghiandola sotto l'encefalo", "*ipofisi: FSH e LH", "*FSH fa crescere il follicolo",
+              "*LH provoca l'ovulazione", "*ovaie: estrogeni e progesterone", "*gli estrogeni ispessiscono l'endometrio",
+              "*il progesterone mantiene l'endometrio", "quando il progesterone cala inizia la mestruazione",
+              "sistema nervoso e ormoni lavorano in squadra"],
+     trappola:"l'FSH lo producono le ovaie", correzione:"FSH e LH li produce l'ipofisi; le ovaie producono estrogeni e progesterone.",
+     r:"Il ciclo è comandato dagli ormoni. L'ipofisi, una piccola ghiandola sotto l'encefalo, produce l'FSH, che fa crescere il follicolo, e l'LH, che provoca l'ovulazione. Le ovaie producono gli estrogeni, che ispessiscono l'endometrio, e il progesterone, che lo mantiene. Quando il progesterone cala inizia la mestruazione. Sistema nervoso e ormoni lavorano in squadra.",
+     domande:[
+      {d:"Quali ormoni comandano il ciclo? Chi li produce?",
+       chiavi:["*l'ipofisi produce FSH e LH", "l'ipofisi è sotto l'encefalo", "*le ovaie producono estrogeni e progesterone",
+               "sistema nervoso e ormoni lavorano in squadra"],
+       trappola:"gli ormoni del ciclo li produce l'utero", correzione:"Li producono l'ipofisi (FSH e LH) e le ovaie (estrogeni e progesterone).",
+       aiuto:"Sono due «fabbriche»: una nella testa, una nell'addome.",
+       r:"Il ciclo è comandato da quattro ormoni. L'ipofisi, una piccola ghiandola sotto l'encefalo, produce FSH e LH. Le ovaie producono estrogeni e progesterone. Così sistema nervoso e ormoni lavorano in squadra."},
+      {d:"Che cosa fanno l'FSH e l'LH?",
+       chiavi:["*li produce l'ipofisi", "*l'FSH fa crescere il follicolo", "*l'LH provoca l'ovulazione", "un picco di LH fa uscire la cellula uovo"],
+       trappola:"l'LH fa sfaldare l'endometrio", correzione:"L'LH provoca l'ovulazione; l'endometrio si sfalda quando cala il progesterone.",
+       aiuto:"Uno lavora prima dell'ovulazione (fa crescere…), l'altro la provoca.",
+       r:"FSH e LH sono prodotti dall'ipofisi. L'FSH fa crescere il follicolo nell'ovaia; l'LH provoca l'ovulazione: quando arriva il suo picco, la cellula uovo esce."},
+      {d:"Che cosa fanno gli estrogeni e il progesterone?",
+       chiavi:["*li producono le ovaie", "*gli estrogeni ispessiscono l'endometrio", "*il progesterone mantiene l'endometrio",
+               "*quando il progesterone cala inizia la mestruazione"],
+       trappola:"il progesterone fa sfaldare l'endometrio", correzione:"Il progesterone mantiene l'endometrio: è quando cala che inizia la mestruazione.",
+       aiuto:"Tutti e due agiscono sull'endometrio: uno lo fa crescere, l'altro…",
+       r:"Estrogeni e progesterone sono prodotti dalle ovaie. Gli estrogeni ispessiscono l'endometrio, il progesterone lo mantiene. Quando il progesterone cala, l'endometrio si sfalda e inizia la mestruazione."}
+     ]},
+
+    {titolo:"Dallo zigote al feto",
+     piacere:["*fecondazione nella tuba di Falloppio", "*entra un solo spermatozoo", "*zigote: la prima cellula",
+              "il DNA di tutti e due i genitori", "*morula", "*blastocisti: circa 200 cellule",
+              "*si impianta nell'endometrio", "*embrione fino all'8ª settimana", "*feto dalla 9ª settimana",
+              "all'8ª settimana il cuore batte già"],
+     trappola:"la fecondazione avviene nell'utero", correzione:"La fecondazione avviene nella tuba di Falloppio.",
+     r:"La fecondazione avviene nella tuba di Falloppio: un solo spermatozoo entra nell'ovocita e nasce lo zigote, la prima cellula, con il DNA di tutti e due i genitori. Nella prima settimana lo zigote si divide e diventa morula e poi blastocisti, con circa 200 cellule, che si impianta nell'endometrio. Fino all'8ª settimana si chiama embrione (si formano gli organi e il cuore batte già), dalla 9ª settimana si chiama feto.",
+     domande:[
+      {d:"Che cos'è la fecondazione? Dove avviene e che cosa nasce?",
+       chiavi:["*uno spermatozoo e un ovocita si uniscono", "*nella tuba di Falloppio", "*entra un solo spermatozoo",
+               "gli enzimi dell'acrosoma aprono la strada", "i due nuclei si uniscono", "*nasce lo zigote",
+               "*ha il DNA di tutti e due i genitori"],
+       trappola:"entrano tanti spermatozoi nell'ovocita", correzione:"Nell'ovocita entra un solo spermatozoo.",
+       aiuto:"Chi si incontra? In quale organo? Quanti spermatozoi entrano? Come si chiama la nuova cellula?",
+       r:"La fecondazione è l'unione di uno spermatozoo e di un ovocita. Avviene nella tuba di Falloppio: gli enzimi dell'acrosoma aprono la strada, entra un solo spermatozoo e i due nuclei si uniscono. Nasce lo zigote, la prima cellula del nuovo individuo, con il DNA di tutti e due i genitori."},
+      {d:"Che cosa succede nella prima settimana dopo la fecondazione?",
+       chiavi:["*zigote: una cellula", "le cellule si dividono: 1, 2, 4, 8…", "*morula: come una mora", "*blastocisti",
+               "circa 200 cellule e una cavità", "*si impianta nell'endometrio", "verso il 6°-7° giorno"],
+       trappola:"la morula ha già la forma di un bambino", correzione:"La morula è una pallina di cellule, «come una mora».",
+       aiuto:"Tre nomi in fila: zigote → … → … e alla fine dove si attacca?",
+       r:"Lo zigote comincia a dividersi: 1, 2, 4, 8 cellule… Dopo 2-4 giorni è una morula, una pallina come una mora. Verso il 5°-6° giorno diventa blastocisti, con circa 200 cellule e una cavità, e verso il 6°-7° giorno si impianta nell'endometrio."},
+      {d:"Qual è la differenza tra embrione e feto?",
+       chiavi:["*embrione: dalla 1ª all'8ª settimana", "*si formano organi e tessuti", "all'8ª settimana il cuore batte",
+               "*feto: dalla 9ª settimana", "*gli organi crescono e maturano", "la gravidanza dura circa 40 settimane"],
+       trappola:"si chiama feto fin dal primo giorno", correzione:"Nelle prime 8 settimane si chiama embrione; dalla 9ª, feto.",
+       aiuto:"Il confine è una settimana precisa. Che cosa succede agli organi prima e dopo?",
+       r:"Si chiama embrione dalla 1ª all'8ª settimana: in questo periodo si formano organi e tessuti e all'8ª settimana il cuore batte già. Dalla 9ª settimana si chiama feto: gli organi crescono e maturano, fino alla nascita dopo circa 40 settimane."}
+     ]},
+
+    {titolo:"Gravidanza, parto e allattamento",
+     piacere:["*la placenta scambia sostanze tra madre e feto", "*il cordone ombelicale collega feto e placenta",
+              "*il sacco amniotico protegge il feto", "alcol e fumo superano il filtro: vietati",
+              "*parto dopo circa 40 settimane", "*doglie: l'utero si contrae", "le doglie le provoca l'ossitocina",
+              "*il latte nutre il neonato", "*gli anticorpi lo difendono", "il colostro è ricchissimo di anticorpi"],
+     trappola:"la placenta blocca qualsiasi sostanza", correzione:"Alcol, fumo e alcune sostanze superano il filtro della placenta.",
+     r:"Durante la gravidanza la placenta scambia sostanze tra madre e feto senza mescolare il sangue; il cordone ombelicale collega il feto alla placenta e il sacco amniotico, pieno di liquido, lo protegge. Alcol e fumo superano il filtro, per questo in gravidanza sono vietati. Dopo circa 40 settimane c'è il parto: l'utero si contrae (le doglie, provocate dall'ossitocina). Poi c'è l'allattamento: il latte nutre il neonato e i suoi anticorpi lo difendono; il colostro dei primi giorni ne è ricchissimo.",
+     domande:[
+      {d:"Che cosa sono la placenta, il cordone ombelicale e il sacco amniotico?",
+       chiavi:["*la placenta scambia sostanze tra madre e feto", "senza mescolare il sangue", "*il cordone collega il feto alla placenta",
+               "*il sacco amniotico è pieno di liquido e protegge il feto", "*alcol e fumo superano il filtro", "in gravidanza sono vietati"],
+       trappola:"il sangue della madre e quello del feto si mescolano", correzione:"La placenta scambia sostanze senza mescolare il sangue.",
+       aiuto:"Uno è un filtro, uno è un «tubo», uno è un sacchetto d'acqua.",
+       r:"La placenta è il filtro tra madre e feto: scambia sostanze senza mescolare il sangue. Il cordone ombelicale collega il feto alla placenta. Il sacco amniotico è pieno di liquido e protegge il feto. Alcol, fumo e alcune sostanze superano il filtro: per questo in gravidanza sono vietati."},
+      {d:"Come avviene il parto?",
+       chiavi:["*dopo circa 40 settimane", "*le doglie: l'utero si contrae", "*le provoca l'ossitocina, un ormone",
+               "il collo dell'utero si apre fino a 10 cm", "il bambino nasce e fa il primo respiro", "*si taglia il cordone ombelicale",
+               "escono placenta e sacco amniotico"],
+       trappola:"le doglie le provoca il progesterone", correzione:"Le doglie le provoca l'ossitocina.",
+       aiuto:"Quando? Che cosa fa l'utero e quale ormone lo comanda? Che cosa succede dopo la nascita?",
+       r:"Il parto avviene dopo circa 40 settimane. Iniziano le doglie: l'utero si contrae forte, per effetto di un ormone, l'ossitocina. Il collo dell'utero si apre fino a circa 10 cm, il bambino nasce e fa il primo respiro. Si taglia il cordone ombelicale ed escono anche placenta e sacco amniotico."},
+      {d:"Perché l'allattamento è importante per il neonato?",
+       chiavi:["*il latte nutre il neonato", "zuccheri, grassi, proteine e sali", "*gli anticorpi lo difendono dalle infezioni",
+               "*colostro: il latte dei primi giorni", "*il colostro è ricchissimo di anticorpi", "rafforza il legame madre-figlio"],
+       trappola:"il colostro non contiene anticorpi", correzione:"Il colostro dei primi giorni è ricchissimo di anticorpi.",
+       aiuto:"Il latte fa due cose: nutre e… Come si chiama il primo latte?",
+       r:"Il latte nutre il neonato: contiene zuccheri, grassi, proteine e sali. I suoi anticorpi lo difendono dalle infezioni. Il colostro, il latte dei primi giorni, è ricchissimo di anticorpi. L'allattamento rafforza anche il legame tra madre e figlio."}
+     ]},
+
+    {titolo:"Proteggersi: le IST",
+     piacere:["*IST: infezioni sessualmente trasmissibili", "*spesso non danno sintomi", "si trasmettono senza saperlo",
+              "esempi: HPV, epatite B", "le causano batteri o virus", "*preservativo: protegge anche dalle IST",
+              "*vaccini contro HPV ed epatite B", "*controlli periodici", "*parlarne con un adulto o con il medico"],
+     trappola:"tutti i contraccettivi proteggono dalle IST", correzione:"Il preservativo è l'unico contraccettivo che protegge anche dalle IST.",
+     r:"Le IST sono le infezioni sessualmente trasmissibili, causate da batteri o virus (per esempio HPV ed epatite B). Spesso non danno sintomi, quindi si possono trasmettere senza saperlo. Ci si protegge con il preservativo, l'unico contraccettivo che protegge anche dalle IST, con i vaccini contro HPV ed epatite B, con i controlli periodici e parlandone con un adulto di fiducia, il medico o il consultorio.",
+     domande:[
+      {d:"Che cosa sono le IST? Perché sono pericolose?",
+       chiavi:["*infezioni sessualmente trasmissibili", "le causano batteri o virus", "esempi: HPV, epatite B",
+               "*spesso non danno sintomi", "*si possono trasmettere senza saperlo"],
+       trappola:"si riconoscono sempre dai sintomi", correzione:"Spesso le IST non danno nessun sintomo.",
+       aiuto:"Che cosa vuol dire la sigla? Perché tante persone non sanno di averle?",
+       r:"IST vuol dire infezioni sessualmente trasmissibili: le causano batteri o virus, per esempio HPV ed epatite B. Sono pericolose perché spesso non danno sintomi, quindi si possono trasmettere senza saperlo."},
+      {d:"Come ci si protegge dalle IST?",
+       chiavi:["*preservativo", "*è l'unico contraccettivo che protegge anche dalle IST", "*vaccini", "contro HPV ed epatite B",
+               "*controlli periodici", "*parlarne con un adulto di fiducia, il medico o il consultorio"],
+       trappola:"basta lavarsi bene per non prenderle", correzione:"L'igiene è importante ma non basta: servono preservativo, vaccini e controlli.",
+       aiuto:"Le «armi» sono quattro: una barriera, una puntura, una visita e… una chiacchierata.",
+       r:"Ci si protegge con quattro armi: il preservativo, l'unico contraccettivo che protegge anche dalle IST; i vaccini contro HPV ed epatite B; i controlli periodici; e parlarne con un adulto di fiducia, il medico o il consultorio."},
+      {d:"Come ci si prende cura della salute dell'apparato riproduttore?",
+       chiavi:["*visite periodiche", "ginecologo per le donne, andrologo per gli uomini", "*igiene quotidiana",
+               "pap-test da adulte", "*dolori fortissimi durante il ciclo non sono normali: si va dal medico",
+               "per gli adolescenti: medico di famiglia, pediatra, consultorio"],
+       trappola:"i dolori fortissimi durante il ciclo sono sempre normali", correzione:"Dolori fortissimi non sono «normali»: se ne parla con un adulto e con il medico.",
+       aiuto:"Pensa a: visite, igiene, esami, e a chi chiedere aiuto.",
+       r:"Servono visite periodiche (dal ginecologo per le donne, dall'andrologo per gli uomini), l'igiene quotidiana e, da adulte, il pap-test. Dolori fortissimi durante il ciclo non sono normali: se ne parla con un adulto e con il medico. Gli adolescenti possono rivolgersi al medico di famiglia, al pediatra o al consultorio."}
+     ]}
+  ]
+};
+</script>
+<script src="interrogazione.js?v=2652c3ab"></script>
+</body>
+</html>
