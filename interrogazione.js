@@ -216,6 +216,8 @@ function applicaGuidata(){
 applicaGuidata();
 
 /* ---------- voti ---------- */
+/* minuscola solo l'iniziale, e solo se la prima parola non è una sigla (DNA, IST…): nomi propri e sigle restano come sono */
+const minuscolo = t => /^\p{Lu}{2}/u.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
 const PESO_ESS = 2, PESO_PONTE = 3;
 const essenziale = k => k.startsWith("*") || k.startsWith("!");
 const ponte = k => k.startsWith("!");
@@ -259,7 +261,7 @@ function nuovaProva(){
 }
 function preparaDomande(argPiacere){
   const a = DATI.argomenti[argPiacere];
-  const prima = {argomento:argPiacere, piacere:true, d:"Parlami di un argomento a piacere: " + a.titolo.toLowerCase() + ".", dTitolo:a.titolo,
+  const prima = {argomento:argPiacere, piacere:true, d:"Parlami di un argomento a piacere: " + minuscolo(a.titolo) + ".", dTitolo:a.titolo,
     chiavi:a.piacere, aiuto:a.aiuto || "Parti dalla definizione, poi spiega come funziona e fai un esempio.", r:a.r || "", trappola:a.trappola || null};
   /* le altre 3: argomenti diversi tra loro e dall'argomento a piacere */
   const altri = mescola(DATI.argomenti.map((_, i) => i).filter(i => i !== argPiacere)).slice(0, 3);
@@ -552,7 +554,7 @@ function poolProf(){
     if(!P.argomenti.has(ai)) return;
     if(P.tipi.has("domanda")) a.domande.forEach((d, di) => out.push({k:`d${ai}.${di}`, tipo:"domanda", argomento:ai, ...d}));
     if(P.tipi.has("piacere") && a.piacere) out.push({k:`p${ai}`, tipo:"piacere", piacere:true, argomento:ai,
-      d:"Parlami di un argomento a piacere: " + a.titolo.toLowerCase() + ".", chiavi:a.piacere, aiuto:a.aiuto, r:a.r, trappola:a.trappola, correzione:a.correzione});
+      d:"Parlami di un argomento a piacere: " + minuscolo(a.titolo) + ".", chiavi:a.piacere, aiuto:a.aiuto, r:a.r, trappola:a.trappola, correzione:a.correzione});
   });
   (DATI.collegamenti || []).forEach((c, ci) => {
     const t = c.tipo || "capitolo"; if(!P.tipi.has(t)) return;
