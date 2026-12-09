@@ -16,7 +16,12 @@
    - le parole con ★ valgono doppio; in mezzo c'è una frase sbagliata (la «trappola») che non va spuntata:
      serve a leggere davvero e non spuntare tutto;
    - ogni domanda dà un voto parziale; alla fine esce una fascia indicativa («tra 7 e 8»), non un voto vero;
-   - modalità guidata (per il PEI): solo le parole ★, niente trappola, testo grande, voce e maiuscolo.
+   - modalità guidata (per il PEI): solo le parole ★, niente trappola, testo grande, voce e maiuscolo;
+   - 5ª domanda BONUS «collegamento» (se la pagina ha  collegamenti:[…]): lega due argomenti; alza la fascia di ½ se va bene,
+     non la abbassa mai. Formato: {tipo:"capitolo"|"capitoli"|"materie", con:"Genetica e DNA" (per gli altri due tipi), d,
+     gruppi:[{t:"titolo", chiavi:[…]}, …], ponte:"la frase che spiega il legame" (vale il triplo), trappola, correzione, aiuto, r}.
+     I collegamenti con altri capitoli o altre materie escono solo se l'alunno li accende all'inizio.
+   - #prof in fondo all'indirizzo: generatore di domande per il prof (pesca, spunta mentre l'alunno parla, voto indicativo).
    Niente viene inviato a nessuno: le ultime prove restano solo su questo dispositivo. */
 (() => {
 "use strict";
@@ -25,6 +30,7 @@ if(!DATI){ document.body.textContent = "Mancano le domande dell'interrogazione."
 
 const K_STORIA = "eurekalab:interrogazione:" + DATI.id;
 const K_GUIDATA = "eurekalab:guidata", K_MAIUSC = "eurekalab:maiuscolo", K_VOCE = "eurekalab:voce", K_COPPIE = "eurekalab:interrogazione:coppie";
+const K_CAPITOLI = "eurekalab:interrogazione:altri-capitoli", K_MATERIE = "eurekalab:interrogazione:altre-materie";
 const leggi = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const scrivi = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]));
@@ -35,7 +41,9 @@ const imp = {
   guidata: leggi(K_GUIDATA) === "si" || location.hash === "#guidata",
   maiuscolo: leggi(K_MAIUSC) === "si",
   voce: leggi(K_VOCE) !== "no",
-  coppie: leggi(K_COPPIE) === "si"
+  coppie: leggi(K_COPPIE) === "si",
+  altriCapitoli: leggi(K_CAPITOLI) === "si",
+  altreMaterie: leggi(K_MATERIE) === "si"
 };
 if(location.hash === "#guidata") scrivi(K_GUIDATA, "si");
 
@@ -150,6 +158,24 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body)
 .chip .st{color:var(--stella);font-size:1.05rem}
 @keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .legenda{font-size:.95rem;color:var(--ink-soft)}
+.gruppo-chiavi{display:grid;gap:8px}
+.gruppo-chiavi h4{margin:0;font-family:var(--f-display);font-size:1.05rem}
+.chip.ponte{border-width:3px;border-style:dashed}
+.chip.ponte.si{border-style:solid}
+.carta-prof .testa-prof{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.testa-prof .n{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;background:var(--marker)}
+.testa-prof .etichetta{flex:1;min-width:0}
+.voto-prof{font-family:var(--f-display);font-weight:800;font-size:1.3rem}
+.carta-prof .sotto{margin:0;font-family:var(--f-display)}
+.chip.errore{border-style:dashed}
+.lista-prof{display:grid;gap:18px}
+.carta-prof details summary{cursor:pointer;font-weight:800}
+.carta-prof details p{margin:.5em 0 0}
+.riep-prof b{font-family:var(--f-display);font-size:1.8rem}
+.azioni.sx{justify-content:flex-start}
+.link{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;font-weight:700;padding:6px 4px}
+.link:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.centro{text-align:center}
 .avviso{border:2px solid var(--errore);background:var(--errore-bg);border-radius:12px;padding:10px 14px;font-weight:700}
 /* voto */
 .voto{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -190,9 +216,11 @@ function applicaGuidata(){
 applicaGuidata();
 
 /* ---------- voti ---------- */
-const PESO_ESS = 2;
-const essenziale = k => k.startsWith("*");
-const testoChiave = k => k.replace(/^\*/, "");
+const PESO_ESS = 2, PESO_PONTE = 3;
+const essenziale = k => k.startsWith("*") || k.startsWith("!");
+const ponte = k => k.startsWith("!");
+const peso = k => ponte(k) ? PESO_PONTE : k.startsWith("*") ? PESO_ESS : 1;
+const testoChiave = k => k.replace(/^[*!]/, "");
 const mezzi = v => { const i = Math.floor(v), h = v - i >= .5; return h ? (i ? i + "½" : "½") : String(i); };
 const arrotonda = v => Math.round(v * 2) / 2;
 const ESPOSIZIONE = [
@@ -202,8 +230,8 @@ const ESPOSIZIONE = [
 ];
 function votoDomanda(q){
   const chiavi = q.chiavi;
-  const tot = chiavi.reduce((s, k) => s + (essenziale(k) ? PESO_ESS : 1), 0);
-  const presi = chiavi.reduce((s, k, i) => s + (q.spunte.has(i) ? (essenziale(k) ? PESO_ESS : 1) : 0), 0);
+  const tot = chiavi.reduce((s, k) => s + peso(k), 0);
+  const presi = chiavi.reduce((s, k, i) => s + (q.spunte.has(i) ? peso(k) : 0), 0);
   const penale = q.trappolaPresa ? 1 : 0;
   const frazione = Math.max(0, Math.min(1, (presi - penale) / tot));
   const espo = ESPOSIZIONE.find(e => e.id === q.esposizione)?.d || 0;
@@ -236,19 +264,34 @@ function preparaDomande(argPiacere){
   /* le altre 3: argomenti diversi tra loro e dall'argomento a piacere */
   const altri = mescola(DATI.argomenti.map((_, i) => i).filter(i => i !== argPiacere)).slice(0, 3);
   const resto = altri.map(i => { const q = mescola(DATI.argomenti[i].domande)[0]; return {argomento:i, ...q}; });
-  S.domande = [prima, ...resto].map(q => {
-    let chiavi = [...q.chiavi];
-    if(imp.guidata){ const ess = chiavi.filter(essenziale); if(ess.length >= 2) chiavi = ess; }
+  const lista = [prima, ...resto];
+  /* la 5ª, bonus: un collegamento (dentro il capitolo, più quelli accesi dall'alunno) */
+  const pool = (DATI.collegamenti || []).filter(c => (c.tipo || "capitolo") === "capitolo" || (c.tipo === "capitoli" && imp.altriCapitoli) || (c.tipo === "materie" && imp.altreMaterie));
+  if(pool.length){
+    const c = mescola(pool)[0];
+    const chiavi = ["!" + c.ponte], gruppo = [-1];
+    c.gruppi.forEach((g, gi) => g.chiavi.forEach(k => { chiavi.push(k); gruppo.push(gi); }));
+    lista.push({...c, coll:true, chiavi, gruppo, titoliGruppi:c.gruppi.map(g => g.t)});
+  }
+  S.domande = lista.map(q => {
+    let chiavi = [...q.chiavi], gruppo = q.gruppo ? [...q.gruppo] : null;
+    if(imp.guidata){ const tieni = chiavi.map((k, i) => essenziale(k) ? i : -1).filter(i => i >= 0); if(tieni.length >= 2){ chiavi = tieni.map(i => q.chiavi[i]); if(gruppo) gruppo = tieni.map(i => q.gruppo[i]); } }
     const trappola = !imp.guidata && q.trappola ? q.trappola : null;
-    const posTrappola = trappola ? Math.floor(Math.random() * (chiavi.length + 1)) : -1;
-    return {...q, chiavi, trappola, posTrappola, spunte:new Set(), trappolaPresa:false, esposizione:null, aiutoVisto:false, secondi:0, voto:null};
+    /* nel collegamento la trappola va tra le parole degli argomenti, mai accanto al ponte */
+    const posTrappola = trappola ? (q.coll ? 2 + Math.floor(Math.random() * (chiavi.length - 1)) : Math.floor(Math.random() * (chiavi.length + 1))) : -1;
+    return {...q, chiavi, gruppo, trappola, posTrappola, spunte:new Set(), trappolaPresa:false, esposizione:null, aiutoVisto:false, secondi:0, voto:null};
   });
 }
 
 /* ---------- schermate ---------- */
-const TAPPE = ["A piacere", "Domanda 2", "Domanda 3", "Domanda 4"];
-const tappe = () => `<ol class="tappe" aria-label="Domanda ${S.passo + 1} di 4">${TAPPE.map((t, i) =>
-  `<li class="${i < S.passo ? "fatta" : i === S.passo ? "ora" : ""}"><span>${i < S.passo ? "✓" : i + 1}</span>${t}</li>`).join("")}</ol>`;
+const TAPPE = ["A piacere", "Domanda 2", "Domanda 3", "Domanda 4", "Bonus"];
+const quante = () => S.domande.length || (DATI.collegamenti?.length ? 5 : 4);
+const tappe = () => `<ol class="tappe" style="grid-template-columns:repeat(${quante()},1fr)" aria-label="Domanda ${S.passo + 1} di ${quante()}">${TAPPE.slice(0, quante()).map((t, i) =>
+  `<li class="${i < S.passo ? "fatta" : i === S.passo ? "ora" : ""}"><span>${i < S.passo ? "✓" : i === 4 ? "⭐" : i + 1}</span>${t}</li>`).join("")}</ol>`;
+const COLL_TIPO = {capitolo:"dentro il capitolo", capitoli:"con un altro capitolo", materie:"con un'altra materia"};
+const etichetta = (q, i, corta) => q.piacere ? (corta ? "A piacere" : "Argomento a piacere")
+  : q.coll ? "⭐ Collegamento bonus" + (q.con ? " · con " + esc(q.con) : "")
+  : "Domanda " + (i + 1) + " · " + esc(DATI.argomenti[q.argomento].titolo);
 const barra = () => `<div class="barra"><a class="torna" href="index.html">← Eureka! Lab</a><span class="etichetta">Allenamento interrogazione · ${esc(DATI.titolo)}</span></div>`;
 function ferma(){ if(tic){ clearInterval(tic); tic = null; } }
 function vai(html, fuoco){
@@ -273,6 +316,7 @@ function inizio(){
         <li><b>Rispondi a voce</b>, come davanti al prof. Il dispositivo non registra niente.</li>
         <li>Quando hai finito, escono le <b>parole chiave</b>: spunta quelle che hai detto. Quelle con <span style="color:var(--stella)">★</span> sono le più importanti.</li>
         <li>Attento: in mezzo c'è <b>una frase sbagliata</b>. Non spuntarla!</li>
+        ${DATI.collegamenti?.length ? `<li>Alla fine c'è una <b>domanda bonus di collegamento</b> ⭐: lega due argomenti. Se va bene alza il voto, se va male non lo abbassa.</li>` : ""}
         <li>Alla fine vedi un <b>voto indicativo</b> e che cosa ripassare.</li>
       </ol>
     </header>
@@ -284,16 +328,25 @@ function inizio(){
         ${o("guidata", imp.guidata, "Modalità guidata", "Meno parole da spuntare, testo più grande e voce che legge le domande.")}
         ${imp.guidata ? o("maiuscolo", imp.maiuscolo, "Stampato maiuscolo", "Tutte le scritte in STAMPATO MAIUSCOLO.") : ""}
       </div>
+      ${(DATI.collegamenti || []).some(c => c.tipo === "capitoli" || c.tipo === "materie") ? `<h3>Domanda bonus di collegamento</h3>
+      <p class="nota">Di solito collega argomenti di questo capitolo. Accendi gli altri collegamenti solo se in classe avete già fatto quegli argomenti.</p>
+      <div class="opzioni">
+        ${DATI.collegamenti.some(c => c.tipo === "capitoli") ? o("capitoli", imp.altriCapitoli, "Anche con altri capitoli", "Per esempio: " + [...new Set(DATI.collegamenti.filter(c => c.tipo === "capitoli").map(c => c.con))].join(", ") + ".") : ""}
+        ${DATI.collegamenti.some(c => c.tipo === "materie") ? o("materie", imp.altreMaterie, "Anche con altre materie", "Per esempio: " + [...new Set(DATI.collegamenti.filter(c => c.tipo === "materie").map(c => c.con))].join(", ") + ".") : ""}
+      </div>` : ""}
       <div class="azioni"><button class="btn primo grande" type="button" id="via">Inizia l'interrogazione</button></div>
     </section>
     ${storia.length ? `<section class="scheda" aria-labelledby="t-storia"><h3 id="t-storia">Le tue ultime prove</h3>
       <ul class="storia">${storia.slice(-6).reverse().map(p => `<li>${esc(p.data)} · ${esc(p.fascia)}</li>`).join("")}</ul>
-      <p class="nota">Restano solo su questo dispositivo.</p></section>` : ""}`, "h1");
+      <p class="nota">Restano solo su questo dispositivo.</p></section>` : ""}
+    <p class="nota centro">Sei il prof? <a href="#prof">Generatore di domande per l'interrogazione</a></p>`, "h1");
   app.querySelectorAll("[data-imp]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.imp;
     if(k === "solo" || k === "coppie"){ imp.coppie = k === "coppie"; scrivi(K_COPPIE, imp.coppie ? "si" : "no"); }
     else if(k === "guidata"){ imp.guidata = !imp.guidata; scrivi(K_GUIDATA, imp.guidata ? "si" : "no"); if(!imp.guidata && location.hash === "#guidata") history.replaceState(null, "", location.pathname + location.search); }
     else if(k === "maiuscolo"){ imp.maiuscolo = !imp.maiuscolo; scrivi(K_MAIUSC, imp.maiuscolo ? "si" : "no"); }
+    else if(k === "capitoli"){ imp.altriCapitoli = !imp.altriCapitoli; scrivi(K_CAPITOLI, imp.altriCapitoli ? "si" : "no"); }
+    else if(k === "materie"){ imp.altreMaterie = !imp.altreMaterie; scrivi(K_MATERIE, imp.altreMaterie ? "si" : "no"); }
     applicaGuidata(); inizio();
     app.querySelector(`[data-imp="${k}"]`)?.focus();
   }));
@@ -319,9 +372,10 @@ function domanda(){
   const testo = q.d;
   vai(`${tappe()}
     <section class="scheda" aria-labelledby="t-d">
-      <span class="etichetta" id="t-d">${q.piacere ? "Argomento a piacere" : "Domanda " + (S.passo + 1) + " · " + esc(DATI.argomenti[q.argomento].titolo)}</span>
+      <span class="etichetta" id="t-d">${etichetta(q, S.passo)}</span>
       <div class="domanda"><p>${esc(testo)}</p>${bottoneVoce(testo)}</div>
       ${q.piacere ? `<p class="nota">Parla per almeno un minuto e mezzo: parti dalla definizione, spiega come funziona e fai un esempio.</p>` : ""}
+      ${q.coll ? `<p class="nota">Domanda bonus: non elencare soltanto i due argomenti, <b>spiega che cosa li lega</b>. Se va bene alza il voto, se va male non lo abbassa.</p>` : ""}
       ${imp.coppie ? `<p class="nota"><b>A coppie:</b> leggi la domanda ad alta voce, poi passa il dispositivo al compagno che ascolta.</p>` : `<p class="nota">Pensaci qualche secondo, poi premi il pulsante e rispondi <b>ad alta voce</b>.</p>`}
       <div class="azioni"><button class="btn primo grande" type="button" id="parlo">🎙️ Inizio a rispondere</button></div>
     </section>`, ".domanda p");
@@ -378,14 +432,21 @@ function ascoltoCompagno(){
 
 /* 4. le parole chiave da spuntare */
 function bloccoChiavi(q){
-  const pezzi = q.chiavi.map((k, i) => ({k, i}));
-  if(q.trappola) pezzi.splice(q.posTrappola, 0, {k:q.trappola, i:-1});
-  return `<div class="chiavi" role="group" aria-label="Parole chiave da spuntare">${pezzi.map(({k, i}) => {
+  const pezzi = q.chiavi.map((k, i) => ({k, i, g:q.gruppo ? q.gruppo[i] : 0}));
+  if(q.trappola){ const vicino = pezzi[q.posTrappola - 1] || pezzi[q.posTrappola] || {g:0}; pezzi.splice(q.posTrappola, 0, {k:q.trappola, i:-1, g:vicino.g}); }
+  const chip = ({k, i}) => {
     const on = i >= 0 ? q.spunte.has(i) : q.trappolaPresa;
-    const cls = i < 0 ? (on ? " trappola-presa" : "") : (on ? " si" : "");
-    return `<button class="chip${cls}" type="button" data-k="${i}" aria-pressed="${on}"><span class="sp"></span>${i >= 0 && essenziale(k) ? `<span class="st" aria-label="importante">★</span>` : ""}${esc(testoChiave(k))}</button>`;
-  }).join("")}</div>
-  <p class="legenda"><span style="color:var(--stella)">★</span> parola importante: vale doppio${q.trappola ? " · una di queste frasi è <b>sbagliata</b>" : ""}</p>
+    const cls = i < 0 ? (on ? " trappola-presa" : "") : (on ? " si" : "") + (i >= 0 && ponte(k) ? " ponte" : "");
+    const segno = i >= 0 && ponte(k) ? `<span class="st" aria-label="il collegamento">🔗</span>` : i >= 0 && essenziale(k) ? `<span class="st" aria-label="importante">★</span>` : "";
+    return `<button class="chip${cls}" type="button" data-k="${i}" aria-pressed="${on}"><span class="sp"></span>${segno}${esc(testoChiave(k))}</button>`;
+  };
+  let html;
+  if(q.gruppo){
+    const titoli = [{g:-1, t:"🔗 Il collegamento"}, ...q.titoliGruppi.map((t, g) => ({g, t}))];
+    html = titoli.map(({g, t}) => { const qui = pezzi.filter(x => x.g === g); return qui.length ? `<div class="gruppo-chiavi"><h4>${esc(t)}</h4><div class="chiavi" role="group" aria-label="${esc(t)}">${qui.map(chip).join("")}</div></div>` : ""; }).join("");
+  } else html = `<div class="chiavi" role="group" aria-label="Parole chiave da spuntare">${pezzi.map(chip).join("")}</div>`;
+  return `${html}
+  <p class="legenda"><span style="color:var(--stella)">★</span> parola importante: vale doppio${q.coll ? " · 🔗 il collegamento: vale il triplo" : ""}${q.trappola ? " · una di queste frasi è <b>sbagliata</b>" : ""}</p>
   <p class="avviso" id="avviso-trappola"${q.trappolaPresa ? "" : " hidden"}>Attenzione: «${esc(q.trappola || "")}» è <b>sbagliata</b>! ${esc(q.correzione || "")}</p>`;
 }
 function attivaChiavi(q){
@@ -428,16 +489,17 @@ function spunta(){
 /* 5. voto parziale e risposta modello */
 function esito(){
   const q = S.domande[S.passo];
-  const mancano = q.chiavi.map((k, i) => ({k, i})).filter(x => !q.spunte.has(x.i)).sort((a, b) => essenziale(b.k) - essenziale(a.k));
-  const ultima = S.passo === 3;
+  const mancano = q.chiavi.map((k, i) => ({k, i})).filter(x => !q.spunte.has(x.i)).sort((a, b) => peso(b.k) - peso(a.k));
+  const ultima = S.passo === S.domande.length - 1;
   const frase = q.voto >= 8 ? "Ottima risposta!" : q.voto >= 6 ? "Risposta sufficiente: si può completare." : "Risposta da completare: rileggi gli appunti.";
   vai(`${tappe()}
     <section class="scheda" aria-labelledby="t-e">
-      <span class="etichetta">${q.piacere ? "Argomento a piacere" : "Domanda " + (S.passo + 1)}</span>
+      <span class="etichetta">${etichetta(q, S.passo)}</span>
       <div class="voto"><span class="num" aria-label="voto ${mezzi(q.voto)}">${mezzi(q.voto)}</span>
         <div><h2 id="t-e">${frase}</h2><p class="nota">Hai detto ${q.spunte.size} parole chiave su ${q.chiavi.length}${q.secondi ? " in " + Math.floor(q.secondi / 60) + ":" + String(q.secondi % 60).padStart(2, "0") : ""}.${q.trappolaPresa ? " Hai spuntato la frase sbagliata: −1." : ""}</p></div></div>
       ${q.trappolaPresa ? `<p class="avviso">La frase «${esc(q.trappola)}» era sbagliata. ${esc(q.correzione || "")}</p>` : ""}
-      ${mancano.length ? `<div><h3>Ti è sfuggito</h3><ul class="mancano">${mancano.map(x => `<li>${essenziale(x.k) ? `<span style="color:var(--stella)">★</span> ` : ""}${esc(testoChiave(x.k))}</li>`).join("")}</ul></div>` : `<p><b>Hai detto tutte le parole chiave!</b></p>`}
+      ${mancano.length ? `<div><h3>Ti è sfuggito</h3><ul class="mancano">${mancano.map(x => `<li>${ponte(x.k) ? "🔗 " : essenziale(x.k) ? `<span style="color:var(--stella)">★</span> ` : ""}${esc(testoChiave(x.k))}</li>`).join("")}</ul></div>` : `<p><b>Hai detto tutte le parole chiave!</b></p>`}
+      ${q.coll ? `<p class="mano">${q.voto >= 7 ? "Bonus conquistato: +½ sul voto finale!" : "Niente bonus questa volta, ma il voto non si abbassa."}</p>` : ""}
       ${q.r ? `<div class="risposta"><div class="domanda"><h3 style="flex:1">Una risposta completa</h3>${bottoneVoce(q.r)}</div><p>${esc(q.r)}</p></div>` : ""}
       <div class="azioni"><button class="btn primo grande" type="button" id="avanti">${ultima ? "Vedi il risultato" : "Prossima domanda →"}</button></div>
     </section>`, "#t-e");
@@ -446,21 +508,23 @@ function esito(){
 
 /* 6. il risultato */
 function fine(){
-  const voti = S.domande.map(q => q.voto);
-  const media = voti.reduce((a, b) => a + b, 0) / voti.length;
+  const base = S.domande.filter(q => !q.coll), coll = S.domande.find(q => q.coll);
+  const bonus = coll && coll.voto >= 7 ? .5 : 0;
+  const media = Math.min(10, base.reduce((a, q) => a + q.voto, 0) / base.length + bonus);
   const f = fascia(media);
   const oggi = new Date().toLocaleDateString("it-IT", {day:"numeric", month:"short"});
   const storia = leggiStoria(); storia.push({data:oggi, fascia:f.testo}); scrivi(K_STORIA, JSON.stringify(storia.slice(-12)));
-  const peggiori = S.domande.filter(q => q.voto < 7);
+  const peggiori = base.filter(q => q.voto < 7);
   vai(`<section class="fascia" aria-labelledby="t-f">
       <span class="etichetta" style="color:inherit">Voto indicativo</span>
       <b id="t-f">${f.testo}</b>
+      ${bonus ? `<span>con il bonus del collegamento ⭐</span>` : ""}
       <p>${commento(f.basso)}</p>
     </section>
     <section class="scheda" aria-labelledby="t-dom">
       <h2 id="t-dom">Le tue risposte</h2>
-      <div class="righe">${S.domande.map((q, i) => `<div class="riga"><span class="n">${mezzi(q.voto)}</span><div>
-        <span class="etichetta">${q.piacere ? "A piacere" : "Domanda " + (i + 1)} · ${esc(DATI.argomenti[q.argomento].titolo)}</span>
+      <div class="righe">${S.domande.map((q, i) => `<div class="riga"><span class="n">${q.coll ? (q.voto >= 7 ? "+½" : "0") : mezzi(q.voto)}</span><div>
+        <span class="etichetta">${q.coll ? etichetta(q, i) : (q.piacere ? "A piacere" : "Domanda " + (i + 1)) + " · " + esc(DATI.argomenti[q.argomento].titolo)}</span>
         <b>${esc(q.d)}</b>
         ${q.chiavi.some((k, j) => essenziale(k) && !q.spunte.has(j)) ? `<span class="nota">Da ripassare: ${q.chiavi.filter((k, j) => essenziale(k) && !q.spunte.has(j)).map(k => esc(testoChiave(k))).join(" · ")}</span>` : `<span class="nota">Tutte le parole importanti ✓</span>`}
       </div></div>`).join("")}</div>
@@ -471,7 +535,136 @@ function fine(){
   app.querySelector("#ancora").addEventListener("click", () => { nuovaProva(); sceltaArgomento(); });
 }
 
-inizio();
+/* ---------- 7. per il prof: generatore di domande (pagina.html#prof) ----------
+   Il prof pesca le domande da fare in classe, spunta le parole chiave mentre l'alunno parla e vede un voto indicativo.
+   Non si salva niente e non si scrivono nomi: tutto si azzera ricaricando la pagina. */
+const P = {argomenti:new Set(DATI.argomenti.map((_, i) => i)), tipi:new Set(["domanda", "piacere", "capitolo"]), lista:[], usate:new Set(), giro:false};
+const TIPI_PROF = [
+  {id:"domanda", t:"Domande sugli argomenti"},
+  {id:"piacere", t:"Argomento a piacere"},
+  {id:"capitolo", t:"Collegamenti nel capitolo", se:"capitolo"},
+  {id:"capitoli", t:"Collegamenti con altri capitoli", se:"capitoli"},
+  {id:"materie", t:"Collegamenti con altre materie", se:"materie"}
+].filter(x => !x.se || (DATI.collegamenti || []).some(c => (c.tipo || "capitolo") === x.se));
+function poolProf(){
+  const out = [];
+  DATI.argomenti.forEach((a, ai) => {
+    if(!P.argomenti.has(ai)) return;
+    if(P.tipi.has("domanda")) a.domande.forEach((d, di) => out.push({k:`d${ai}.${di}`, tipo:"domanda", argomento:ai, ...d}));
+    if(P.tipi.has("piacere") && a.piacere) out.push({k:`p${ai}`, tipo:"piacere", piacere:true, argomento:ai,
+      d:"Parlami di un argomento a piacere: " + a.titolo.toLowerCase() + ".", chiavi:a.piacere, aiuto:a.aiuto, r:a.r, trappola:a.trappola, correzione:a.correzione});
+  });
+  (DATI.collegamenti || []).forEach((c, ci) => {
+    const t = c.tipo || "capitolo"; if(!P.tipi.has(t)) return;
+    const chiavi = ["!" + c.ponte], gruppo = [-1];
+    c.gruppi.forEach((g, gi) => g.chiavi.forEach(x => { chiavi.push(x); gruppo.push(gi); }));
+    out.push({k:`c${ci}`, tipo:t, ...c, coll:true, chiavi, gruppo, titoliGruppi:c.gruppi.map(g => g.t)});
+  });
+  return out;
+}
+const nuovaCarta = x => ({...x, spunte:new Set(), trappolaPresa:false, esposizione:null, aperta:false});
+function pescaProf(filtro = () => true){
+  const tutte = poolProf().filter(filtro);
+  if(!tutte.length) return null;
+  let libere = tutte.filter(x => !P.usate.has(x.k) && !P.lista.some(c => c.k === x.k));
+  if(!libere.length){ tutte.forEach(x => P.usate.delete(x.k)); P.giro = true; libere = tutte.filter(x => !P.lista.some(c => c.k === x.k)); if(!libere.length) libere = tutte; }
+  const x = mescola(libere)[0]; P.usate.add(x.k); return nuovaCarta(x);
+}
+function interrogazioneProf(){
+  P.lista = [];
+  const args = mescola([...P.argomenti]);
+  const usa = (f) => { const c = pescaProf(f); if(c) P.lista.push(c); return c; };
+  const prima = P.tipi.has("piacere") ? usa(x => x.tipo === "piacere") : null;
+  const fatti = new Set(prima ? [prima.argomento] : []);
+  for(const a of args){ if(P.lista.filter(c => !c.coll).length >= 4) break; if(fatti.has(a)) continue;
+    if(usa(x => x.tipo === "domanda" && x.argomento === a)) fatti.add(a); }
+  /* pochi argomenti scelti: completa con altre domande sugli stessi argomenti */
+  for(let i = 0; i < 4 && P.lista.filter(c => !c.coll).length < 4; i++){
+    const c = pescaProf(x => x.tipo === "domanda" && !P.lista.some(y => y.k === x.k));
+    if(!c || P.lista.some(y => y.k === c.k)) break; P.lista.push(c); }
+  usa(x => x.coll);
+}
+const etichettaProf = c => c.coll ? "⭐ Collegamento" + (c.con ? " con " + esc(c.con) : " nel capitolo")
+  : (c.piacere ? "A piacere · " : "") + esc(DATI.argomenti[c.argomento].titolo);
+function cartaProf(c, n){
+  const v = c.spunte.size || c.trappolaPresa ? votoDomanda(c) : null;
+  const pezzi = c.chiavi.map((k, i) => ({k, i, g:c.gruppo ? c.gruppo[i] : 0}));
+  const chip = ({k, i}) => `<button class="chip${c.spunte.has(i) ? " si" : ""}${ponte(k) ? " ponte" : ""}" type="button" data-c="${n}" data-k="${i}" aria-pressed="${c.spunte.has(i)}"><span class="sp"></span>${ponte(k) ? `<span class="st" aria-label="il collegamento">🔗</span>` : essenziale(k) ? `<span class="st" aria-label="importante">★</span>` : ""}${esc(testoChiave(k))}</button>`;
+  const chiavi = c.gruppo
+    ? [{g:-1, t:"🔗 Il collegamento"}, ...c.titoliGruppi.map((t, g) => ({g, t}))].map(({g, t}) => `<div class="gruppo-chiavi"><h4>${esc(t)}</h4><div class="chiavi">${pezzi.filter(x => x.g === g).map(chip).join("")}</div></div>`).join("")
+    : `<div class="chiavi">${pezzi.map(chip).join("")}</div>`;
+  return `<article class="scheda carta-prof" aria-labelledby="pc-${n}">
+    <div class="testa-prof"><span class="n">${n + 1}</span><span class="etichetta">${etichettaProf(c)}</span>
+      <span class="voto-prof" aria-live="polite">${v === null ? "" : c.coll ? (v >= 7 ? "bonus +½" : "niente bonus") : "≈ " + mezzi(v)}</span></div>
+    <div class="domanda"><p id="pc-${n}">${esc(c.d)}</p></div>
+    ${c.aiuto ? `<p class="aiuto"><b>Se si blocca:</b> ${esc(c.aiuto)}</p>` : ""}
+    <h4 class="sotto">Spunta mentre risponde</h4>
+    ${chiavi}
+    ${c.trappola ? `<button class="chip errore${c.trappolaPresa ? " trappola-presa" : ""}" type="button" data-c="${n}" data-k="-1" aria-pressed="${c.trappolaPresa}"><span class="sp"></span>Errore tipico: «${esc(c.trappola)}»</button>
+      <p class="nota">${esc(c.correzione || "")} Se lo dice, spuntalo: toglie un punto.</p>` : ""}
+    <details${c.aperta ? " open" : ""} data-det="${n}"><summary>Risposta completa</summary><p>${esc(c.r || "")}</p></details>
+    <div class="azioni"><button class="btn" type="button" data-cambia="${n}">↻ Cambia domanda</button><button class="btn" type="button" data-togli="${n}">✕ Togli</button></div>
+  </article>`;
+}
+function riepilogoProf(){
+  const fatte = P.lista.filter(c => !c.coll && (c.spunte.size || c.trappolaPresa));
+  if(!fatte.length) return `<p class="nota">Spunta le parole chiave mentre l'alunno risponde: qui comparirà un voto indicativo.</p>`;
+  const coll = P.lista.find(c => c.coll && (c.spunte.size || c.trappolaPresa));
+  const bonus = coll && votoDomanda(coll) >= 7 ? .5 : 0;
+  const f = fascia(Math.min(10, fatte.reduce((a, c) => a + votoDomanda(c), 0) / fatte.length + bonus));
+  return `<p class="riep-prof"><span>Voto indicativo dalle spunte (${fatte.length} ${fatte.length === 1 ? "domanda" : "domande"}${bonus ? " + bonus" : ""}):</span> <b>${f.testo}</b></p>
+    <p class="nota">Conta solo le parole dette: l'ordine del discorso, il lessico e gli esempi li valuti tu.</p>`;
+}
+function generatore(){
+  const pool = poolProf();
+  vai(`<header class="scheda">
+      <span class="etichetta">Per il prof · ${esc(DATI.materia)} ${esc(DATI.classe)}</span>
+      <h1>Generatore di domande</h1>
+      <p class="mano">${esc(DATI.titolo)}: pesca le domande, spunta le parole chiave mentre l'alunno risponde.</p>
+      <p class="nota">Non si salva niente e non servono nomi: ricaricando la pagina si riparte da zero.</p>
+    </header>
+    <section class="scheda" aria-labelledby="t-filtri">
+      <h2 id="t-filtri">Su che cosa?</h2>
+      <div class="chiavi" role="group" aria-label="Argomenti">${DATI.argomenti.map((a, i) => `<button class="chip${P.argomenti.has(i) ? " si" : ""}" type="button" data-arg="${i}" aria-pressed="${P.argomenti.has(i)}"><span class="sp"></span>${esc(a.titolo)}</button>`).join("")}</div>
+      <div class="azioni sx"><button class="link" type="button" data-tutti="1">Tutti gli argomenti</button><button class="link" type="button" data-tutti="0">Nessuno</button></div>
+      <h3>Che tipo di domande?</h3>
+      <div class="chiavi" role="group" aria-label="Tipi di domanda">${TIPI_PROF.map(t => `<button class="chip${P.tipi.has(t.id) ? " si" : ""}" type="button" data-tipo="${t.id}" aria-pressed="${P.tipi.has(t.id)}"><span class="sp"></span>${t.t}</button>`).join("")}</div>
+      <p class="nota">${pool.length} domande disponibili con questi filtri.${P.giro ? " Le avevi già pescate tutte: ricominciano a uscire." : ""}</p>
+      <div class="azioni"><button class="btn primo grande" type="button" id="pesca"${pool.length ? "" : " disabled"}>🎲 Pesca una domanda</button>
+        <button class="btn grande" type="button" id="completa"${pool.length ? "" : " disabled"}>📋 Interrogazione completa</button></div>
+    </section>
+    ${P.lista.length ? `<div class="lista-prof">${P.lista.map(cartaProf).join("")}</div>
+    <section class="scheda" aria-labelledby="t-riep"><h2 id="t-riep">Riepilogo</h2><div id="riep">${riepilogoProf()}</div>
+      <div class="azioni"><button class="btn" type="button" id="svuota">Nuovo alunno: svuota tutto</button></div></section>` : ""}
+    <p class="nota centro"><a href="#">← Torna all'allenamento per gli alunni</a></p>`, "h1");
+  const ridisegna = (fuoco) => { const y = scrollY; generatore(); scrollTo(0, y); if(fuoco) app.querySelector(fuoco)?.focus({preventScroll:true}); };
+  app.querySelectorAll("[data-arg]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.arg; P.argomenti.has(i) ? P.argomenti.delete(i) : P.argomenti.add(i); ridisegna(`[data-arg="${i}"]`); }));
+  app.querySelectorAll("[data-tipo]").forEach(b => b.addEventListener("click", () => { const t = b.dataset.tipo; P.tipi.has(t) ? P.tipi.delete(t) : P.tipi.add(t); ridisegna(`[data-tipo="${t}"]`); }));
+  app.querySelectorAll("[data-tutti]").forEach(b => b.addEventListener("click", () => { P.argomenti = new Set(b.dataset.tutti === "1" ? DATI.argomenti.map((_, i) => i) : []); ridisegna(`[data-tutti="${b.dataset.tutti}"]`); }));
+  const vaiAllaCarta = n => { generatore(); const c = app.querySelectorAll(".carta-prof")[n]; if(c){ c.scrollIntoView({block:"start"}); c.querySelector(".domanda p").setAttribute("tabindex", "-1"); c.querySelector(".domanda p").focus({preventScroll:true}); } };
+  app.querySelector("#pesca")?.addEventListener("click", () => { const c = pescaProf(); if(c){ P.lista.push(c); vaiAllaCarta(P.lista.length - 1); } });
+  app.querySelector("#completa")?.addEventListener("click", () => { interrogazioneProf(); vaiAllaCarta(0); });
+  app.querySelector("#svuota")?.addEventListener("click", () => { P.lista = []; generatore(); });
+  app.querySelectorAll(".carta-prof .chip").forEach(b => b.addEventListener("click", () => {
+    const n = +b.dataset.c, i = +b.dataset.k, c = P.lista[n];
+    if(i < 0){ c.trappolaPresa = !c.trappolaPresa; b.classList.toggle("trappola-presa", c.trappolaPresa); b.setAttribute("aria-pressed", c.trappolaPresa); }
+    else { c.spunte.has(i) ? c.spunte.delete(i) : c.spunte.add(i); b.classList.toggle("si", c.spunte.has(i)); b.setAttribute("aria-pressed", c.spunte.has(i)); }
+    const v = c.spunte.size || c.trappolaPresa ? votoDomanda(c) : null;
+    b.closest(".carta-prof").querySelector(".voto-prof").textContent = v === null ? "" : c.coll ? (v >= 7 ? "bonus +½" : "niente bonus") : "≈ " + mezzi(v);
+    app.querySelector("#riep").innerHTML = riepilogoProf();
+  }));
+  app.querySelectorAll("[data-det]").forEach(d => d.addEventListener("toggle", () => { P.lista[+d.dataset.det].aperta = d.open; }));
+  app.querySelectorAll("[data-cambia]").forEach(b => b.addEventListener("click", () => {
+    const n = +b.dataset.cambia, vecchia = P.lista[n];
+    const nuova = pescaProf(x => x.k !== vecchia.k && (vecchia.coll ? x.coll : x.tipo === vecchia.tipo && x.argomento === vecchia.argomento))
+      || pescaProf(x => x.k !== vecchia.k && (vecchia.coll ? x.coll : !x.coll));
+    if(nuova){ P.lista[n] = nuova; ridisegna(`[data-cambia="${n}"]`); }
+  }));
+  app.querySelectorAll("[data-togli]").forEach(b => b.addEventListener("click", () => { P.lista.splice(+b.dataset.togli, 1); ridisegna(P.lista.length ? null : "#pesca"); }));
+}
+const instrada = () => location.hash === "#prof" ? generatore() : inizio();
+window.addEventListener("hashchange", () => { if(location.hash === "#prof" || location.hash === "" ) instrada(); });
+instrada();
 /* per le prove automatiche */
-window.__interrogazione = {S:() => S, imp, votoDomanda, fascia};
+window.__interrogazione = {S:() => S, P, imp, votoDomanda, fascia};
 })();
