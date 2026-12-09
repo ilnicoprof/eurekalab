@@ -130,6 +130,33 @@ textarea.campo{width:100%;min-height:110px;font-family:var(--f-body);font-size:1
 .voce.giusto .esito{color:var(--ok)}.voce.sbagliato .esito{color:var(--errore)}
 .voce p{margin:0}
 .spiega{font-family:var(--f-hand);font-size:1.12rem;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--giallo) 30%,transparent);border:1.5px dashed var(--giallo-ink)}
+/* il codice per il prof (fine prova) */
+.codice{display:grid;gap:8px;padding:12px;border-radius:14px;border:2px dashed var(--ink);background:var(--pill)}
+.codice p{margin:0}
+.codice code{font-family:var(--f-mono);font-weight:800;font-size:1.15rem;letter-spacing:.04em;overflow-wrap:anywhere;user-select:all;padding:6px 10px;border-radius:10px;background:var(--card);border:1.5px solid var(--line)}
+.codice .nota{font-size:.88rem;color:var(--ink-soft)}
+/* la schermata del prof (#prof) */
+.prof-in textarea.campo{min-height:150px;font-family:var(--f-mono);font-size:.95rem}
+.prof-nota{margin:0;font-size:.9rem;color:var(--ink-soft);max-width:70ch}
+.avviso{margin:0;padding:8px 10px;border-radius:10px;background:var(--errore-bg);color:var(--errore);font-weight:700;font-size:.92rem}
+.cifre{display:flex;flex-wrap:wrap;gap:10px}
+.cifra{display:grid;gap:0;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--card);min-width:110px}
+.cifra b{font-family:var(--f-display);font-size:1.7rem;line-height:1.1}
+.cifra span{font-size:.82rem;color:var(--ink-soft);font-weight:700}
+.tabella{overflow-x:auto;min-width:0}
+.tabella table{width:100%;border-collapse:collapse;font-size:.93rem}
+.tabella th,.tabella td{padding:7px 8px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:top}
+.tabella th{font-size:.8rem;color:var(--ink-soft);white-space:nowrap}
+.tabella td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barretta{display:flex;height:12px;min-width:90px;border-radius:999px;overflow:hidden;border:1.5px solid var(--ink);background:var(--card)}
+.barretta i{display:block;height:100%}
+.barretta .g{background:var(--ok)}.barretta .s{background:var(--errore)}.barretta .v{background:var(--line)}
+.legenda{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:var(--ink-soft);font-weight:700}
+.legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:4px}
+.qprof summary{cursor:pointer;font-weight:800}
+.qprof .voce{margin-top:8px}
+.pill-err{display:inline-block;margin:2px 4px 2px 0;padding:1px 8px;border-radius:999px;font-size:.8rem;font-weight:800;border:1.5px solid var(--errore);color:var(--errore);background:var(--errore-bg)}
+.pill-vuoto{border-color:var(--line);color:var(--ink-soft);background:var(--pill)}
 .firma{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:.8rem;color:var(--ink-soft);z-index:5}
 .firma img{width:26px;height:26px;border-radius:50%}
 @media (max-width:480px){.firma{padding:3px}.firma span{display:none}}
@@ -309,6 +336,7 @@ function disegnaCorrezione(){
     <div class="punteggio"><span class="grande">${giusti} / ${lista.length}</span>
       <span>${daValutare ? `Mancano ${daValutare} ${daValutare === 1 ? "risposta aperta" : "risposte aperte"} da autovalutare: confrontale con la soluzione qui sotto.` : giusti === lista.length ? "Tutto giusto, complimenti!" : "Leggi le spiegazioni dei quesiti in rosso."}${P.cronometro ? `<br>Tempo: ${mmss(prova.fine - prova.inizio)}` : ""}</span></div>
     <div class="numeri">${lista.map((q, i) => `<a class="num ${esiti[i] === true ? "giusto" : esiti[i] === false ? "sbagliato" : ""}" href="#voce${i}">${i + 1}</a>`).join("")}</div>
+    ${boxCodice(esiti)}
     <div class="azioni"><button class="btn blu" type="button" id="rifai">Nuova prova</button><button class="btn" type="button" id="cambia">Cambia classe o ambito</button></div></section>
   <section class="correzione" aria-label="Correzione dei quesiti">${lista.map((q, i) => `<article class="voce ${esiti[i] === true ? "giusto" : esiti[i] === false ? "sbagliato" : ""}" id="voce${i}">
       <span class="esito">Quesito ${i + 1} · ${esiti[i] === true ? "giusto" : esiti[i] === false ? "sbagliato" : "da autovalutare"}</span>
@@ -321,9 +349,146 @@ function disegnaCorrezione(){
   $("#rifai").onclick = inizia;
   $("#cambia").onclick = () => { prova = null; scelta(); scrollTo({top:0}); };
   document.querySelectorAll("[data-auto]").forEach(b => b.onclick = () => { const y = scrollY; prova.auto[+b.dataset.auto] = b.dataset.v === "true"; disegnaCorrezione(); scrollTo({top:y}); });
+  $("#copia-codice")?.addEventListener("click", copiaCodice);
 }
 
-scelta();
+/* ===== 4. il codice per il prof =====
+   Alla fine della prova l'alunno riceve un codice (niente nomi dentro): il prof lo incolla in invalsi.html#prof.
+   Dentro ci sono, in bit: versione, classe, giorno, minuti, e per ogni quesito il suo id e l'esito.
+   L'id di un quesito è «prefisso-numero» (es. st-07): il numero del prefisso viene da PREFISSI.
+   ATTENZIONE: PREFISSI si allunga solo in fondo, mai riordinare o togliere, se no i vecchi codici non si leggono più. */
+const PREFISSI = ["nr", "cc", "sv", "so", "er", "st", "pr", "lo", "ft", "e23"];
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";   /* senza I, L, O, U: non si confondono quando si ricopiano */
+const GIORNO0 = Date.UTC(2026, 8, 1);            /* 1 settembre 2026 */
+const ESITO = {vuoto:0, sbagliato:1, giusto:2, auto:3};
+const QPERID = new Map(TUTTI.map(q => [q.id, q]));
+const verifica = bits => { let h = 0; for(let i = 0; i < bits.length; i++) h = (h * 31 + (bits[i] === "1" ? 7 : 3) + i) % 1021; return h; };
+const aBit = (n, k) => n.toString(2).padStart(k, "0").slice(-k);
+function creaCodice(esiti){
+  const voci = prova.lista.map((q, i) => {
+    const m = /^([a-z0-9]+?)-(\d+)$/.exec(q.id), p = m ? PREFISSI.indexOf(m[1]) : -1;
+    if(p < 0 || +m[2] > 127) return null;
+    const r = prova.risposte[i];
+    const e = esiti[i] === true ? ESITO.giusto : esiti[i] === false ? (q.tipo !== "aperta" && !risposto(q, r) ? ESITO.vuoto : ESITO.sbagliato) : ESITO.auto;
+    return aBit(p, 4) + aBit(+m[2], 7) + aBit(e, 2);
+  }).filter(Boolean);
+  const giorno = Math.max(0, Math.min(2047, Math.floor((Date.now() - GIORNO0) / 864e5)));
+  const minuti = P.cronometro && prova.fine ? Math.max(1, Math.min(127, Math.round((prova.fine - prova.inizio) / 6e4))) : 0;
+  let bits = aBit(1, 3) + aBit(Math.max(0, CLASSI.indexOf(P.classe)), 2) + aBit(giorno, 11) + aBit(minuti, 7) + aBit(voci.length, 5) + voci.join("");
+  bits += aBit(verifica(bits), 10);
+  while(bits.length % 5) bits += "0";
+  let t = ""; for(let i = 0; i < bits.length; i += 5) t += B32[parseInt(bits.slice(i, i + 5), 2)];
+  return "INV-" + t.match(/.{1,4}/g).join("-");
+}
+function leggiCodice(testo){
+  const pulito = String(testo).toUpperCase().replace(/^INV/, "").replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  let bits = "";
+  for(const c of pulito){ const v = B32.indexOf(c); if(v < 0) return null; bits += aBit(v, 5); }
+  let k = 0; const leggi = n => { const v = parseInt(bits.slice(k, k + n), 2); k += n; return v; };
+  if(bits.length < 38) return null;
+  const versione = leggi(3); if(versione !== 1) return null;
+  const classe = CLASSI[leggi(2)], giorno = leggi(11), minuti = leggi(7), n = leggi(5);
+  const fineDati = 28 + n * 13;
+  if(bits.length < fineDati + 10) return null;
+  const voci = [];
+  for(let i = 0; i < n; i++){ const p = leggi(4), num = leggi(7), e = leggi(2); voci.push({id:`${PREFISSI[p] ?? "?"}-${String(num).padStart(2, "0")}`, e}); }
+  if(leggi(10) !== verifica(bits.slice(0, fineDati))) return null;
+  if(/[^0]/.test(bits.slice(fineDati + 10))) return null;
+  return {classe, data:new Date(GIORNO0 + giorno * 864e5), minuti, voci};
+}
+function boxCodice(esiti){
+  prova.codice = creaCodice(esiti);
+  return `<div class="codice"><p><b>Il tuo codice per il prof</b></p>
+    <code id="il-codice">${prova.codice}</code>
+    <div class="azioni"><button class="btn piccolo" type="button" id="copia-codice">Copia il codice</button><span class="nota" id="copiato" role="status"></span></div>
+    <p class="nota">Se il prof te lo chiede, copialo e mandaglielo (per esempio su Classroom) oppure ricopialo sul quaderno. Nel codice c'è solo com'è andata la prova, non il tuo nome.</p></div>`;
+}
+async function copiaCodice(){
+  try{ await navigator.clipboard.writeText(prova.codice); $("#copiato").textContent = "Copiato!"; }
+  catch(e){ const r = document.createRange(); r.selectNodeContents($("#il-codice")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#copiato").textContent = "Selezionato: ora premi Ctrl+C (o Cmd+C)"; }
+}
+
+/* ===== 5. la schermata del prof: invalsi.html#prof =====
+   Il prof incolla i codici (uno per riga, volendo con un'etichetta davanti, es. «Marco: INV-…»).
+   Niente viene salvato o inviato: tutto resta in questa pagina aperta. */
+const PROF = {testo:"", apri:new Set()};
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const dataIt = d => d.toLocaleDateString("it-IT", {day:"numeric", month:"short", timeZone:"UTC"});
+const barretta = (g, s, v) => { const t = g + s + v || 1; return `<span class="barretta" aria-hidden="true"><i class="g" style="width:${100*g/t}%"></i><i class="s" style="width:${100*s/t}%"></i><i class="v" style="width:${100*v/t}%"></i></span>`; };
+function analizza(testo){
+  const righe = testo.split(/\n/).map(r => r.trim()).filter(Boolean), alunni = [], errori = [];
+  righe.forEach((riga, i) => {
+    const m = /\bINV[\s\-]+[0-9A-Z][0-9A-Z\s\-]*/i.exec(riga);
+    if(!m){ errori.push(riga); return; }
+    /* se dopo il codice c'è altro testo (es. «ok»), lo tolgo un pezzo alla volta */
+    let pezzi = m[0].trim().split(/\s+/), c = null;
+    while(pezzi.length && !(c = leggiCodice(pezzi.join("")))) pezzi.pop();
+    if(!c){ errori.push(riga); return; }
+    const etichetta = riga.slice(0, m.index).replace(/[\s:;,\-–]+$/, "").trim();
+    alunni.push({...c, etichetta:etichetta || `Codice ${alunni.length + 1}`, codice:m[0].trim()});
+  });
+  return {alunni, errori};
+}
+function profPagina(){
+  clearInterval(timer);
+  document.title = "Allenamento INVALSI · prof";
+  $("#app").innerHTML = `<section class="pannello prof-in" aria-labelledby="t-prof"><h2 id="t-prof">I risultati della classe</h2>
+    <p class="prof-nota">Incolla qui i codici degli alunni, <b>uno per riga</b>. Se vuoi, scrivi davanti un nome o un numero (es. <code>Marco: INV-…</code>): resta solo su questo computer, non viene salvato né inviato.</p>
+    <label class="riga"><b>Codici</b><textarea class="campo" id="codici" spellcheck="false" autocomplete="off" placeholder="INV-…">${esc(PROF.testo)}</textarea></label>
+    <div class="azioni"><button class="btn blu" type="button" id="analizza">Vedi le statistiche</button><button class="btn" type="button" id="svuota">Svuota</button><a class="btn" href="invalsi.html" id="esci">Torna alla prova</a></div></section>
+    <div id="esito-prof" style="display:grid;gap:18px"></div>`;
+  $("#analizza").onclick = () => { PROF.testo = $("#codici").value; PROF.apri.clear(); statistiche(); };
+  $("#svuota").onclick = () => { PROF.testo = ""; $("#codici").value = ""; $("#esito-prof").innerHTML = ""; $("#codici").focus(); };
+  $("#esci").onclick = e => { e.preventDefault(); history.pushState(null, "", location.pathname); instrada(); };
+  if(PROF.testo) statistiche();
+}
+function statistiche(){
+  const {alunni, errori} = analizza(PROF.testo), box = $("#esito-prof");
+  if(!alunni.length){ box.innerHTML = errori.length ? `<section class="pannello"><p class="avviso">Nessun codice valido. Controlla di averli copiati per intero (iniziano con INV-).</p></section>` : ""; return; }
+  /* per quesito */
+  const perQ = new Map();
+  alunni.forEach((a, ia) => a.voci.forEach(v => {
+    const s = perQ.get(v.id) || {id:v.id, q:QPERID.get(v.id), g:0, s:0, v:0, a:0, chi:[]};
+    if(v.e === ESITO.giusto) s.g++; else if(v.e === ESITO.sbagliato){ s.s++; s.chi.push(ia); } else if(v.e === ESITO.vuoto){ s.v++; s.chi.push(ia); } else s.a++;
+    perQ.set(v.id, s);
+  }));
+  const quesiti = [...perQ.values()].map(s => ({...s, n:s.g + s.s + s.v + s.a})).sort((x, y) => (y.s + y.v) / y.n - (x.s + x.v) / x.n || y.n - x.n || x.id.localeCompare(y.id));
+  /* per gruppo (ambito o capitolo) */
+  const gruppi = campo => { const m = new Map(); quesiti.forEach(s => { const k = s.q?.[campo] || "—"; const g = m.get(k) || {k, g:0, s:0, v:0}; g.g += s.g; g.s += s.s; g.v += s.v; m.set(k, g); }); return [...m.values()].sort((a, b) => pct(a.g, a.g + a.s + a.v) - pct(b.g, b.g + b.s + b.v)); };
+  const tot = alunni.reduce((t, a) => { a.voci.forEach(v => { t.n++; if(v.e === ESITO.giusto) t.g++; }); return t; }, {n:0, g:0});
+  const tempi = alunni.filter(a => a.minuti).map(a => a.minuti);
+  const tabGruppi = (titolo, righe) => `<div class="tabella"><table><thead><tr><th>${titolo}</th><th class="n">Giuste</th><th></th></tr></thead><tbody>${righe.map(g => `<tr><td>${esc(g.k)}</td><td class="n">${pct(g.g, g.g + g.s + g.v)}%</td><td>${barretta(g.g, g.s, g.v)}</td></tr>`).join("")}</tbody></table></div>`;
+  box.innerHTML = `
+  ${errori.length ? `<p class="avviso">${errori.length === 1 ? "Una riga non è stata letta" : `${errori.length} righe non sono state lette`} (codice incompleto o ricopiato male): ${errori.map(r => `«${esc(r.length > 40 ? r.slice(0, 40) + "…" : r)}»`).join(", ")}</p>` : ""}
+  <section class="pannello" aria-labelledby="t-tot"><h2 id="t-tot">In sintesi</h2>
+    <div class="cifre"><div class="cifra"><b>${alunni.length}</b><span>${alunni.length === 1 ? "prova" : "prove"}</span></div>
+      <div class="cifra"><b>${pct(tot.g, tot.n)}%</b><span>risposte giuste</span></div>
+      <div class="cifra"><b>${quesiti.length}</b><span>quesiti diversi</span></div>
+      ${tempi.length ? `<div class="cifra"><b>${Math.round(tempi.reduce((a, b) => a + b, 0) / tempi.length)} min</b><span>tempo medio</span></div>` : ""}</div>
+    <div class="legenda"><span><i style="background:var(--ok)"></i>giuste</span><span><i style="background:var(--errore)"></i>sbagliate</span><span><i style="background:var(--line)"></i>senza risposta</span></div>
+    ${tabGruppi("Ambito", gruppi("ambito"))}
+    ${tabGruppi("Argomento", gruppi("capitolo"))}</section>
+  <section class="pannello" aria-labelledby="t-q"><h2 id="t-q">Quesito per quesito</h2>
+    <p class="prof-nota">In cima quelli sbagliati di più. Tocca un quesito per rileggerlo con la risposta giusta e la spiegazione.</p>
+    <div style="display:grid;gap:8px">${quesiti.map(s => `<details class="qprof" data-q="${esc(s.id)}"${PROF.apri.has(s.id) ? " open" : ""}><summary>${esc(s.id)} · ${s.q ? esc(s.q.capitolo || s.q.ambito) : "quesito non trovato"} — <span style="color:var(--errore)">${s.s + s.v} su ${s.n} ${s.s + s.v === 1 ? "sbagliato" : "sbagliati"}</span>${s.v ? ` (${s.v} senza risposta)` : ""}</summary>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px">${barretta(s.g, s.s, s.v)}<span class="prof-nota">giuste ${s.g} · sbagliate ${s.s} · senza risposta ${s.v}${s.a ? ` · da autovalutare ${s.a}` : ""}</span></div>
+      ${s.chi.length ? `<p class="prof-nota" style="margin-top:6px">Chi l'ha sbagliato: ${s.chi.map(i => esc(alunni[i].etichetta)).join(", ")}</p>` : ""}
+      ${s.q ? `<article class="voce"><p>${testoHtml(s.q.tipo === "completa" ? s.q.testo.replace(/___/g, "____") : s.q.testo)}</p>
+        ${s.q.figura ? `<div class="figura">${s.q.figura.trim().startsWith("<svg") ? s.q.figura : `<img src="${esc(s.q.figura)}" alt="Figura del quesito">`}</div>` : ""}
+        ${s.q.tipo === "multipla" ? `<p>${s.q.opzioni.map((o, k) => `${LETTERE[k]}) ${testoHtml(o)}`).join("<br>")}</p>` : ""}
+        <p><b>Risposta giusta:</b> ${rispostaGiusta(s.q)}</p>${s.q.spiegazione ? `<p class="spiega">${testoHtml(s.q.spiegazione)}</p>` : ""}</article>` : ""}</details>`).join("")}</div></section>
+  <section class="pannello" aria-labelledby="t-al"><h2 id="t-al">Prova per prova</h2>
+    <div class="tabella"><table><thead><tr><th>Alunno</th><th class="n">Giuste</th><th>Data</th><th class="n">Tempo</th><th>Quesiti sbagliati</th></tr></thead><tbody>${alunni.map(a => {
+      const g = a.voci.filter(v => v.e === ESITO.giusto).length;
+      const male = a.voci.filter(v => v.e === ESITO.sbagliato || v.e === ESITO.vuoto);
+      return `<tr><td>${esc(a.etichetta)}</td><td class="n">${g} / ${a.voci.length}</td><td>${dataIt(a.data)}</td><td class="n">${a.minuti ? a.minuti + " min" : "—"}</td><td>${male.length ? male.map(v => `<span class="pill-err${v.e === ESITO.vuoto ? " pill-vuoto" : ""}">${esc(v.id)}</span>`).join("") : "nessuno"}</td></tr>`; }).join("")}</tbody></table></div></section>`;
+  box.querySelectorAll("details[data-q]").forEach(d => d.addEventListener("toggle", () => d.open ? PROF.apri.add(d.dataset.q) : PROF.apri.delete(d.dataset.q)));
+}
+
+/* ===== avvio: #prof = schermata del prof, altrimenti la prova ===== */
+function instrada(){ if(location.hash === "#prof") profPagina(); else { document.title = "Allenamento INVALSI"; prova = null; scelta(); } scrollTo({top:0}); }
+addEventListener("hashchange", instrada);
+instrada();
 </script>
 </body>
 </html>
