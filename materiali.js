@@ -28,13 +28,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 379,
+    "kb": 352,
     "link": "materiali/ARITMETICA/1 - Insiemi, tabelle e grafici/Insiemi, tabelle e grafici - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 610,
+    "kb": 564,
     "link": "materiali/ARITMETICA/1 - Insiemi, tabelle e grafici/Insiemi, tabelle e grafici - Scheda PEI semplificata.pdf"
    },
    {
@@ -46,13 +46,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 297,
+    "kb": 733,
     "link": "materiali/ARITMETICA/1 - Insiemi, tabelle e grafici/Insiemi, tabelle e grafici - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 153,
+    "kb": 370,
     "link": "materiali/ARITMETICA/1 - Insiemi, tabelle e grafici/Insiemi, tabelle e grafici - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -85,13 +85,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 361,
+    "kb": 294,
     "link": "materiali/ARITMETICA/1 - Numeri naturali e decimali/Numeri naturali e decimali - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 539,
+    "kb": 493,
     "link": "materiali/ARITMETICA/1 - Numeri naturali e decimali/Numeri naturali e decimali - Scheda PEI semplificata.pdf"
    },
    {
@@ -103,13 +103,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 337,
+    "kb": 829,
     "link": "materiali/ARITMETICA/1 - Numeri naturali e decimali/Numeri naturali e decimali - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 155,
+    "kb": 373,
     "link": "materiali/ARITMETICA/1 - Numeri naturali e decimali/Numeri naturali e decimali - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -142,13 +142,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 299,
+    "kb": 289,
     "link": "materiali/GEOMETRIA/1 - I primi elementi della geometria/I primi elementi della geometria - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 593,
+    "kb": 556,
     "link": "materiali/GEOMETRIA/1 - I primi elementi della geometria/I primi elementi della geometria - Scheda PEI semplificata.pdf"
    },
    {
@@ -160,13 +160,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 305,
+    "kb": 711,
     "link": "materiali/GEOMETRIA/1 - I primi elementi della geometria/I primi elementi della geometria - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 170,
+    "kb": 383,
     "link": "materiali/GEOMETRIA/1 - I primi elementi della geometria/I primi elementi della geometria - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -199,13 +199,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 366,
+    "kb": 339,
     "link": "materiali/GEOMETRIA/1 - I segmenti/I segmenti - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 612,
+    "kb": 594,
     "link": "materiali/GEOMETRIA/1 - I segmenti/I segmenti - Scheda PEI semplificata.pdf"
    },
    {
@@ -217,13 +217,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 334,
+    "kb": 817,
     "link": "materiali/GEOMETRIA/1 - I segmenti/I segmenti - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 162,
+    "kb": 391,
     "link": "materiali/GEOMETRIA/1 - I segmenti/I segmenti - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -250,13 +250,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 272,
+    "kb": 274,
     "link": "materiali/GEOMETRIA/3 - Circonferenza e cerchio/Circonferenza e cerchio - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 679,
+    "kb": 616,
     "link": "materiali/GEOMETRIA/3 - Circonferenza e cerchio/Circonferenza e cerchio - Scheda PEI semplificata.pdf"
    },
    {
@@ -268,13 +268,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 235,
+    "kb": 590,
     "link": "materiali/GEOMETRIA/3 - Circonferenza e cerchio/Circonferenza e cerchio - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 148,
+    "kb": 384,
     "link": "materiali/GEOMETRIA/3 - Circonferenza e cerchio/Circonferenza e cerchio - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -301,13 +301,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 289,
+    "kb": 301,
     "link": "materiali/GEOMETRIA/3 - I solidi e i poliedri/I solidi e i poliedri - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 643,
+    "kb": 676,
     "link": "materiali/GEOMETRIA/3 - I solidi e i poliedri/I solidi e i poliedri - Scheda PEI semplificata.pdf"
    },
    {
@@ -319,13 +319,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 265,
+    "kb": 665,
     "link": "materiali/GEOMETRIA/3 - I solidi e i poliedri/I solidi e i poliedri - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 161,
+    "kb": 382,
     "link": "materiali/GEOMETRIA/3 - I solidi e i poliedri/I solidi e i poliedri - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -358,13 +358,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 256,
+    "kb": 278,
     "link": "materiali/ALGEBRA/3 - I numeri relativi/I numeri relativi - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 682,
+    "kb": 642,
     "link": "materiali/ALGEBRA/3 - I numeri relativi/I numeri relativi - Scheda PEI semplificata.pdf"
    },
    {
@@ -376,13 +376,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 208,
+    "kb": 497,
     "link": "materiali/ALGEBRA/3 - I numeri relativi/I numeri relativi - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 154,
+    "kb": 395,
     "link": "materiali/ALGEBRA/3 - I numeri relativi/I numeri relativi - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -421,7 +421,7 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 350,
+    "kb": 327,
     "link": "materiali/ALGEBRA/3 - Le operazioni con i numeri relativi/Le operazioni con i numeri relativi - Scheda PEI.pdf"
    },
    {
@@ -439,13 +439,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 311,
+    "kb": 722,
     "link": "materiali/ALGEBRA/3 - Le operazioni con i numeri relativi/Le operazioni con i numeri relativi - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 150,
+    "kb": 354,
     "link": "materiali/ALGEBRA/3 - Le operazioni con i numeri relativi/Le operazioni con i numeri relativi - Esercizi PEI semplificata.pdf"
    },
    {
@@ -478,13 +478,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 357,
+    "kb": 351,
     "link": "materiali/ALGEBRA/3 - Il calcolo letterale/Il calcolo letterale - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 526,
+    "kb": 521,
     "link": "materiali/ALGEBRA/3 - Il calcolo letterale/Il calcolo letterale - Scheda PEI semplificata.pdf"
    },
    {
@@ -496,13 +496,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 324,
+    "kb": 744,
     "link": "materiali/ALGEBRA/3 - Il calcolo letterale/Il calcolo letterale - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 149,
+    "kb": 335,
     "link": "materiali/ALGEBRA/3 - Il calcolo letterale/Il calcolo letterale - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -535,13 +535,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 308,
+    "kb": 275,
     "link": "materiali/SCIENZE/1 - Metodo, grandezze e misure/Metodo, grandezze e misure - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 692,
+    "kb": 724,
     "link": "materiali/SCIENZE/1 - Metodo, grandezze e misure/Metodo, grandezze e misure - Scheda PEI semplificata.pdf"
    },
    {
@@ -553,13 +553,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 270,
+    "kb": 661,
     "link": "materiali/SCIENZE/1 - Metodo, grandezze e misure/Metodo, grandezze e misure - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 161,
+    "kb": 391,
     "link": "materiali/SCIENZE/1 - Metodo, grandezze e misure/Metodo, grandezze e misure - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -592,13 +592,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 428,
+    "kb": 337,
     "link": "materiali/SCIENZE/1 - Gli stati di aggregazione della materia/Gli stati di aggregazione della materia - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 569,
+    "kb": 589,
     "link": "materiali/SCIENZE/1 - Gli stati di aggregazione della materia/Gli stati di aggregazione della materia - Scheda PEI semplificata.pdf"
    },
    {
@@ -610,13 +610,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 374,
+    "kb": 932,
     "link": "materiali/SCIENZE/1 - Gli stati di aggregazione della materia/Gli stati di aggregazione della materia - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 183,
+    "kb": 440,
     "link": "materiali/SCIENZE/1 - Gli stati di aggregazione della materia/Gli stati di aggregazione della materia - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -649,13 +649,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 370,
+    "kb": 371,
     "link": "materiali/SCIENZE/2 - Dentro la materia/Dentro la materia - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 669,
+    "kb": 633,
     "link": "materiali/SCIENZE/2 - Dentro la materia/Dentro la materia - Scheda PEI semplificata.pdf"
    },
    {
@@ -667,13 +667,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 288,
+    "kb": 699,
     "link": "materiali/SCIENZE/2 - Dentro la materia/Dentro la materia - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 163,
+    "kb": 394,
     "link": "materiali/SCIENZE/2 - Dentro la materia/Dentro la materia - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -706,13 +706,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 392,
+    "kb": 339,
     "link": "materiali/SCIENZE/2 - La materia si trasforma/La materia si trasforma - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 700,
+    "kb": 712,
     "link": "materiali/SCIENZE/2 - La materia si trasforma/La materia si trasforma - Scheda PEI semplificata.pdf"
    },
    {
@@ -724,13 +724,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 346,
+    "kb": 884,
     "link": "materiali/SCIENZE/2 - La materia si trasforma/La materia si trasforma - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 160,
+    "kb": 398,
     "link": "materiali/SCIENZE/2 - La materia si trasforma/La materia si trasforma - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -763,13 +763,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 340,
+    "kb": 345,
     "link": "materiali/SCIENZE/3 - Genetica e DNA/Genetica e DNA - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 550,
+    "kb": 535,
     "link": "materiali/SCIENZE/3 - Genetica e DNA/Genetica e DNA - Scheda PEI semplificata.pdf"
    },
    {
@@ -781,13 +781,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 287,
+    "kb": 710,
     "link": "materiali/SCIENZE/3 - Genetica e DNA/Genetica e DNA - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 152,
+    "kb": 373,
     "link": "materiali/SCIENZE/3 - Genetica e DNA/Genetica e DNA - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -820,13 +820,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 314,
+    "kb": 286,
     "link": "materiali/SCIENZE/3 - Apparato riproduttore/Apparato riproduttore - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 646,
+    "kb": 604,
     "link": "materiali/SCIENZE/3 - Apparato riproduttore/Apparato riproduttore - Scheda PEI semplificata.pdf"
    },
    {
@@ -838,13 +838,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 275,
+    "kb": 651,
     "link": "materiali/SCIENZE/3 - Apparato riproduttore/Apparato riproduttore - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 154,
+    "kb": 390,
     "link": "materiali/SCIENZE/3 - Apparato riproduttore/Apparato riproduttore - Esercizi PEI semplificata.pdf"
    }
   ]
@@ -877,13 +877,13 @@ const CAPITOLI = [
    {
     "nome": "Scheda PEI",
     "formato": "PDF",
-    "kb": 349,
+    "kb": 312,
     "link": "materiali/SCIENZE/3 - Sistema nervoso/Sistema nervoso - Scheda PEI.pdf"
    },
    {
     "nome": "Scheda PEI semplificata",
     "formato": "PDF",
-    "kb": 651,
+    "kb": 613,
     "link": "materiali/SCIENZE/3 - Sistema nervoso/Sistema nervoso - Scheda PEI semplificata.pdf"
    },
    {
@@ -895,13 +895,13 @@ const CAPITOLI = [
    {
     "nome": "Esercizi PEI",
     "formato": "PDF",
-    "kb": 302,
+    "kb": 680,
     "link": "materiali/SCIENZE/3 - Sistema nervoso/Sistema nervoso - Esercizi PEI.pdf"
    },
    {
     "nome": "Esercizi PEI semplificati",
     "formato": "PDF",
-    "kb": 151,
+    "kb": 342,
     "link": "materiali/SCIENZE/3 - Sistema nervoso/Sistema nervoso - Esercizi PEI semplificata.pdf"
    }
   ]
