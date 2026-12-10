@@ -21,7 +21,7 @@
      non la abbassa mai. Formato: {tipo:"capitolo"|"capitoli"|"materie", con:"Genetica e DNA" (per gli altri due tipi), d,
      gruppi:[{t:"titolo", chiavi:[…]}, …], ponte:"la frase che spiega il legame" (vale il triplo), trappola, correzione, aiuto, r}.
      I collegamenti con altri capitoli o altre materie escono solo se l'alunno li accende all'inizio.
-   - #prof in fondo all'indirizzo: generatore di domande per il prof (pesca, spunta mentre l'alunno parla, voto indicativo).
+   - #prof in fondo all'indirizzo: generatore per il prof, una domanda nuova a ogni pressione (o un collegamento), spunte facoltative.
    Niente viene inviato a nessuno: le ultime prove restano solo su questo dispositivo. */
 (() => {
 "use strict";
@@ -169,6 +169,10 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body)
 .carta-prof .sotto{margin:0;font-family:var(--f-display)}
 .chip.errore{border-style:dashed}
 .lista-prof{display:grid;gap:18px}
+.pulsanti-prof{justify-content:center;scroll-margin-top:12px}
+.carta-prof.coll{border-style:dashed}
+.spunte-prof summary{cursor:pointer;font-weight:800}
+.spunte-prof[open]{display:grid;gap:10px}
 .carta-prof details summary{cursor:pointer;font-weight:800}
 .carta-prof details p{margin:.5em 0 0}
 .riep-prof b{font-family:var(--f-display);font-size:1.8rem}
@@ -216,8 +220,6 @@ function applicaGuidata(){
 applicaGuidata();
 
 /* ---------- voti ---------- */
-/* minuscola solo l'iniziale, e solo se la prima parola non è una sigla (DNA, IST…): nomi propri e sigle restano come sono */
-const minuscolo = t => /^\p{Lu}{2}/u.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
 const PESO_ESS = 2, PESO_PONTE = 3;
 const essenziale = k => k.startsWith("*") || k.startsWith("!");
 const ponte = k => k.startsWith("!");
@@ -261,7 +263,7 @@ function nuovaProva(){
 }
 function preparaDomande(argPiacere){
   const a = DATI.argomenti[argPiacere];
-  const prima = {argomento:argPiacere, piacere:true, d:"Parlami di un argomento a piacere: " + minuscolo(a.titolo) + ".", dTitolo:a.titolo,
+  const prima = {argomento:argPiacere, piacere:true, d:"Parlami di un argomento a piacere: «" + a.titolo + "».", dTitolo:a.titolo,
     chiavi:a.piacere, aiuto:a.aiuto || "Parti dalla definizione, poi spiega come funziona e fai un esempio.", r:a.r || "", trappola:a.trappola || null};
   /* le altre 3: argomenti diversi tra loro e dall'argomento a piacere */
   const altri = mescola(DATI.argomenti.map((_, i) => i).filter(i => i !== argPiacere)).slice(0, 3);
@@ -538,23 +540,24 @@ function fine(){
 }
 
 /* ---------- 7. per il prof: generatore di domande (pagina.html#prof) ----------
-   Il prof pesca le domande da fare in classe, spunta le parole chiave mentre l'alunno parla e vede un voto indicativo.
+   Il prof chiama più alunni e fa una domanda a ciascuno, a giro: ogni pressione del pulsante dà UNA domanda nuova
+   (dagli argomenti scelti), un altro pulsante dà una domanda di collegamento. Non ci sono domande «per alunno».
+   Si può spuntare mentre l'alunno parla per avere un voto indicativo della singola risposta.
    Non si salva niente e non si scrivono nomi: tutto si azzera ricaricando la pagina. */
-const P = {argomenti:new Set(DATI.argomenti.map((_, i) => i)), tipi:new Set(["domanda", "piacere", "capitolo"]), lista:[], usate:new Set(), giro:false};
-const TIPI_PROF = [
-  {id:"domanda", t:"Domande sugli argomenti"},
-  {id:"piacere", t:"Argomento a piacere"},
-  {id:"capitolo", t:"Collegamenti nel capitolo", se:"capitolo"},
-  {id:"capitoli", t:"Collegamenti con altri capitoli", se:"capitoli"},
-  {id:"materie", t:"Collegamenti con altre materie", se:"materie"}
-].filter(x => !x.se || (DATI.collegamenti || []).some(c => (c.tipo || "capitolo") === x.se));
+const P = {argomenti:new Set(DATI.argomenti.map((_, i) => i)), tipi:new Set(["domanda", "capitolo"]), carta:null, n:0, usate:new Set(), giro:{domanda:false, coll:false}};
+const TIPI_DOM = [{id:"domanda", t:"Domande sugli argomenti"}, {id:"piacere", t:"Argomento a piacere"}];
+const TIPI_COLL = [
+  {id:"capitolo", t:"Nel capitolo"},
+  {id:"capitoli", t:"Con altri capitoli"},
+  {id:"materie", t:"Con altre materie"}
+].filter(x => (DATI.collegamenti || []).some(c => (c.tipo || "capitolo") === x.id));
 function poolProf(){
   const out = [];
   DATI.argomenti.forEach((a, ai) => {
     if(!P.argomenti.has(ai)) return;
     if(P.tipi.has("domanda")) a.domande.forEach((d, di) => out.push({k:`d${ai}.${di}`, tipo:"domanda", argomento:ai, ...d}));
     if(P.tipi.has("piacere") && a.piacere) out.push({k:`p${ai}`, tipo:"piacere", piacere:true, argomento:ai,
-      d:"Parlami di un argomento a piacere: " + minuscolo(a.titolo) + ".", chiavi:a.piacere, aiuto:a.aiuto, r:a.r, trappola:a.trappola, correzione:a.correzione});
+      d:"Parlami di un argomento a piacere: «" + a.titolo + "».", chiavi:a.piacere, aiuto:a.aiuto, r:a.r, trappola:a.trappola, correzione:a.correzione});
   });
   (DATI.collegamenti || []).forEach((c, ci) => {
     const t = c.tipo || "capitolo"; if(!P.tipi.has(t)) return;
@@ -565,104 +568,79 @@ function poolProf(){
   return out;
 }
 const nuovaCarta = x => ({...x, spunte:new Set(), trappolaPresa:false, esposizione:null, aperta:false});
-function pescaProf(filtro = () => true){
-  const tutte = poolProf().filter(filtro);
+/* pesca una domanda mai uscita (nell'insieme richiesto); finite tutte, si ricomincia */
+function pescaProf(coll){
+  const tutte = poolProf().filter(x => !!x.coll === coll);
   if(!tutte.length) return null;
-  let libere = tutte.filter(x => !P.usate.has(x.k) && !P.lista.some(c => c.k === x.k));
-  if(!libere.length){ tutte.forEach(x => P.usate.delete(x.k)); P.giro = true; libere = tutte.filter(x => !P.lista.some(c => c.k === x.k)); if(!libere.length) libere = tutte; }
+  const quale = coll ? "coll" : "domanda";
+  let libere = tutte.filter(x => !P.usate.has(x.k) && x.k !== P.carta?.k);
+  if(!libere.length){ tutte.forEach(x => P.usate.delete(x.k)); P.giro[quale] = true; libere = tutte.filter(x => x.k !== P.carta?.k); if(!libere.length) libere = tutte; }
   const x = mescola(libere)[0]; P.usate.add(x.k); return nuovaCarta(x);
-}
-function interrogazioneProf(){
-  P.lista = [];
-  const args = mescola([...P.argomenti]);
-  const usa = (f) => { const c = pescaProf(f); if(c) P.lista.push(c); return c; };
-  const prima = P.tipi.has("piacere") ? usa(x => x.tipo === "piacere") : null;
-  const fatti = new Set(prima ? [prima.argomento] : []);
-  for(const a of args){ if(P.lista.filter(c => !c.coll).length >= 4) break; if(fatti.has(a)) continue;
-    if(usa(x => x.tipo === "domanda" && x.argomento === a)) fatti.add(a); }
-  /* pochi argomenti scelti: completa con altre domande sugli stessi argomenti */
-  for(let i = 0; i < 4 && P.lista.filter(c => !c.coll).length < 4; i++){
-    const c = pescaProf(x => x.tipo === "domanda" && !P.lista.some(y => y.k === x.k));
-    if(!c || P.lista.some(y => y.k === c.k)) break; P.lista.push(c); }
-  usa(x => x.coll);
 }
 const etichettaProf = c => c.coll ? "⭐ Collegamento" + (c.con ? " con " + esc(c.con) : " nel capitolo")
   : (c.piacere ? "A piacere · " : "") + esc(DATI.argomenti[c.argomento].titolo);
-function cartaProf(c, n){
-  const v = c.spunte.size || c.trappolaPresa ? votoDomanda(c) : null;
+const votoProfTesto = c => { const v = c.spunte.size || c.trappolaPresa ? votoDomanda(c) : null;
+  return v === null ? "" : c.coll ? (v >= 7 ? "bonus +½" : "niente bonus") : "≈ " + mezzi(v); };
+function cartaProf(c){
   const pezzi = c.chiavi.map((k, i) => ({k, i, g:c.gruppo ? c.gruppo[i] : 0}));
-  const chip = ({k, i}) => `<button class="chip${c.spunte.has(i) ? " si" : ""}${ponte(k) ? " ponte" : ""}" type="button" data-c="${n}" data-k="${i}" aria-pressed="${c.spunte.has(i)}"><span class="sp"></span>${ponte(k) ? `<span class="st" aria-label="il collegamento">🔗</span>` : essenziale(k) ? `<span class="st" aria-label="importante">★</span>` : ""}${esc(testoChiave(k))}</button>`;
+  const chip = ({k, i}) => `<button class="chip${c.spunte.has(i) ? " si" : ""}${ponte(k) ? " ponte" : ""}" type="button" data-k="${i}" aria-pressed="${c.spunte.has(i)}"><span class="sp"></span>${ponte(k) ? `<span class="st" aria-label="il collegamento">🔗</span>` : essenziale(k) ? `<span class="st" aria-label="importante">★</span>` : ""}${esc(testoChiave(k))}</button>`;
   const chiavi = c.gruppo
     ? [{g:-1, t:"🔗 Il collegamento"}, ...c.titoliGruppi.map((t, g) => ({g, t}))].map(({g, t}) => `<div class="gruppo-chiavi"><h4>${esc(t)}</h4><div class="chiavi">${pezzi.filter(x => x.g === g).map(chip).join("")}</div></div>`).join("")
     : `<div class="chiavi">${pezzi.map(chip).join("")}</div>`;
-  return `<article class="scheda carta-prof" aria-labelledby="pc-${n}">
-    <div class="testa-prof"><span class="n">${n + 1}</span><span class="etichetta">${etichettaProf(c)}</span>
-      <span class="voto-prof" aria-live="polite">${v === null ? "" : c.coll ? (v >= 7 ? "bonus +½" : "niente bonus") : "≈ " + mezzi(v)}</span></div>
-    <div class="domanda"><p id="pc-${n}">${esc(c.d)}</p></div>
+  return `<article class="scheda carta-prof${c.coll ? " coll" : ""}" aria-labelledby="pc-dom" aria-live="polite">
+    <div class="testa-prof"><span class="n" title="Domande uscite finora">${P.n}</span><span class="etichetta">${etichettaProf(c)}</span>
+      <span class="voto-prof">${votoProfTesto(c)}</span></div>
+    <div class="domanda"><p id="pc-dom" tabindex="-1">${esc(c.d)}</p></div>
     ${c.aiuto ? `<p class="aiuto"><b>Se si blocca:</b> ${esc(c.aiuto)}</p>` : ""}
-    <h4 class="sotto">Spunta mentre risponde</h4>
-    ${chiavi}
-    ${c.trappola ? `<button class="chip errore${c.trappolaPresa ? " trappola-presa" : ""}" type="button" data-c="${n}" data-k="-1" aria-pressed="${c.trappolaPresa}"><span class="sp"></span>Errore tipico: «${esc(c.trappola)}»</button>
-      <p class="nota">${esc(c.correzione || "")} Se lo dice, spuntalo: toglie un punto.</p>` : ""}
-    <details${c.aperta ? " open" : ""} data-det="${n}"><summary>Risposta completa</summary><p>${esc(c.r || "")}</p></details>
-    <div class="azioni"><button class="btn" type="button" data-cambia="${n}">↻ Cambia domanda</button><button class="btn" type="button" data-togli="${n}">✕ Togli</button></div>
+    <details class="spunte-prof"><summary>Spunta mentre risponde (facoltativo)</summary>
+      ${chiavi}
+      ${c.trappola ? `<button class="chip errore${c.trappolaPresa ? " trappola-presa" : ""}" type="button" data-k="-1" aria-pressed="${c.trappolaPresa}"><span class="sp"></span>Errore tipico: «${esc(c.trappola)}»</button>
+        <p class="nota">${esc(c.correzione || "")} Se lo dice, spuntalo: toglie un punto.</p>` : ""}
+      <p class="nota">Il voto in alto conta solo le parole dette: l'ordine del discorso e gli esempi li valuti tu.</p>
+    </details>
+    <details${c.aperta ? " open" : ""} data-det="1"><summary>Risposta completa</summary><p>${esc(c.r || "")}</p></details>
   </article>`;
 }
-function riepilogoProf(){
-  const fatte = P.lista.filter(c => !c.coll && (c.spunte.size || c.trappolaPresa));
-  if(!fatte.length) return `<p class="nota">Spunta le parole chiave mentre l'alunno risponde: qui comparirà un voto indicativo.</p>`;
-  const coll = P.lista.find(c => c.coll && (c.spunte.size || c.trappolaPresa));
-  const bonus = coll && votoDomanda(coll) >= 7 ? .5 : 0;
-  const f = fascia(Math.min(10, fatte.reduce((a, c) => a + votoDomanda(c), 0) / fatte.length + bonus));
-  return `<p class="riep-prof"><span>Voto indicativo dalle spunte (${fatte.length} ${fatte.length === 1 ? "domanda" : "domande"}${bonus ? " + bonus" : ""}):</span> <b>${f.testo}</b></p>
-    <p class="nota">Conta solo le parole dette: l'ordine del discorso, il lessico e gli esempi li valuti tu.</p>`;
-}
 function generatore(){
-  const pool = poolProf();
+  const pool = poolProf(), nDom = pool.filter(x => !x.coll).length, nColl = pool.filter(x => x.coll).length;
+  const chipTipo = t => `<button class="chip${P.tipi.has(t.id) ? " si" : ""}" type="button" data-tipo="${t.id}" aria-pressed="${P.tipi.has(t.id)}"><span class="sp"></span>${t.t}</button>`;
   vai(`<header class="scheda">
       <span class="etichetta">Per il prof · ${esc(DATI.materia)} ${esc(DATI.classe)}</span>
       <h1>Generatore di domande</h1>
-      <p class="mano">${esc(DATI.titolo)}: pesca le domande, spunta le parole chiave mentre l'alunno risponde.</p>
-      <p class="nota">Non si salva niente e non servono nomi: ricaricando la pagina si riparte da zero.</p>
+      <p class="mano">${esc(DATI.titolo)}: ogni volta che premi esce una domanda nuova. Una a te, una a te…</p>
+      <p class="nota">Le domande non si ripetono finché non sono uscite tutte. Non si salva niente e non servono nomi.</p>
     </header>
     <section class="scheda" aria-labelledby="t-filtri">
-      <h2 id="t-filtri">Su che cosa?</h2>
+      <h2 id="t-filtri">Su quali argomenti?</h2>
       <div class="chiavi" role="group" aria-label="Argomenti">${DATI.argomenti.map((a, i) => `<button class="chip${P.argomenti.has(i) ? " si" : ""}" type="button" data-arg="${i}" aria-pressed="${P.argomenti.has(i)}"><span class="sp"></span>${esc(a.titolo)}</button>`).join("")}</div>
       <div class="azioni sx"><button class="link" type="button" data-tutti="1">Tutti gli argomenti</button><button class="link" type="button" data-tutti="0">Nessuno</button></div>
-      <h3>Che tipo di domande?</h3>
-      <div class="chiavi" role="group" aria-label="Tipi di domanda">${TIPI_PROF.map(t => `<button class="chip${P.tipi.has(t.id) ? " si" : ""}" type="button" data-tipo="${t.id}" aria-pressed="${P.tipi.has(t.id)}"><span class="sp"></span>${t.t}</button>`).join("")}</div>
-      <p class="nota">${pool.length} domande disponibili con questi filtri.${P.giro ? " Le avevi già pescate tutte: ricominciano a uscire." : ""}</p>
-      <div class="azioni"><button class="btn primo grande" type="button" id="pesca"${pool.length ? "" : " disabled"}>🎲 Pesca una domanda</button>
-        <button class="btn grande" type="button" id="completa"${pool.length ? "" : " disabled"}>📋 Interrogazione completa</button></div>
+      <h3>Domande</h3>
+      <div class="chiavi" role="group" aria-label="Tipi di domanda">${TIPI_DOM.map(chipTipo).join("")}</div>
+      ${TIPI_COLL.length ? `<h3>Domande di collegamento</h3><div class="chiavi" role="group" aria-label="Tipi di collegamento">${TIPI_COLL.map(chipTipo).join("")}</div>` : ""}
+      <p class="nota">${nDom} ${nDom === 1 ? "domanda" : "domande"}${TIPI_COLL.length ? ` e ${nColl} ${nColl === 1 ? "collegamento" : "collegamenti"}` : ""} con queste scelte.</p>
     </section>
-    ${P.lista.length ? `<div class="lista-prof">${P.lista.map(cartaProf).join("")}</div>
-    <section class="scheda" aria-labelledby="t-riep"><h2 id="t-riep">Riepilogo</h2><div id="riep">${riepilogoProf()}</div>
-      <div class="azioni"><button class="btn" type="button" id="svuota">Nuovo alunno: svuota tutto</button></div></section>` : ""}
+    <div class="azioni pulsanti-prof" id="pulsanti">
+      <button class="btn primo grande" type="button" id="pesca"${nDom ? "" : " disabled"}>🎲 Nuova domanda</button>
+      ${TIPI_COLL.length ? `<button class="btn grande" type="button" id="pesca-coll"${nColl ? "" : " disabled"}>⭐ Domanda di collegamento</button>` : ""}
+    </div>
+    ${P.carta ? cartaProf(P.carta) : `<p class="nota centro">Premi un pulsante: la domanda compare qui.</p>`}
+    ${P.giro.domanda || P.giro.coll ? `<p class="nota centro">Erano uscite tutte: ora ricominciano.</p>` : ""}
     <p class="nota centro"><a href="#">← Torna all'allenamento per gli alunni</a></p>`, "h1");
   const ridisegna = (fuoco) => { const y = scrollY; generatore(); scrollTo(0, y); if(fuoco) app.querySelector(fuoco)?.focus({preventScroll:true}); };
   app.querySelectorAll("[data-arg]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.arg; P.argomenti.has(i) ? P.argomenti.delete(i) : P.argomenti.add(i); ridisegna(`[data-arg="${i}"]`); }));
   app.querySelectorAll("[data-tipo]").forEach(b => b.addEventListener("click", () => { const t = b.dataset.tipo; P.tipi.has(t) ? P.tipi.delete(t) : P.tipi.add(t); ridisegna(`[data-tipo="${t}"]`); }));
   app.querySelectorAll("[data-tutti]").forEach(b => b.addEventListener("click", () => { P.argomenti = new Set(b.dataset.tutti === "1" ? DATI.argomenti.map((_, i) => i) : []); ridisegna(`[data-tutti="${b.dataset.tutti}"]`); }));
-  const vaiAllaCarta = n => { generatore(); const c = app.querySelectorAll(".carta-prof")[n]; if(c){ c.scrollIntoView({block:"start"}); c.querySelector(".domanda p").setAttribute("tabindex", "-1"); c.querySelector(".domanda p").focus({preventScroll:true}); } };
-  app.querySelector("#pesca")?.addEventListener("click", () => { const c = pescaProf(); if(c){ P.lista.push(c); vaiAllaCarta(P.lista.length - 1); } });
-  app.querySelector("#completa")?.addEventListener("click", () => { interrogazioneProf(); vaiAllaCarta(0); });
-  app.querySelector("#svuota")?.addEventListener("click", () => { P.lista = []; generatore(); });
+  const nuova = coll => { const c = pescaProf(coll); if(!c) return; P.carta = c; P.n++; generatore();
+    app.querySelector("#pulsanti").scrollIntoView({block:"start"}); app.querySelector("#pc-dom")?.focus({preventScroll:true}); };
+  app.querySelector("#pesca")?.addEventListener("click", () => nuova(false));
+  app.querySelector("#pesca-coll")?.addEventListener("click", () => nuova(true));
   app.querySelectorAll(".carta-prof .chip").forEach(b => b.addEventListener("click", () => {
-    const n = +b.dataset.c, i = +b.dataset.k, c = P.lista[n];
+    const c = P.carta, i = +b.dataset.k;
     if(i < 0){ c.trappolaPresa = !c.trappolaPresa; b.classList.toggle("trappola-presa", c.trappolaPresa); b.setAttribute("aria-pressed", c.trappolaPresa); }
     else { c.spunte.has(i) ? c.spunte.delete(i) : c.spunte.add(i); b.classList.toggle("si", c.spunte.has(i)); b.setAttribute("aria-pressed", c.spunte.has(i)); }
-    const v = c.spunte.size || c.trappolaPresa ? votoDomanda(c) : null;
-    b.closest(".carta-prof").querySelector(".voto-prof").textContent = v === null ? "" : c.coll ? (v >= 7 ? "bonus +½" : "niente bonus") : "≈ " + mezzi(v);
-    app.querySelector("#riep").innerHTML = riepilogoProf();
+    app.querySelector(".voto-prof").textContent = votoProfTesto(c);
   }));
-  app.querySelectorAll("[data-det]").forEach(d => d.addEventListener("toggle", () => { P.lista[+d.dataset.det].aperta = d.open; }));
-  app.querySelectorAll("[data-cambia]").forEach(b => b.addEventListener("click", () => {
-    const n = +b.dataset.cambia, vecchia = P.lista[n];
-    const nuova = pescaProf(x => x.k !== vecchia.k && (vecchia.coll ? x.coll : x.tipo === vecchia.tipo && x.argomento === vecchia.argomento))
-      || pescaProf(x => x.k !== vecchia.k && (vecchia.coll ? x.coll : !x.coll));
-    if(nuova){ P.lista[n] = nuova; ridisegna(`[data-cambia="${n}"]`); }
-  }));
-  app.querySelectorAll("[data-togli]").forEach(b => b.addEventListener("click", () => { P.lista.splice(+b.dataset.togli, 1); ridisegna(P.lista.length ? null : "#pesca"); }));
+  app.querySelector("[data-det]")?.addEventListener("toggle", e => { P.carta.aperta = e.target.open; });
 }
 const instrada = () => location.hash === "#prof" ? generatore() : inizio();
 window.addEventListener("hashchange", () => { if(location.hash === "#prof" || location.hash === "" ) instrada(); });
