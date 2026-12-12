@@ -207,8 +207,17 @@ html.maiuscolo .iv{text-transform:uppercase}
   .voto .num{font-size:2.6rem;min-width:72px;height:72px}
 }
 @media (prefers-reduced-motion:reduce){.onda i,.chip.trappola-presa{animation:none}}
+/* il loghetto del prof in basso a destra, come nelle altre pagine */
+.firma{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.1);font-family:var(--f-body);font-size:.75rem;color:var(--ink-soft);pointer-events:none}
+.firma img{width:30px;height:30px;border-radius:50%;background:#FFFFFF;border:1px solid var(--line);flex:none}
+.firma b{font-weight:800;color:var(--ink)}
+.iv{padding-bottom:72px}
+@media (max-width:480px){.firma{padding:3px}.firma span{display:none}}
+@media print{.firma{display:none}}
 `;
 const st = document.createElement("style"); st.textContent = CSS; document.head.append(st);
+if(!document.querySelector(".firma")) document.body.insertAdjacentHTML("beforeend",
+  '<div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>');
 function applicaGuidata(){
   document.documentElement.classList.toggle("guidata", imp.guidata);
   document.documentElement.classList.toggle("maiuscolo", imp.guidata && imp.maiuscolo);
