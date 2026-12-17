@@ -16,6 +16,7 @@
      {tipo:"aperta",  d:"Spiega perché…", soluzione:"…"}   (l'alunno confronta con la soluzione e si autovaluta)
    Ogni domanda può avere spiega:"…" (si vede dopo il controllo).
    senzaSegno:true su una domanda = quella risposta si mostra senza + (es. «9 piani», «15 m»).
+   aiuto:"…" = il consiglio sotto il titolo del foglio (come scrivere le risposte).
    segno:true = le risposte giuste si mostrano con il segno (+5, −3); l'alunno può scrivere 5 o +5, -3 o −3.
    Correzione «subito» (esercizio per esercizio) o «alla fine». Niente viene inviato: l'ultimo punteggio resta solo su questo dispositivo. */
 (() => {
@@ -27,7 +28,18 @@ const K = "eurekalab:esercitazione:" + DATI.id;
 const leggi = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]));
-const testo = s => esc(s).replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\n/g, "<br>");
+/* in STAMPATO MAIUSCOLO le lettere della matematica restano minuscole (2a, x², 4ab, «di x»): le chiudo in .nomaiusc */
+const VAR = /^[abhlmnpxy]+$/, PAROLE = new Set(["ha", "la", "al", "ma", "pa", "ah", "nel"]);
+const OPER = /[+\-−·:=×()/²³<>→]/;
+const matematica = h => h.replace(/(^|[^\p{L}&#;])([0-9]*[a-z][a-z²³⁴⁵⁶]*)(?=$|[^\p{L}])/gu, (m, pre, tok, pos, tutto) => {
+  const dopo = tutto.slice(pos + m.length).replace(/^\s+/, "")[0] || "", prima = tutto.slice(0, pos + pre.length).replace(/\s+$/, "").slice(-1);
+  const resto = tutto.slice(pos + m.length);
+  if(/^['’]|^&#39;/.test(resto)) return m;
+  const ok = /[0-9²³⁴⁵⁶]/.test(tok) || (VAR.test(tok) && !PAROLE.has(tok) && (tok.length > 1 && tok.length < 4 || (tok.length === 1 && tok !== "a")
+    || /^[0-9]/.test(resto) || OPER.test(dopo) || OPER.test(prima) || dopo === "" || /[.,;:?!…»]/.test(dopo) || /^\s+(e\s+[abhlmnpxy]\b|metri|cm|m\b)/.test(resto)));
+  return ok ? `${pre}<span class="nomaiusc">${tok}</span>` : m;
+});
+const testo = s => matematica(esc(s).replace(/\^2/g, "²").replace(/\^3/g, "³")).replace(/\n/g, "<br>");
 const LETTERE = "ABCDEFGH";
 
 /* ---------- stile ---------- */
@@ -101,6 +113,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker
 .riga-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .campo{width:110px;font-family:var(--f-mono);font-size:1.1rem;padding:5px 8px;border-radius:10px;border:2px solid var(--ink);background:var(--card)}
 .campo.corto{width:84px}
+.campo.lungo{width:min(200px,100%)}
 .campo.ok{border-color:var(--ok);background:var(--ok-bg)}
 .campo.no{border-color:var(--errore);background:var(--errore-bg)}
 .campo:disabled{opacity:1}
@@ -132,6 +145,14 @@ textarea.campo{width:100%;min-height:70px;font-family:var(--f-body);font-size:1r
 .firma{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:.8rem;color:var(--ink-soft);z-index:3}
 .firma img{width:26px;height:26px;border-radius:50%}
 .con-barra .firma{display:none}
+.livello[data-l="guidata"]{border-left:8px solid var(--giallo)}
+html.guidata body{font-size:18px}
+html.guidata .domanda .d,html.guidata .es-testo{font-size:1.15rem;line-height:1.6}
+html.guidata .campo{font-size:1.25rem;width:130px}
+html.guidata .campo.lungo{width:min(220px,100%)}
+html.guidata .opzione{padding:12px 14px;font-size:1.1rem}
+html.maiuscolo.guidata #esercitazione{text-transform:uppercase}
+html.maiuscolo.guidata #esercitazione input,html.maiuscolo.guidata #esercitazione textarea,html.maiuscolo.guidata #esercitazione .nomaiusc{text-transform:none}
 .tab th{white-space:normal;min-width:70px}
 .tab td{white-space:nowrap}
 @media (max-width:480px){.firma{padding:3px}.firma span{display:none}.scheda{padding:14px}
@@ -150,17 +171,73 @@ const numero = v => {
   return t === "" || t === "+" || t === "-" || isNaN(+t) ? NaN : +t;
 };
 const uguale = (v, g) => { const x = numero(v); return !isNaN(x) && Math.abs(x - g) < 1e-9; };
+/* espressioni con le lettere: «2a + 7b», «7b+2a», «2·a», «a^2», «a²», «2(x + 3)», «n : 2».
+   Sono giuste se valgono come quella del prof per qualsiasi valore delle lettere (le provo con 4 serie di numeri).
+   ridotta:true = deve essere anche scritta ridotta: niente parentesi né segni di per/diviso, non più termini della soluzione */
+const APICI = {"⁰":0, "¹":1, "²":2, "³":3, "⁴":4, "⁵":5, "⁶":6, "⁷":7, "⁸":8, "⁹":9};
+function compila(testo){
+  const t = String(testo ?? "").toLowerCase().replace(/−|–|—/g, "-").replace(/[·×*⋅•]/g, "*").replace(/[:÷/]/g, "/").replace(/[\[{]/g, "(").replace(/[\]}]/g, ")").replace(/,/g, ".").replace(/\s+/g, "");
+  if(!t) return null;
+  const tok = []; let i = 0;
+  while(i < t.length){
+    const c = t[i];
+    if(/[0-9.]/.test(c)){ let j = i; while(j < t.length && /[0-9.]/.test(t[j])) j++; const v = +t.slice(i, j); if(isNaN(v)) return null;
+      if(tok.length && (tok[tok.length - 1].l || tok[tok.length - 1].o === ")")) tok.push({o:"^"});   /* «x2» = x², come si scrive da tastiera */
+      tok.push({n:v}); i = j; }
+    else if(/[a-z]/.test(c)){ tok.push({l:c}); i++; }
+    else if(c in APICI){ let j = i, e = ""; while(j < t.length && t[j] in APICI){ e += APICI[t[j]]; j++; } tok.push({o:"^"}, {n:+e}); i = j; }
+    else if("+-*/^()".includes(c)){ tok.push({o:c}); i++; }
+    else return null;
+  }
+  let p = 0;
+  const vede = o => tok[p] && tok[p].o === o;
+  const somma = () => { let f = prodotto(); if(!f) return null; while(vede("+") || vede("-")){ const o = tok[p++].o, g = prodotto(); if(!g) return null; const a = f; f = o === "+" ? (v => a(v) + g(v)) : (v => a(v) - g(v)); } return f; };
+  const inizioFattore = () => tok[p] && (tok[p].n !== undefined || tok[p].l || vede("("));
+  const prodotto = () => { let f = unario(); if(!f) return null;
+    while(vede("*") || vede("/") || inizioFattore()){
+      const o = vede("*") || vede("/") ? tok[p++].o : "*", g = unario(); if(!g) return null; const a = f;
+      f = o === "*" ? (v => a(v) * g(v)) : (v => a(v) / g(v)); }
+    return f; };
+  const unario = () => { if(vede("-")){ p++; const f = unario(); return f && (v => -f(v)); } if(vede("+")){ p++; return unario(); } return potenza(); };
+  const potenza = () => { const b = base(); if(!b) return null; if(vede("^")){ p++; const e = vede("-") ? (p++, -1) : 1; const x = base(); if(!x) return null; return v => Math.pow(b(v), e * x(v)); } return b; };
+  const base = () => { const k = tok[p]; if(!k) return null;
+    if(k.n !== undefined){ p++; return () => k.n; }
+    if(k.l){ p++; return v => v[k.l]; }
+    if(k.o === "("){ p++; const f = somma(); if(!f || !vede(")")) return null; p++; return f; }
+    return null; };
+  const f = somma();
+  return f && p === tok.length ? f : null;
+}
+const PROVE = [{}, {}, {}, {}].map((_, i) => Object.fromEntries("abcdefghijklmnopqrstuvwxyz".split("").map((l, j) => [l, [1.7, 2.3, 3.1, 0.6][i] + ((j * 7 + i * 3) % 11) / 10])));
+const termini = s => String(s).replace(/−/g, "-").replace(/\s+/g, "").replace(/^[+-]/, "").split(/[+-]/).length;
+function stessaEspr(risposta, giusta, ridotta){
+  const f = compila(risposta), g = compila(giusta);
+  if(!f || !g) return false;
+  if(!PROVE.every(v => { const a = f(v), b = g(v); return isFinite(a) && Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)); })) return false;
+  if(ridotta){
+    const r = String(risposta).toLowerCase();
+    if(/[()\[\]{}·×*⋅•:÷/]/.test(r) || termini(r) > termini(giusta)) return false;
+    if(r.replace(/\^?\d+|[²³⁴⁵⁶]/g, "").split(/[+\-−\s]+/).some(m => { const l = m.replace(/[^a-z]/g, ""); return new Set(l).size < l.length; })) return false;
+  }
+  return true;
+}
 const mostra = (n, q) => { const s = String(Math.abs(n)).replace(".", ","); return n < 0 ? "−" + s : DATI.segno && !q?.senzaSegno && n > 0 ? "+" + s : s; };
 
 /* ---------- stato ---------- */
-const S = {livello:null, modo:"subito", r:{}, controllati:new Set(), auto:{}, consegnata:false};
+const K_MAIUSC = "eurekalab:maiuscolo";
+const leggiS = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const scriviS = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const S = {maiuscolo:leggiS(K_MAIUSC) === "si", livello:null, modo:"subito", r:{}, controllati:new Set(), auto:{}, consegnata:false};
 const L = () => DATI.livelli.find(l => l.id === S.livello);
+const guidata = () => !!L()?.guidata;
+const aspetto = () => { document.documentElement.classList.toggle("guidata", guidata()); document.documentElement.classList.toggle("maiuscolo", S.maiuscolo); };
 const chiave = (e, d, c = "") => `${e}.${d}${c === "" ? "" : "." + c}`;
 /* punti di una domanda: la tabella vale una casella per punto, le altre 1 */
 const caselle = q => q.tipo === "tabella" ? q.righe.flat().filter(c => c && typeof c === "object").length : q.tipo === "numeri" && q.etichette ? q.giuste.length : 1;
 function valuta(q, e, d){
   const r = k => S.r[chiave(e, d, k)];
   if(q.tipo === "numero") return [uguale(r(""), q.giusta)];
+  if(q.tipo === "espressione") return [stessaEspr(r(""), q.giusta, q.ridotta)];
   if(q.tipo === "scelta") return [r("") === q.giusta];
   if(q.tipo === "vf") return [r("") === q.giusta];
   if(q.tipo === "aperta") return [S.auto[chiave(e, d)] ?? null];
@@ -171,7 +248,7 @@ function valuta(q, e, d){
     const resto = [...q.giuste];
     return [date.every(v => { const j = resto.findIndex(g => uguale(v, g)); if(j < 0) return false; resto.splice(j, 1); return true; })];
   }
-  if(q.tipo === "tabella"){ const out = []; let k = 0; q.righe.forEach(riga => riga.forEach(c => { if(c && typeof c === "object") out.push(uguale(r(k++), c.n)); })); return out; }
+  if(q.tipo === "tabella"){ const out = []; let k = 0; q.righe.forEach(riga => riga.forEach(c => { if(c && typeof c === "object") out.push(c.e !== undefined ? stessaEspr(r(k++), c.e, c.ridotta) : uguale(r(k++), c.n)); })); return out; }
   return [false];
 }
 const puntiEs = (es, e) => es.domande.reduce((t, q, d) => { const v = valuta(q, e, d); t.fatti += v.filter(x => x === true).length; t.tot += v.length; t.daAuto += v.filter(x => x === null).length; return t; }, {fatti:0, tot:0, daAuto:0});
@@ -179,6 +256,7 @@ const puntiEs = (es, e) => es.domande.reduce((t, q, d) => { const v = valuta(q, 
 /* ---------- 1. inizio: scegli il livello ---------- */
 function inizio(){
   document.body.classList.remove("con-barra");
+  S.livello = null; aspetto();
   const ultimi = leggi(K) || {};
   app.innerHTML = `<a class="torna" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Eureka! Lab</a>
     <header style="display:grid;gap:6px"><span class="etichetta">Esercitazione · ${esc(DATI.materia)} ${esc(DATI.classe)}</span>
@@ -190,10 +268,12 @@ function inizio(){
         ${ultimi[l.id] ? `<small>Ultima volta: ${ultimi[l.id].fatti} su ${ultimi[l.id].tot}</small>` : ""}</button>`).join("")}</div>
       <h3>La correzione</h3>
       <div class="chips" role="group" aria-label="Quando correggere">${[["subito", "Esercizio per esercizio"], ["fine", "Tutta alla fine"]].map(([v, t]) => `<button class="chip" type="button" data-modo="${v}" aria-pressed="${S.modo === v}">${t}</button>`).join("")}</div>
+      ${DATI.livelli.some(l => l.guidata) ? `<h3>Per la versione guidata</h3><div class="chips"><button class="chip" type="button" id="maiusc" aria-pressed="${S.maiuscolo}">STAMPATO MAIUSCOLO</button></div>` : ""}
       <p class="nota">${S.modo === "subito" ? "Finito un esercizio premi «Controlla»: vedi subito che cosa è giusto e perché." : "Svolgi tutto e alla fine premi «Consegna»: la correzione arriva tutta insieme, come in una verifica."}</p>
     </section>`;
   app.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => { S.modo = b.dataset.modo; inizio(); app.querySelector(`[data-modo="${S.modo}"]`).focus(); });
-  app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { S.livello = b.dataset.l; S.r = {}; S.auto = {}; S.controllati = new Set(); S.consegnata = false; foglio(); scrollTo({top:0}); });
+  app.querySelector("#maiusc")?.addEventListener("click", () => { S.maiuscolo = !S.maiuscolo; scriviS(K_MAIUSC, S.maiuscolo ? "si" : "no"); inizio(); app.querySelector("#maiusc").focus(); });
+  app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { S.livello = b.dataset.l; if(guidata()) S.modo = "subito"; aspetto(); S.r = {}; S.auto = {}; S.controllati = new Set(); S.consegnata = false; foglio(); scrollTo({top:0}); });
 }
 
 /* ---------- 2. il foglio degli esercizi ---------- */
@@ -206,9 +286,9 @@ function htmlDomanda(q, e, d){
   const fatto = bloccato(e), k = chiave(e, d), v = fatto ? valuta(q, e, d) : null;
   const stato = !fatto || q.tipo === "aperta" ? "" : v.every(x => x === true) ? " ok" : " no";
   let corpo = "";
-  if(q.tipo === "numero"){
+  if(q.tipo === "numero" || q.tipo === "espressione"){
     const segno = fatto ? (v[0] ? " ok" : " no") : "";
-    corpo = `<div class="riga-in">${q.prima ? `<span>${testo(q.prima)}</span>` : ""}${campo(k, e, segno)}${q.unita ? `<span>${esc(q.unita)}</span>` : ""}</div>`;
+    corpo = `<div class="riga-in">${q.prima ? `<span>${testo(q.prima)}</span>` : ""}${campo(k, e, (q.tipo === "espressione" ? " lungo" : "") + segno)}${q.unita ? `<span>${esc(q.unita)}</span>` : ""}</div>`;
   }
   if(q.tipo === "numeri"){
     if(q.etichette) corpo = `<div class="riga-in">${q.giuste.map((_, i) => `<span>${testo(q.etichette[i])}</span>${campo(chiave(e, d, i), e, " corto" + (fatto ? (v[i] ? " ok" : " no") : ""))}`).join(`<span style="width:6px"></span>`)}</div>`;
@@ -226,7 +306,7 @@ function htmlDomanda(q, e, d){
   if(q.tipo === "tabella"){
     let c = 0;
     corpo = `<div class="tab"><table><thead><tr>${q.colonne.map(t => `<th scope="col">${esc(t)}</th>`).join("")}</tr></thead><tbody>${q.righe.map(riga => `<tr>${riga.map(cella => {
-      if(cella && typeof cella === "object"){ const i = c++; const segno = fatto ? (v[i] ? " ok" : " no") : ""; return `<td>${campo(chiave(e, d, i), e, " corto" + segno)}${q.unita ? ` ${esc(q.unita)}` : ""}</td>`; }
+      if(cella && typeof cella === "object"){ const i = c++; const segno = fatto ? (v[i] ? " ok" : " no") : ""; return `<td>${campo(chiave(e, d, i), e, (cella.e !== undefined ? " lungo" : " corto") + segno)}${q.unita ? ` ${esc(q.unita)}` : ""}</td>`; }
       return `<td>${testo(cella)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
   if(q.tipo === "aperta"){
@@ -241,12 +321,13 @@ function htmlDomanda(q, e, d){
         <div class="azioni"><b>La tua risposta era giusta?</b>${[true, false].map(x => `<button class="chip" type="button" data-auto="${k}" data-v="${x}" aria-pressed="${a === x}">${x ? "Sì" : "No"}</button>`).join("")}</div>`;
     } else {
       const tutto = v.every(x => x === true);
-      const giusta = q.tipo === "numero" ? mostra(q.giusta, q) + (q.unita ? " " + q.unita : "")
+      const giusta = q.tipo === "espressione" ? q.giusta + (q.unita ? " " + q.unita : "")
+        : q.tipo === "numero" ? mostra(q.giusta, q) + (q.unita ? " " + q.unita : "")
         : q.tipo === "numeri" && q.etichette ? q.giuste.map((n, i) => q.etichette[i] + " " + mostra(n, q)).join(" · ")
         : q.tipo === "numeri" ? (q.inizio ? q.inizio + ` ${q.sep} ` : "") + q.giuste.map(n => mostra(n, q)).join(` ${q.sep || ""} `) + (q.unita ? " " + q.unita : "") + (q.ordinato === false ? " (in qualsiasi ordine)" : "")
         : q.tipo === "scelta" ? LETTERE[q.giusta] + ") " + q.opzioni[q.giusta]
         : q.tipo === "vf" ? (q.giusta ? "Vero" : "Falso")
-        : q.righe.flat().filter(c => c && typeof c === "object").map(c => mostra(c.n, q)).join(" · ");
+        : q.righe.flat().filter(c => c && typeof c === "object").map(c => c.e !== undefined ? c.e : mostra(c.n, q)).join(" · ");
       dopo = `<p class="esito${tutto ? " ok" : " no"}">${tutto ? "✓ Giusto" : `✗ ${q.tipo === "tabella" || q.etichette ? `${v.filter(Boolean).length} su ${v.length} giuste. ` : ""}Risposta giusta: ${testo(giusta)}`}</p>`;
     }
     if(q.spiega) dopo += `<p class="spiega">${testo(q.spiega)}</p>`;
@@ -261,6 +342,7 @@ function htmlEsercizio(es, e){
     ${es.figura ? `<div class="figura">${es.figura}</div>` : ""}
     ${es.nota ? `<p class="ricorda">${testo(es.nota)}</p>` : ""}
     ${es.domande.map((q, d) => htmlDomanda(q, e, d)).join("")}
+    ${guidata() && fatto && !S.consegnata && (p.fatti < p.tot - p.daAuto) ? `<div class="azioni"><button class="btn blu" type="button" data-riprova="${e}">Riprova l'esercizio ${e + 1}</button><span class="nota">Correggi solo le caselle in rosso.</span></div>` : ""}
     ${S.modo === "subito" && !fatto ? `<div class="azioni"><button class="btn blu" type="button" data-controlla="${e}">Controlla l'esercizio ${e + 1}</button></div>` : ""}
   </article>`;
 }
@@ -271,7 +353,7 @@ function foglio(){
   app.innerHTML = `<a class="torna" href="#" id="cambia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Cambia livello</a>
     <header style="display:grid;gap:6px"><span class="etichetta">${esc(DATI.titolo)} · ${esc(l.nome)}</span>
       <h1>${esc(l.titolo || DATI.titolo)}</h1>
-      <p class="sub">I calcoli lunghi falli sul quaderno: qui scrivi solo il risultato. Puoi scrivere 5 oppure +5, −3 oppure -3.</p></header>
+      <p class="sub">I calcoli lunghi falli sul quaderno: qui scrivi solo il risultato. ${esc(DATI.aiuto || "Puoi scrivere 5 oppure +5, −3 oppure -3.")}</p></header>
     ${tutti ? risultatoHtml() : ""}
     ${l.esercizi.map(htmlEsercizio).join("")}
     ${tutti ? "" : `<div class="barra-fine">${S.modo === "fine"
@@ -299,9 +381,10 @@ function collega(){
   }));
   app.querySelectorAll("[data-controlla]").forEach(b => b.addEventListener("click", () => {
     const e = +b.dataset.controlla; S.controllati.add(e);
-    if(S.controllati.size === L().esercizi.length) S.consegnata = true;
+    if(S.controllati.size === L().esercizi.length && !guidata()) S.consegnata = true;
     ridisegna(); app.querySelector(`#te${e}`)?.setAttribute("tabindex", "-1"); app.querySelector(`#te${e}`)?.focus({preventScroll:true});
   }));
+  app.querySelectorAll("[data-riprova]").forEach(b => b.addEventListener("click", () => { const e = +b.dataset.riprova; S.controllati.delete(e); ridisegna(); app.querySelector(`#es${e} .no input, #es${e} .no textarea, #es${e} input.no`)?.focus(); }));
   app.querySelector("#consegna")?.addEventListener("click", () => { S.consegnata = true; foglio(); scrollTo({top:0}); app.querySelector("#t-ris")?.setAttribute("tabindex", "-1"); app.querySelector("#t-ris")?.focus({preventScroll:true}); });
   app.querySelectorAll("[data-auto]").forEach(b => b.addEventListener("click", () => { S.auto[b.dataset.auto] = b.dataset.v === "true"; ridisegna(`[data-auto="${b.dataset.auto}"][data-v="${b.dataset.v}"]`); }));
   app.querySelector("#rifai")?.addEventListener("click", () => { S.r = {}; S.auto = {}; S.controllati = new Set(); S.consegnata = false; foglio(); scrollTo({top:0}); });

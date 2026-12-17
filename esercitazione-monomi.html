@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esercitazione: espressioni letterali e monomi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Esercitazione interattiva su espressioni letterali e monomi (3ª media): recupero, consolidamento, potenziamento e versione guidata, con correzione e spiegazioni.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="esercitazione"></main>
+<script>
+/* figure: rettangolo con le misure (base sotto, altezza a sinistra) */
+const rett = (base, alt, w, h, dentro = "", etichetta = "") => `<svg class="nomaiusc" viewBox="0 0 ${w + 90} ${h + 52}" width="${w + 90}" role="img" aria-label="${etichetta || `Rettangolo con base ${base} e altezza ${alt}`}">
+  <rect x="60" y="10" width="${w}" height="${h}" fill="color-mix(in srgb,var(--accent) 12%,transparent)" stroke="currentColor" stroke-width="2.5"/>
+  <text x="${60 + w / 2}" y="${h + 38}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--accent)">${base}</text>
+  <text x="50" y="${10 + h / 2 + 6}" text-anchor="end" font-size="17" font-weight="800" fill="var(--accent)">${alt}</text>
+  ${dentro ? `<text x="${60 + w / 2}" y="${10 + h / 2 + 6}" text-anchor="middle" font-size="15" fill="currentColor">${dentro}</text>` : ""}</svg>`;
+const PISCINA = `<svg class="nomaiusc" viewBox="0 0 300 236" width="300" role="img" aria-label="Piscina quadrata di lato a con tutt'intorno un bordo di piastrelle largo 1 metro">
+  <rect x="60" y="14" width="180" height="180" fill="color-mix(in srgb,var(--giallo) 25%,transparent)" stroke="var(--giallo-ink)" stroke-width="2.5"/>
+  ${[...Array(7)].map((_, i) => `<line x1="${60 + i * 30}" y1="14" x2="${60 + i * 30}" y2="44" stroke="var(--giallo-ink)" stroke-width="1"/><line x1="${60 + i * 30}" y1="164" x2="${60 + i * 30}" y2="194" stroke="var(--giallo-ink)" stroke-width="1"/><line x1="60" y1="${14 + i * 30}" x2="90" y2="${14 + i * 30}" stroke="var(--giallo-ink)" stroke-width="1"/><line x1="210" y1="${14 + i * 30}" x2="240" y2="${14 + i * 30}" stroke="var(--giallo-ink)" stroke-width="1"/>`).join("")}
+  <rect x="90" y="44" width="120" height="120" fill="color-mix(in srgb,var(--accent) 18%,var(--card))" stroke="var(--accent)" stroke-width="2.5"/>
+  <text x="150" y="100" text-anchor="middle" font-size="16" fill="currentColor">piscina</text>
+  <text x="150" y="122" text-anchor="middle" font-size="17" font-weight="800" font-style="italic" fill="var(--accent)">lato a</text>
+  <path d="M60 212h30M60 206v12M90 206v12" stroke="var(--giallo-ink)" stroke-width="2"/>
+  <text x="98" y="217" font-size="14" fill="currentColor">1 m: una piastrella</text></svg>`;
+const SEQUENZA = (() => {
+  const q = 22, fig = (n, x0) => { let t = ""; for(let c = 0; c < n; c++) for(let r = 0; r < 3; r++) t += `<rect x="${x0 + c * q}" y="${20 + r * q}" width="${q}" height="${q}" fill="color-mix(in srgb,var(--accent) 18%,var(--card))" stroke="var(--accent)" stroke-width="1.6"/>`;
+    t += `<rect x="${x0 + n * q}" y="${20 + 2 * q}" width="${q}" height="${q}" fill="color-mix(in srgb,var(--giallo) 40%,var(--card))" stroke="var(--giallo-ink)" stroke-width="1.6"/>`;
+    return t + `<text x="${x0 + (n + 1) * q / 2}" y="${20 + 3 * q + 22}" text-anchor="middle" font-size="14" fill="currentColor">figura ${n}</text>`; };
+  return `<svg class="nomaiusc" viewBox="0 0 330 130" width="330" role="img" aria-label="Figura 1: 4 quadratini, figura 2: 7, figura 3: 10; ogni figura aggiunge una colonna di 3 quadratini">${fig(1, 8)}${fig(2, 74)}${fig(3, 166)}<text x="300" y="${20 + 2 * 22 + 16}" font-size="20" fill="currentColor">…</text></svg>`;
+})();
+const tabella = (testa, righe) => `<div class="tab"><table><thead><tr>${testa.map(t => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${righe.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const COME = "Per il quadrato scrivi a² oppure a^2 oppure a2; per il «per» puoi scrivere 2·a, 2*a o solo 2a.";
+
+const ESERCITAZIONE = {
+  id:"monomi", titolo:"Espressioni letterali e monomi", classe:"3ª", materia:"Matematica",
+  sottotitolo:"Svolgi gli esercizi qui sul sito: i calcoli lunghi falli sul quaderno, qui scrivi solo il risultato.", aiuto:COME,
+  livelli:[
+  {id:"recupero", nome:"Recupero", descr:"Dalle parole alla lettera, valore di un'espressione, monomi simili, perimetro e figurine.",
+   esercizi:[
+    {titolo:"Dalle parole alla lettera", testo:"Chiamiamo n il numero di partenza. Completa la tabella.",
+     domande:[{tipo:"tabella", colonne:["In parole", "Con la lettera"],
+       righe:[["il doppio di un numero", {e:"2n"}], ["un numero aumentato di 5", {e:"n + 5"}], ["un numero diminuito di 3", {e:"n − 3"}], ["la metà di un numero", {e:"n : 2"}], ["il triplo di un numero, aumentato di 1", {e:"3n + 1"}]],
+       spiega:"La metà si può scrivere n : 2 oppure n/2."}]},
+    {titolo:"Quanto vale?", testo:"Calcola il valore di ogni espressione sapendo che n = 4.",
+     domande:[
+      {tipo:"numero", d:"a) 2n =", giusta:8},
+      {tipo:"numero", d:"b) n + 5 =", giusta:9},
+      {tipo:"numero", d:"c) 3n − 2 =", giusta:10, spiega:"3 · 4 − 2 = 12 − 2 = 10"},
+      {tipo:"numero", d:"d) n : 2 =", giusta:2}]},
+    {titolo:"Monomi simili", nota:"Due monomi sono simili quando hanno la stessa parte letterale.", testo:"Per ogni monomio scegli se è simile a 3ab.",
+     domande:[
+      {tipo:"scelta", d:"5ab", opzioni:["simile a 3ab", "non simile"], giusta:0},
+      {tipo:"scelta", d:"3a", opzioni:["simile a 3ab", "non simile"], giusta:1, spiega:"Ha lo stesso numero, ma conta la parte letterale: qui manca la b."},
+      {tipo:"scelta", d:"−2ab", opzioni:["simile a 3ab", "non simile"], giusta:0},
+      {tipo:"scelta", d:"4a²b", opzioni:["simile a 3ab", "non simile"], giusta:1, spiega:"La a è elevata al quadrato: la parte letterale è diversa."},
+      {tipo:"scelta", d:"ab", opzioni:["simile a 3ab", "non simile"], giusta:0},
+      {tipo:"scelta", d:"7b", opzioni:["simile a 3ab", "non simile"], giusta:1},
+      {tipo:"numero", d:"Quanti ne hai trovati?", giusta:3}]},
+    {titolo:"Somma i monomi simili", nota:"Si sommano solo i numeri davanti: la parte letterale resta uguale.",
+     domande:[
+      {tipo:"espressione", d:"a) 3a + 5a =", giusta:"8a", ridotta:true, spiega:"3 + 5 = 8 e la a resta: 8a. Attenzione: non 8a², le lettere non si sommano."},
+      {tipo:"espressione", d:"b) 7x − 2x =", giusta:"5x", ridotta:true},
+      {tipo:"espressione", d:"c) 4ab + ab =", giusta:"5ab", ridotta:true, spiega:"ab vuol dire 1ab: 4 + 1 = 5."},
+      {tipo:"espressione", d:"d) 6y − 6y =", giusta:"0", spiega:"6 − 6 = 0, e 0 · y = 0: il risultato è 0, non y."}]},
+    {titolo:"Il perimetro del quadrato", testo:"Il quadrato in figura ha il lato lungo l.", figura:rett("l", "l", 130, 130, "", "Quadrato di lato l"),
+     domande:[
+      {tipo:"espressione", d:"a. Scrivi con la lettera la formula del perimetro.", prima:"2p =", giusta:"4l", spiega:"l + l + l + l = 4l"},
+      {tipo:"numero", d:"b. Quanto misura il perimetro se l = 7 cm?", prima:"2p =", giusta:28, unita:"cm"}]},
+    {titolo:"Le figurine", testo:"Luca ha n figurine. Marco ne ha il doppio di Luca. Sara ne ha 5 in meno di Luca.",
+     domande:[
+      {tipo:"espressione", d:"a. Scrivi con la lettera quante figurine ha ciascuno (Luca ne ha n).", prima:"Marco:", giusta:"2n"},
+      {tipo:"espressione", prima:"Sara:", giusta:"n − 5"},
+      {tipo:"espressione", d:"b. Scrivi l'espressione del totale delle figurine, già ridotta.", prima:"Totale =", giusta:"4n − 5", ridotta:true,
+       spiega:"n + 2n + (n − 5) = 4n − 5"},
+      {tipo:"numero", d:"c. Se n = 10, quante figurine hanno in tutto?", giusta:35, unita:"figurine", spiega:"4 · 10 − 5 = 35"}]},
+    {titolo:"Il quesito",
+     domande:[{tipo:"scelta", d:"Quale espressione rappresenta «il triplo di un numero diminuito di 4»?", opzioni:["3 + n − 4", "3n − 4", "n − 4 · 3", "3 − 4n"], giusta:1}]}
+   ]},
+
+  {id:"consolidamento", nome:"Consolidamento", descr:"Traduci e calcola, riduci i termini simili, moltiplica i monomi, perimetri e aree.",
+   esercizi:[
+    {titolo:"Traduci e calcola", testo:"Scrivi l'espressione con la lettera x e poi calcolane il valore per x = 5.",
+     domande:[{tipo:"tabella", colonne:["In parole", "Espressione", "Valore per x = 5"],
+       righe:[["il quadruplo di un numero, diminuito di 7", {e:"4x − 7"}, {n:13}], ["il quadrato di un numero", {e:"x²"}, {n:25}],
+              ["il doppio della somma fra un numero e 3", {e:"2(x + 3)"}, {n:16}], ["un numero moltiplicato per sé stesso, più 1", {e:"x² + 1"}, {n:26}]],
+       spiega:"«Il doppio della somma» vuole la parentesi: 2(x + 3) = 2 · 8 = 16, non 2x + 3."}]},
+    {titolo:"Riduci i termini simili",
+     domande:[
+      {tipo:"espressione", d:"a) 3a + 2b − a + 5b =", giusta:"2a + 7b", ridotta:true},
+      {tipo:"espressione", d:"b) 5x² − 2x + x² + 3x =", giusta:"6x² + x", ridotta:true, spiega:"x² e x non sono simili: si sommano a parte. 5x² + x² = 6x², −2x + 3x = x."},
+      {tipo:"espressione", d:"c) 7ab − 3ab + 2a =", giusta:"4ab + 2a", ridotta:true},
+      {tipo:"espressione", d:"d) 4m + 3n − 4m + n =", giusta:"4n", ridotta:true, spiega:"4m − 4m = 0, 3n + n = 4n."}]},
+    {titolo:"Moltiplica i monomi", nota:"Si moltiplicano i numeri fra loro e le lettere fra loro, sommando gli esponenti delle lettere uguali.",
+     domande:[
+      {tipo:"espressione", d:"a) 2a · 3b =", giusta:"6ab", ridotta:true},
+      {tipo:"espressione", d:"b) (−4x) · 2x =", giusta:"−8x²", ridotta:true},
+      {tipo:"espressione", d:"c) 3a² · (−2a) =", giusta:"−6a³", ridotta:true, spiega:"a² · a = a³: gli esponenti si sommano (2 + 1), non si moltiplicano."},
+      {tipo:"espressione", d:"d) (−5xy) · (−2x) =", giusta:"10x²y", ridotta:true}]},
+    {titolo:"Il perimetro del rettangolo", testo:"Le dimensioni del rettangolo in figura sono espresse in centimetri.", figura:rett("2a + 1", "3a", 170, 110),
+     domande:[
+      {tipo:"espressione", d:"a. Scrivi l'espressione del perimetro, già ridotta.", prima:"2p =", giusta:"10a + 2", ridotta:true, spiega:"2(2a + 1) + 2 · 3a = 4a + 2 + 6a = 10a + 2"},
+      {tipo:"numero", d:"b. Quanto misura il perimetro se a = 3 cm?", giusta:32, unita:"cm"}]},
+    {titolo:"I quesiti a scelta multipla",
+     domande:[
+      {tipo:"scelta", d:"a. Quanto vale 2x² quando x = 3?", opzioni:["12", "18", "36", "6"], giusta:1, spiega:"2 · 3² = 2 · 9 = 18. Il 36 viene da (2 · 3)²: l'esponente vale solo per la x."},
+      {tipo:"scelta", d:"b. Quale delle seguenti uguaglianze è corretta?", opzioni:["3a + 4a = 7a²", "3a · 4a = 12a²", "3a + 4b = 7ab", "a² · a³ = a⁶"], giusta:1},
+      {tipo:"aperta", d:"Per una delle uguaglianze sbagliate scrivi la correzione.", soluzione:"A → 3a + 4a = 7a; C → 3a + 4b non si può ridurre; D → a² · a³ = a⁵. Ne basta una."}]},
+    {titolo:"Il campo da gioco", testo:"Un campo rettangolare ha la base lunga 4a metri e l'altezza lunga a metri.",
+     domande:[
+      {tipo:"espressione", d:"a. Scrivi il monomio che esprime l'area.", prima:"A =", giusta:"4a²", ridotta:true, spiega:"4a · a = 4a². Se hai scritto 5a hai sommato: quello porta al perimetro."},
+      {tipo:"espressione", d:"b. Scrivi l'espressione del perimetro, ridotta.", prima:"2p =", giusta:"10a", ridotta:true},
+      {tipo:"numero", d:"c. Se a = 6 m, quanto vale l'area?", prima:"A =", giusta:144, unita:"m²"},
+      {tipo:"numero", d:"E il perimetro?", prima:"2p =", giusta:60, unita:"m"}]}
+   ]},
+
+  {id:"potenziamento", nome:"Potenziamento", descr:"Sfida INVALSI: piscina e bordo, sequenze di figure, noleggi a confronto, ragiona e spiega.",
+   esercizi:[
+    {titolo:"La piscina e il bordo", testo:"Una piscina quadrata ha il lato lungo a metri. Tutt'intorno viene costruito un bordo largo 1 metro, rivestito con piastrelle quadrate di 1 m × 1 m.", figura:PISCINA,
+     domande:[
+      {tipo:"espressione", d:"a. Quante piastrelle servono per un lato intero del bordo, angoli esclusi?", giusta:"a", spiega:"Tante quanti i metri del lato della piscina: a."},
+      {tipo:"espressione", d:"b. Scrivi l'espressione del numero totale di piastrelle del bordo, ricordando i quattro angoli, già ridotta.", prima:"N =", giusta:"4a + 4", ridotta:true,
+       spiega:"Quattro lati più i quattro angoli: 4a + 4. Errori tipici: 4a (dimenticati gli angoli) o 4a + 8 (angoli contati due volte)."},
+      {tipo:"numero", d:"c. Se la piscina ha il lato di 5 m, quante piastrelle servono?", giusta:24, unita:"piastrelle"},
+      {tipo:"numero", d:"d. Per un'altra piscina quadrata sono servite 36 piastrelle di bordo. Quanto misura il suo lato?", prima:"Lato =", giusta:8, unita:"m"},
+      {tipo:"aperta", d:"Spiega come lo hai trovato.", soluzione:"4a + 4 = 36 → tolgo i 4 angoli: 4a = 32 → divido per 4: a = 8 m."}]},
+    {titolo:"La sequenza di figure", testo:"Le figure sono costruite con quadratini, seguendo sempre la stessa regola.", figura:SEQUENZA,
+     domande:[
+      {tipo:"numeri", d:"a. Quanti quadratini ha ogni figura?", etichette:["figura 1 →", "figura 2 →", "figura 3 →", "figura 4 →"], giuste:[4, 7, 10, 13]},
+      {tipo:"espressione", d:"b. Scrivi l'espressione che dà il numero di quadratini della figura n.", giusta:"3n + 1", spiega:"n colonne da 3 quadratini, più 1: 3n + 1."},
+      {tipo:"numero", d:"c. Quanti quadratini ha la figura 20?", giusta:61},
+      {tipo:"scelta", d:"d. Esiste una figura formata da esattamente 100 quadratini?", opzioni:["Sì", "No"], giusta:0},
+      {tipo:"numero", d:"Se sì, quale?", prima:"la figura numero", giusta:33, spiega:"3n + 1 = 100 → 3n = 99 → n = 33."},
+      {tipo:"scelta", d:"e. Giulia scrive la formula 4 + 3(n − 1). È sbagliata o è un altro modo di scrivere la tua?", opzioni:["È sbagliata", "È un altro modo di scrivere la stessa formula"], giusta:1},
+      {tipo:"aperta", d:"Giustifica con i calcoli.", soluzione:"4 + 3(n − 1) = 4 + 3n − 3 = 3n + 1. Giulia parte dai 4 quadratini della prima figura e ne aggiunge 3 a ogni passo."}]},
+    {titolo:"Il noleggio delle biciclette", testo:"Due noleggi propongono tariffe diverse per h ore di utilizzo.",
+     domande:[
+      {tipo:"tabella", d:"a. Completa la tabella con le due espressioni.", colonne:["Noleggio", "Tariffa", "Costo per h ore"],
+       righe:[["A", "5 € fissi di iscrizione + 2 € ogni ora", {e:"5 + 2h"}], ["B", "3 € ogni ora, nessuna iscrizione", {e:"3h"}]], unita:"€"},
+      {tipo:"numero", d:"b. Quanto si spende con ciascun noleggio per 4 ore?", prima:"A =", giusta:13, unita:"€"},
+      {tipo:"numero", prima:"B =", giusta:12, unita:"€"},
+      {tipo:"scelta", d:"Per 4 ore conviene…", opzioni:["il noleggio A", "il noleggio B"], giusta:1},
+      {tipo:"numero", d:"c. Per quante ore i due noleggi costano esattamente uguale?", giusta:5, unita:"ore", spiega:"5 + 2h = 3h → h = 5: entrambi 15 €."},
+      {tipo:"scelta", d:"d. Per una gita di 8 ore quale conviene?", opzioni:["il noleggio A", "il noleggio B"], giusta:0},
+      {tipo:"aperta", d:"Perché?", soluzione:"8 ore: A = 21 €, B = 24 €. Oltre le 5 ore il costo orario più basso di A recupera i 5 € di iscrizione."}]},
+    {titolo:"I quesiti a scelta multipla",
+     domande:[
+      {tipo:"scelta", d:"a. x è un numero intero. Quale espressione rappresenta sempre un numero pari?", opzioni:["x + 2", "2x + 1", "2x", "x²"], giusta:2},
+      {tipo:"aperta", d:"Giustifica la tua scelta con un controesempio per una delle altre.", soluzione:"2x è il doppio di un intero, quindi sempre pari. A con x = 1 dà 3; B è sempre dispari; D con x = 3 dà 9."},
+      {tipo:"scelta", d:"b. Un libro costa p euro. Durante i saldi costa 10 € in meno della metà del prezzo. Quale espressione dà il prezzo scontato?",
+       opzioni:["p : 2 − 10", "(p − 10) : 2", "10 − p : 2", "p − 10 : 2"], giusta:0, spiega:"Prima la metà, poi tolgo 10. La B sottrae prima di dimezzare, la D divide solo il 10."},
+      {tipo:"numero", d:"Se il libro costava 30 €, quanto costa durante i saldi?", giusta:5, unita:"€"}]},
+    {titolo:"Ragiona e spiega", testo:"Giulia afferma: «Se raddoppio il lato di un quadrato, anche l'area raddoppia». Usa le lettere per stabilire se ha ragione.",
+     domande:[
+      {tipo:"espressione", d:"Area del quadrato di lato l:", giusta:"l²"},
+      {tipo:"espressione", d:"Area del quadrato di lato 2l:", giusta:"4l²", spiega:"(2l)² = 2l · 2l = 4l²"},
+      {tipo:"scelta", d:"Giulia ha ragione?", opzioni:["Sì", "No"], giusta:1},
+      {tipo:"aperta", d:"Perché?", soluzione:"Raddoppiando il lato, l'area passa da l² a 4l²: diventa quattro volte più grande, non il doppio."}]}
+   ]},
+
+  {id:"guidata", nome:"Versione guidata", guidata:true, descr:"Un passo alla volta, con gli aiuti sempre visibili. Se sbagli puoi riprovare.",
+   esercizi:[
+    {titolo:"Lettere al posto dei numeri", nota:"Il doppio = 2 volte. Il triplo = 3 volte.",
+     domande:[
+      {tipo:"scelta", d:"Il doppio di x", opzioni:["x + 1", "2x", "3x"], giusta:1},
+      {tipo:"scelta", d:"Il triplo di x", opzioni:["x + 1", "2x", "3x"], giusta:2},
+      {tipo:"scelta", d:"x più 1", opzioni:["x + 1", "2x", "3x"], giusta:0}]},
+    {titolo:"Il valore numerico", nota:"Metti il numero al posto della lettera.",
+     domande:[
+      {tipo:"numero", d:"2a con a = 4", prima:"2 · 4 =", giusta:8},
+      {tipo:"numero", d:"a + 5 con a = 3", prima:"3 + 5 =", giusta:8},
+      {tipo:"numero", d:"3a + 1 con a = 2", prima:"3 · 2 + 1 =", giusta:7}]},
+    {titolo:"Il monomio", nota:"In un monomio c'è un numero e ci sono le lettere: 4ab = 4 · a · b.",
+     domande:[
+      {tipo:"numero", d:"In 4ab il numero è…", giusta:4},
+      {tipo:"scelta", d:"In 4ab le lettere sono…", opzioni:["a e b", "4 e a", "solo b"], giusta:0},
+      {tipo:"vf", d:"5ab vuol dire 5 · a · b.", giusta:true}]},
+    {titolo:"Monomi simili", nota:"Due monomi sono simili se hanno le stesse lettere. Come 3 mele e 2 mele.",
+     domande:[
+      {tipo:"scelta", d:"2a e 7a sono simili?", opzioni:["Sì", "No"], giusta:0},
+      {tipo:"scelta", d:"3a e 3b sono simili?", opzioni:["Sì", "No"], giusta:1, spiega:"Le lettere sono diverse: a e b. Come 3 mele e 3 pere."},
+      {tipo:"scelta", d:"5x e −x sono simili?", opzioni:["Sì", "No"], giusta:0}]},
+    {titolo:"Sommare monomi", nota:"Somma i numeri, le lettere restano. 2 mele + 3 mele = 5 mele: 2m + 3m = 5m.",
+     domande:[
+      {tipo:"espressione", d:"2a + 3a =", giusta:"5a", ridotta:true},
+      {tipo:"espressione", d:"4x + x =", giusta:"5x", ridotta:true, spiega:"x vuol dire 1x: 4 + 1 = 5."},
+      {tipo:"espressione", d:"6b − 2b =", giusta:"4b", ridotta:true},
+      {tipo:"espressione", d:"5y − 5y =", giusta:"0", spiega:"5 − 5 = 0: non resta niente."}]},
+    {titolo:"Il quadrato", testo:"Il quadrato ha 4 lati lunghi l.", figura:rett("l", "l", 120, 120, "", "Quadrato di lato l"), nota:"Il contorno è il perimetro: si sommano i 4 lati.",
+     domande:[
+      {tipo:"scelta", d:"Il perimetro del quadrato è…", opzioni:["4 · l", "l + 4"], giusta:0},
+      {tipo:"numero", d:"Se l = 7 cm, il perimetro è…", prima:"4 · 7 =", giusta:28, unita:"cm"}]}
+   ]}
+  ]
+};
+</script>
+<script src="esercitazione.js?v=58e9e243"></script>
+</body>
+</html>
