@@ -337,8 +337,8 @@ dialog::backdrop{background:var(--veil)}
 
 <div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
 <script src="materiali.js?v=3712ea24"></script>
-<script src="giochi.js?v=07324452"></script>
-<script src="frasi.js?v=abf57d0f"></script>
+<script src="giochi.js?v=a934017d"></script>
+<script src="frasi.js?v=4844d50d"></script>
 <script src="trofei.js?v=52810126"></script>
 <script>
 /* true finché il sito è solo un'anteprima: i link ai file non funzionano ancora */
@@ -371,6 +371,7 @@ const TIPI_GIOCO = {
   escape:    {nome:"Escape room", icona:IC.lucchetto, esterno:false},
   sfida:     {nome:"Gioco a squadre per la LIM", icona:IC.coppa, esterno:false},
   interrogazione: {nome:"Simulazione dell'interrogazione", icona:IC.fumetto, esterno:false},
+  esercitazione: {nome:"Esercitazione interattiva", icona:IC.matita, esterno:false},
   eureka:    {nome:"Eureka", icona:IC.lampadina, esterno:true}
 };
 const tipoGioco = g => TIPI_GIOCO[g.tipo] || {nome:"Link", icona:IC.freccia, esterno:true};
@@ -426,7 +427,7 @@ const SCHEDE = [
   {id:"allenati", nome:"Allenati", icona:() => IC.lampadina, conta:() => attivitaAllenati().length},
   /* la scheda "Giochi" è tolta finché non ci sarà una vera sezione giochi (Eureka Game Lite resta dentro le schede dei capitoli).
      Per rimetterla basta questa riga:
-  {id:"giochi", nome:"Giochi", icona:() => IC.gioco, conta:() => filtraGiochi(GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione")).length + GIOCHI_PROF.length} */
+  {id:"giochi", nome:"Giochi", icona:() => IC.gioco, conta:() => filtraGiochi(GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione" && g.tipo !== "esercitazione")).length + GIOCHI_PROF.length} */
 ];
 if(!SCHEDE.some(t => t.id === stato.scheda)) stato.scheda = "capitoli";
 function disegnaSchede(){
@@ -476,7 +477,7 @@ function cartaGioco(g, extra=""){
 }
 function disegnaGiochi(){
   /* i ripassi a sorpresa (tipo "sfida") e gli allenamenti interrogazione per ora stanno solo dentro la scheda del loro capitolo */
-  const tutti = GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione"), res = filtraGiochi(tutti);
+  const tutti = GIOCHI.filter(g => g.tipo !== "escape" && g.tipo !== "sfida" && g.tipo !== "interrogazione" && g.tipo !== "esercitazione"), res = filtraGiochi(tutti);
   $("#giochi").innerHTML = res.length ? res.map(g => cartaGioco(g)).join("")
     : `<div class="vuoto" style="grid-column:1/-1">${tutti.length ? "Nessun gioco per questa scelta… per ora!" : "Presto qui troverai i giochi per ripassare!"}</div>`;
 }
@@ -541,7 +542,9 @@ const STAZIONI = [
   {id:"eureka", nome:"Ripassa giocando", per:"tutte le materie", icona:"gioco", colore:"giallo",
    descr:"Eureka Game Lite: indovina la frase del capitolo, una lettera alla volta."},
   {id:"sfida", nome:"In classe alla LIM", per:"a squadre", icona:"coppa", colore:"viola",
-   descr:"Ripasso a sorpresa: bigliettini, domande e colpi di scena per sfidarsi a squadre."}
+   descr:"Ripasso a sorpresa: bigliettini, domande e colpi di scena per sfidarsi a squadre."},
+  {id:"esercitazione", nome:"Esercitazioni per fasce di livello", per:"recupero · consolidamento · potenziamento", icona:"matita", colore:"azzurro",
+   descr:"Scegli il tuo livello e svolgi gli esercizi sul sito: correzione subito o alla fine, con le spiegazioni."}
 ];
 function attivitaAllenati(){
   const classeOk = x => !stato.classe || stato.classe==="tutte" || x.classe===stato.classe;
@@ -551,10 +554,10 @@ function attivitaAllenati(){
   const out = [];
   if((stato.classe==="tutte" || stato.classe==="3ª") && (!stato.materia || MATEMATICA.includes(stato.materia)))
     out.push({stazione:"invalsi", titolo:"Allenamento INVALSI", sotto:"matematica · 3ª media", materia:null, link:"invalsi.html"});
-  for(const tipo of ["interrogazione", "sfida"])
+  for(const tipo of ["interrogazione", "sfida", "esercitazione"])
     GIOCHI.filter(g => g.tipo===tipo && classeOk(g) && materiaOk(g)).forEach(g => {
       const c = capDi(g);
-      out.push({stazione:tipo, titolo:[].concat(g.capitolo || g.titolo).join(" e "), sotto:`${MATERIE[g.materia]?.nome || ""} · ${g.classe}`, materia:g.materia, link:g.link});
+      out.push({stazione:tipo, titolo:tipo==="esercitazione" ? g.titolo.replace(/^Esercitazione per livelli:\s*/, "") : [].concat(g.capitolo || g.titolo).join(" e "), sotto:`${MATERIE[g.materia]?.nome || ""} · ${g.classe}`, materia:g.materia, link:g.link});
     });
   CAPITOLI.filter(c => classeOk(c) && materiaOk(c)).forEach(c => {
     const n = (typeof FRASI !== "undefined" ? FRASI : []).filter(f => f.materia===c.materia && norm(f.argomento)===norm(c.titolo)).length;
@@ -597,7 +600,8 @@ function apri(id){
     if(b.sempre && !presi.some(f => /^slide/i.test(f.nome))) presi.push({nome:"Slide", presto:true});
     return blocco(b.titolo, b.icona, presi);
   });
-  const giochi = GIOCHI.filter(g => g.materia===c.materia && [].concat(g.capitolo||[]).includes(c.titolo));
+  const delCap = GIOCHI.filter(g => g.materia===c.materia && [].concat(g.capitolo||[]).includes(c.titolo));
+  const giochi = delCap.filter(g => g.tipo !== "esercitazione"), esercitazioni = delCap.filter(g => g.tipo === "esercitazione");
   /* Eureka Game Lite compare da solo nei capitoli che hanno frasi con lo stesso argomento */
   const frasiCap = (typeof FRASI !== "undefined" ? FRASI : []).filter(f => f.materia===c.materia && norm(f.argomento)===norm(c.titolo)).length;
   if(frasiCap) giochi.unshift({titolo:"Eureka Game Lite", tipo:"minigioco", sotto:`${frasiCap} frasi da indovinare`,
@@ -606,11 +610,14 @@ function apri(id){
     const t = tipoGioco(g);
     return `<a class="file gioco-link" href="${encodeURI(g.link)}"${giocoTarget(g)}><span class="ico">${t.icona}</span><b>${esc(g.titolo)}</b><small>${esc(g.sotto || t.nome)}</small></a>`;
   }).join("")}</div></section>` : "";
+  /* le esercitazioni interattive hanno un riquadro tutto loro, così si vedono bene */
+  const bloccoEserc = esercitazioni.length ? `<section class="blocco"><h3>${IC.matita} Esercitazioni interattive per fasce di livello</h3><div class="files">${esercitazioni.map(g =>
+    `<a class="file gioco-link" href="${encodeURI(g.link)}"><span class="ico">${IC.matita}</span><b>${esc(g.titolo)}</b><small>${esc(g.sotto || "Recupero · consolidamento · potenziamento")}</small></a>`).join("")}</div></section>` : "";
   /* nell'inclusione ci sono sempre i due riquadri degli esercizi: finché il file non c'è, restano "In arrivo" */
   const incl = [...c.inclusione];
   for(const nome of ["Esercizi PEI", "Esercizi PEI semplificati"])
     if(!incl.some(f => f.nome === nome)) incl.push({nome, presto:true});
-  $("#d-corpo").innerHTML = parti.join("") + bloccoGiochi + blocco("Per l'inclusione", IC.cuore, incl, "incl");
+  $("#d-corpo").innerHTML = parti.join("") + bloccoGiochi + bloccoEserc + blocco("Per l'inclusione", IC.cuore, incl, "incl");
   if(!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   if(location.hash !== "#"+id) location.hash = id;

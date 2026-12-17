@@ -32,7 +32,7 @@ const ASCENSORE = (() => {
     const y = 8 + i * 28;
     t += `<rect x="70" y="${y}" width="90" height="28" fill="${p < 0 ? "var(--pill)" : "none"}" stroke="currentColor" stroke-width="1.5"/><text x="115" y="${y + 19}" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${p < 0 ? "−" + -p : p}</text>`;
   }
-  t += `<line x1="40" y1="${8 + 6 * 28}" x2="190" y2="${8 + 6 * 28}" stroke="var(--ok)" stroke-width="3"/><text x="196" y="${8 + 6 * 28 + 5}" font-size="13" fill="currentColor">terra</text>`;
+  t += `<line x1="40" y1="${8 + 6 * 28}" x2="190" y2="${8 + 6 * 28}" stroke="var(--ok)" stroke-width="3"/><text x="196" y="${8 + 6 * 28 + 5}" font-size="13" fill="currentColor">piano terra</text>`;
   t += `<path d="M168 ${8 + 7 * 28 + 14}h22" stroke="var(--accent)" stroke-width="3"/><path d="M168 ${8 + 7 * 28 + 14}l8-5v10z" fill="var(--accent)"/><text x="196" y="${8 + 7 * 28 + 19}" font-size="14" font-weight="800" fill="var(--accent)">Marco parte da qui</text>`;
   return `<svg viewBox="0 0 330 240" width="330" role="img" aria-label="I piani del palazzo, da −2 (garage) a 5; Marco parte dal piano −2">${t}</svg>`;
 })();
@@ -41,7 +41,7 @@ const tabella = (testa, righe) => `<div class="tab"><table><thead><tr>${testa.ma
 const ESERCITAZIONE = {
   id:"relativi", titolo:"I numeri relativi", classe:"3ª", materia:"Matematica", segno:true,
   livelli:[
-  {id:"recupero", nome:"Recupero", descr:"Retta dei numeri, temperature, ascensore e le quattro operazioni.",
+  {id:"recupero", nome:"Recupero", descr:"Retta dei numeri, temperature, opposto e valore assoluto, confronti, ascensore, operazioni, sequenze.",
    esercizi:[
     {titolo:"La retta dei numeri", testo:"Osserva la retta dei numeri: i punti A, B, C e D sono stati segnati sopra la retta.", figura:RETTA,
      domande:[
@@ -57,12 +57,25 @@ const ESERCITAZIONE = {
       {tipo:"numero", d:"b. Di quanti gradi Roma è più calda di Milano?", giusta:11, unita:"gradi", senzaSegno:true,
        spiega:"(+8) − (−3) = 8 + 3 = 11. Se ti è venuto 5 hai sommato invece di fare la differenza."},
       {tipo:"numeri", d:"c. Ordina le quattro temperature dalla più bassa alla più alta.", giuste:[-15, -11, -3, 8], sep:"<", unita:"°C"}]},
+    {titolo:"Opposto e valore assoluto", testo:"L'opposto di un numero ha lo stesso valore ma il segno contrario. Il valore assoluto è il numero senza segno (la distanza dallo zero).",
+     domande:[
+      {tipo:"tabella", colonne:["Numero", "Opposto", "Valore assoluto"],
+       righe:[["+7", {n:-7}, {n:7, senzaSegno:true}], ["−4", {n:4}, {n:4, senzaSegno:true}], ["−12", {n:12}, {n:12, senzaSegno:true}], ["0", {n:0}, {n:0, senzaSegno:true}], ["+15", {n:-15}, {n:15, senzaSegno:true}], ["−1", {n:1}, {n:1, senzaSegno:true}]],
+       spiega:"L'opposto cambia solo il segno (l'opposto di 0 è 0). Il valore assoluto toglie il segno: è sempre positivo o zero."}]},
+    {titolo:"Maggiore o minore?", testo:"Scegli il simbolo giusto: < oppure >.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"−3 ☐ +1", opzioni:["<", ">"], giusta:0},
+      {tipo:"scelta", chip:true, d:"0 ☐ −5", opzioni:["<", ">"], giusta:1},
+      {tipo:"scelta", chip:true, d:"−1 ☐ −100", opzioni:["<", ">"], giusta:1, spiega:"Tra due negativi è più grande quello più vicino allo zero: −1 > −100."},
+      {tipo:"scelta", chip:true, d:"−8 ☐ −2", opzioni:["<", ">"], giusta:0, spiega:"−8 è più lontano dallo zero, quindi è più piccolo."},
+      {tipo:"scelta", chip:true, d:"−10 ☐ +10", opzioni:["<", ">"], giusta:0},
+      {tipo:"scelta", chip:true, d:"+4 ☐ −40", opzioni:["<", ">"], giusta:1, spiega:"Ogni numero positivo è maggiore di ogni numero negativo."}]},
     {titolo:"L'ascensore", testo:"In un palazzo i piani sotto terra sono indicati con i numeri negativi. Marco sale sull'ascensore al piano −2, il garage.", figura:ASCENSORE,
      domande:[
       {tipo:"numero", d:"a. Marco sale di 5 piani. A che piano arriva?", prima:"piano", giusta:3, spiega:"(−2) + 5 = +3"},
       {tipo:"numero", d:"b. Poi scende di 4 piani. A che piano si ferma?", prima:"piano", giusta:-1, spiega:"(+3) − 4 = −1"},
       {tipo:"numero", d:"c. Quanti piani ha percorso in tutto dalla partenza al punto b?", giusta:9, unita:"piani", senzaSegno:true, spiega:"5 piani in salita + 4 in discesa = 9 piani."}]},
-    {titolo:"Calcola", nota:"Ricorda: se i segni sono uguali il prodotto è positivo, se sono diversi è negativo.",
+    {titolo:"Calcola", nota:"Ricorda: nell'addizione con segni diversi sottrai e tieni il segno del numero più lontano dallo zero; nel prodotto e nel quoziente segni uguali danno +, segni diversi danno −.",
      domande:[
       {tipo:"numero", d:"a) (+5) + (−8) =", giusta:-3},
       {tipo:"numero", d:"b) (−4) + (−6) =", giusta:-10},
@@ -74,6 +87,17 @@ const ESERCITAZIONE = {
       {tipo:"numero", d:"h) (−5) · (−2) =", giusta:10, spiega:"Segni uguali: il prodotto è positivo."},
       {tipo:"numero", d:"i) (−12) : (+3) =", giusta:-4},
       {tipo:"numero", d:"l) (−18) : (−6) =", giusta:3}]},
+    {titolo:"Il salvadanaio", testo:"Giulia ha 20 € nel salvadanaio. Compra un regalo da 35 € e si fa prestare la differenza dal fratello.",
+     domande:[
+      {tipo:"numero", d:"a. Quanto ha Giulia dopo l'acquisto? Scrivi il risultato con il segno.", prima:"20 − 35 =", giusta:-15, unita:"€",
+       spiega:"20 − 35 = −15 €: il segno meno dice che è un debito (il prestito del fratello)."},
+      {tipo:"numero", d:"b. Il mese dopo riceve una paghetta di 25 € e restituisce il prestito. Quanto le rimane?", giusta:10, unita:"€", spiega:"(−15) + 25 = +10 €"}]},
+    {titolo:"Completa le sequenze", testo:"Scopri la regola e scrivi i due numeri che mancano.",
+     domande:[
+      {tipo:"numeri", inizio:"−10, −7, −4", sep:",", giuste:[-1, 2], spiega:"La regola è +3."},
+      {tipo:"numeri", inizio:"+8, +4, 0", sep:",", giuste:[-4, -8], spiega:"La regola è −4."},
+      {tipo:"numeri", inizio:"+5, +2, −1", sep:",", giuste:[-4, -7], spiega:"La regola è −3."},
+      {tipo:"numeri", inizio:"−20, −15, −10", sep:",", giuste:[-5, 0], spiega:"La regola è +5."}]},
     {titolo:"Il quesito",
      domande:[
       {tipo:"scelta", d:"Alle 6 del mattino il termometro segna −4 °C. Durante la giornata la temperatura sale di 9 gradi. Che temperatura segna il termometro?",
@@ -81,7 +105,7 @@ const ESERCITAZIONE = {
       {tipo:"aperta", d:"Scrivi l'operazione che hai fatto.", soluzione:"(−4) + 9 = +5 °C"}]}
    ]},
 
-  {id:"consolidamento", nome:"Consolidamento", descr:"Conto corrente, escursione termica, espressioni e quesiti INVALSI.",
+  {id:"consolidamento", nome:"Consolidamento", descr:"Conto corrente, escursione termica, sommergibile, differenza reti, espressioni, quesiti INVALSI, livello del mare.",
    esercizi:[
     {titolo:"Il conto corrente", testo:"Il conto di un'azienda parte da un saldo di −120 €. La tabella riporta i movimenti del mese: completa la colonna del saldo dopo ogni operazione.",
      domande:[
@@ -101,7 +125,22 @@ const ESERCITAZIONE = {
       {tipo:"scelta", d:"a. Quale città ha l'escursione termica maggiore?", opzioni:["Milano", "Oslo", "Mosca", "Palermo"], giusta:1},
       {tipo:"vf", d:"b. «La città più fredda è anche quella con l'escursione maggiore.»", giusta:false},
       {tipo:"aperta", d:"Perché?", soluzione:"È falso: la città più fredda è Mosca (−18 °C), ma l'escursione maggiore è quella di Oslo (11 °C)."}]},
-    {titolo:"Calcola", nota:"Attenzione all'ordine delle operazioni: prima potenze, poi moltiplicazioni e divisioni, poi addizioni e sottrazioni.",
+    {titolo:"Il sommergibile", testo:"Un sommergibile si trova a −80 m rispetto al livello del mare. Sale di 35 m, poi scende di 50 m.",
+     domande:[
+      {tipo:"numero", d:"a. A che profondità si trova dopo le due manovre?", giusta:-95, unita:"m", spiega:"−80 + 35 − 50 = −95 m"},
+      {tipo:"scelta", d:"b. Rispetto al punto di partenza, si trova più in alto o più in basso?", opzioni:["più in alto", "più in basso"], giusta:1},
+      {tipo:"numero", d:"Di quanti metri?", giusta:15, unita:"m", senzaSegno:true,
+       spiega:"Da −80 a −95: 15 m più in basso. Attenzione a non confondere la profondità raggiunta (−95) con lo spostamento (15)."}]},
+    {titolo:"La differenza reti", testo:"Nel campionato la differenza reti è: gol fatti − gol subiti. Completa la tabella.",
+     domande:[
+      {tipo:"tabella", colonne:["Squadra", "Gol fatti", "Gol subiti", "Differenza reti"],
+       righe:[["Aquile", "30", "12", {n:18}], ["Leoni", "22", "25", {n:-3}], ["Delfini", "15", "28", {n:-13}], ["Lupi", "18", "18", {n:0}]],
+       spiega:"Leoni: 22 − 25 = −3; Delfini: 15 − 28 = −13; Lupi: 18 − 18 = 0."},
+      {tipo:"scelta", d:"a. Ordina le squadre dalla differenza reti più alta alla più bassa.",
+       opzioni:["Aquile, Lupi, Leoni, Delfini", "Aquile, Delfini, Leoni, Lupi", "Delfini, Leoni, Lupi, Aquile", "Aquile, Leoni, Lupi, Delfini"], giusta:0,
+       spiega:"+18 > 0 > −3 > −13: lo zero viene prima dei numeri negativi."},
+      {tipo:"numero", d:"b. Nella partita successiva i Delfini vincono 4 a 1. Qual è la loro nuova differenza reti?", giusta:-10, spiega:"(−13) + 4 − 1 = −10"}]},
+    {titolo:"Calcola", nota:"Attenzione all'ordine delle operazioni: prima le potenze, poi moltiplicazioni e divisioni, infine addizioni e sottrazioni.",
      domande:[
       {tipo:"numero", d:"a) (−3)² =", giusta:9, spiega:"Esponente pari: il risultato è positivo."},
       {tipo:"numero", d:"b) (−2)³ =", giusta:-8, spiega:"Esponente dispari: il risultato conserva il segno meno."},
@@ -109,7 +148,10 @@ const ESERCITAZIONE = {
       {tipo:"numero", d:"d) (−4) · (+3) : (−6) =", giusta:2, spiega:"(−12) : (−6) = +2"},
       {tipo:"numero", d:"e) (−5) + (+2) · (−3) =", giusta:-11, spiega:"Prima la moltiplicazione: (+2) · (−3) = −6; poi (−5) + (−6) = −11. Se ti è venuto +9 hai fatto le operazioni da sinistra a destra."},
       {tipo:"numero", d:"f) [(−8) + (+3)] · (−2) =", giusta:10, spiega:"Prima la parentesi: (−5) · (−2) = +10."},
-      {tipo:"numero", d:"g) (−20) : (+4) + (−3) · (−2) =", giusta:1, spiega:"(−5) + (+6) = +1: divisione e moltiplicazione vengono prima dell'addizione."}]},
+      {tipo:"numero", d:"g) (−20) : (+4) + (−3) · (−2) =", giusta:1, spiega:"(−5) + (+6) = +1: divisione e moltiplicazione vengono prima dell'addizione."},
+      {tipo:"numero", d:"h) (−2)⁴ − (−2)³ =", giusta:24, spiega:"16 − (−8) = 16 + 8 = +24"},
+      {tipo:"numero", d:"i) (+12) : (−3) − (−5) · (+2) =", giusta:6, spiega:"(−4) − (−10) = −4 + 10 = +6"},
+      {tipo:"numero", d:"l) [(−3)² − (+4)] · (−1) =", giusta:-5, spiega:"(9 − 4) · (−1) = −5"}]},
     {titolo:"I quesiti a scelta multipla",
      domande:[
       {tipo:"scelta", d:"a. Alle 6 la temperatura è −4 °C; durante il giorno sale di 9 gradi e in serata scende di 5. Qual è la temperatura della sera?",
@@ -118,56 +160,93 @@ const ESERCITAZIONE = {
        opzioni:["Il prodotto di due numeri negativi è negativo.", "La somma di due numeri negativi è negativa.", "La differenza di due numeri negativi è negativa.", "Il quoziente di un numero negativo e uno positivo è positivo."], giusta:1},
       {tipo:"aperta", d:"Per una delle affermazioni false scrivi un controesempio.",
        soluzione:"A → (−2) · (−3) = +6; C → (−2) − (−7) = +5; D → (−6) : (+3) = −2. Ne basta uno."}]},
-    {titolo:"Il sommergibile", testo:"Un sommergibile si trova a −80 m rispetto al livello del mare. Sale di 35 m, poi scende di 50 m.",
+    {titolo:"Sopra e sotto il livello del mare", testo:"La tabella riporta l'altitudine di alcuni luoghi rispetto al livello del mare.",
+     figura:tabella(["Luogo", "Altitudine"], [["Monte Bianco", "+4808 m"], ["Mar Morto", "−430 m"], ["Everest", "+8849 m"], ["Fossa delle Marianne", "−10 994 m"]]),
      domande:[
-      {tipo:"numero", d:"a. A che profondità si trova dopo le due manovre?", giusta:-95, unita:"m", spiega:"−80 + 35 − 50 = −95 m"},
-      {tipo:"scelta", d:"b. Rispetto al punto di partenza, si trova più in alto o più in basso?", opzioni:["più in alto", "più in basso"], giusta:1},
-      {tipo:"numero", d:"Di quanti metri?", giusta:15, unita:"m", senzaSegno:true,
-       spiega:"Da −80 a −95: 15 m più in basso. Attenzione a non confondere la profondità raggiunta (−95) con lo spostamento (15)."}]}
+      {tipo:"numeri", d:"a. Ordina le altitudini dalla più bassa alla più alta.", giuste:[-10994, -430, 4808, 8849], sep:"<", unita:"m"},
+      {tipo:"numero", d:"b. Qual è il dislivello tra il Monte Bianco e il Mar Morto?", giusta:5238, unita:"m", senzaSegno:true, spiega:"4808 − (−430) = 4808 + 430 = 5238 m"},
+      {tipo:"numero", d:"c. Qual è il dislivello tra la cima dell'Everest e il fondo della Fossa delle Marianne?", giusta:19843, unita:"m", senzaSegno:true, spiega:"8849 − (−10 994) = 8849 + 10 994 = 19 843 m"}]}
    ]},
 
-  {id:"potenziamento", nome:"Potenziamento", descr:"Sfida: due strade per lo stesso risultato, espressioni, vero o falso ragionato.",
+  {id:"potenziamento", nome:"Potenziamento", descr:"Sfida: sommergibile, espressioni, numero nascosto, potenze, vero o falso, media, quadrato magico, gara di quiz.",
    esercizi:[
     {titolo:"Il sommergibile: due strade per lo stesso risultato",
-     testo:"Un sommergibile si trova a −120 m rispetto al livello del mare. Compie tre manovre: sale di 45 m, scende di 80 m, risale di 65 m.\nDetermina la posizione finale in due modi diversi.",
+     testo:"Un sommergibile si trova a −120 m rispetto al livello del mare. Compie tre manovre: sale di 45 m, scende di 80 m, risale di 65 m.",
      domande:[
-      {tipo:"numeri", d:"1. Primo metodo: una manovra alla volta. Completa la catena.", inizio:"−120", sep:"→", giuste:[-75, -155, -90], unita:"m"},
-      {tipo:"numero", d:"2. Secondo metodo: prima tutte le variazioni. Somma delle variazioni =", giusta:30, unita:"m", spiega:"(+45) + (−80) + (+65) = +30"},
+      {tipo:"numeri", d:"1. Una manovra alla volta. Completa la catena.", inizio:"−120", sep:"→", giuste:[-75, -155, -90], unita:"m"},
+      {tipo:"numero", d:"2. Prima tutte le variazioni. Somma delle variazioni =", giusta:30, unita:"m", spiega:"(+45) + (−80) + (+65) = +30"},
       {tipo:"numero", d:"Posizione finale = (−120) + (somma delle variazioni) =", giusta:-90, unita:"m"},
-      {tipo:"scelta", d:"3. Hai ottenuto lo stesso risultato con i due metodi?", opzioni:["Sì", "No"], giusta:0},
-      {tipo:"aperta", d:"Quale proprietà della somma ti permette di raggruppare le variazioni?",
-       soluzione:"La proprietà associativa (e commutativa) della somma algebrica: posso raggruppare le variazioni prima di applicarle."},
-      {tipo:"numero", d:"4. Qual è la profondità massima raggiunta durante il percorso? (attenzione: non coincide con la posizione finale)", giusta:-155, unita:"m",
-       spiega:"−155 m, raggiunta dopo la seconda manovra. La risposta sbagliata più comune è −90, la posizione finale."}]},
+      {tipo:"scelta", d:"3. Hai ottenuto lo stesso risultato?", opzioni:["Sì", "No"], giusta:0, chip:true},
+      {tipo:"aperta", d:"Quale proprietà dell'addizione ti permette di raggruppare le variazioni?",
+       soluzione:"La proprietà associativa (e commutativa) dell'addizione."},
+      {tipo:"numero", d:"4. Qual è la profondità massima raggiunta durante il percorso? (non coincide con la posizione finale)", giusta:-155, unita:"m",
+       spiega:"−155 m, dopo la seconda manovra. La risposta sbagliata più comune è −90, la posizione finale."},
+      {tipo:"numero", d:"5. Dalla posizione finale, di quanti metri deve salire per tornare in superficie?", giusta:90, unita:"m", senzaSegno:true},
+      {tipo:"numero", d:"E di quanti metri deve scendere per arrivare a −200 m?", giusta:110, unita:"m", senzaSegno:true, spiega:"Da −90 a −200: (−200) − (−90) = −110, cioè 110 m più giù."}]},
     {titolo:"Espressioni",
      domande:[
       {tipo:"numero", d:"a) (−2)³ · (−3)² : (+6) =", giusta:-12, spiega:"(−8) · (+9) : (+6) = −72 : 6 = −12"},
-      {tipo:"numero", d:"b) [(−5) + (+2)]² − (−4) · (+3) =", giusta:21, spiega:"(−3)² − (−12) = 9 + 12 = +21"},
-      {tipo:"numero", d:"c) {[(−6) : (+2)] − (−5)}³ =", giusta:8, spiega:"{−3 + 5}³ = 2³ = +8"},
-      {tipo:"numero", d:"d) (−1)¹⁰¹ + (−1)¹⁰⁰ =", giusta:0},
-      {tipo:"aperta", d:"Spiega il ragionamento del d) senza svolgere tutte le moltiplicazioni.",
+      {tipo:"numero", d:"b) [(−5) + (+2)]² − (−4) · (+3) =", giusta:21, spiega:"(−3)² + 12 = 9 + 12 = +21"},
+      {tipo:"numero", d:"c) {[(−6) : (+2)] − (−5)}³ =", giusta:8, spiega:"(−3 + 5)³ = 2³ = +8"},
+      {tipo:"numero", d:"d) (−3)² + (−3)³ : (+9) − (+3)² =", giusta:-3, spiega:"9 + (−27) : 9 − 9 = 9 − 3 − 9 = −3"},
+      {tipo:"numero", d:"e) [(−4)² : (−8) − (−3)]³ =", giusta:1, spiega:"[16 : (−8) + 3]³ = (+1)³ = +1"},
+      {tipo:"numero", d:"f) (−10) : (−5) · (−2)³ − [(−6) + (+2)]² =", giusta:-32, spiega:"(+2) · (−8) − (−4)² = −16 − 16 = −32"},
+      {tipo:"numero", d:"g) {[(−2)³ + (+3)²] · (−4) − (−6)} : (−2) =", giusta:-1, spiega:"{[−8 + 9] · (−4) + 6} : (−2) = {−4 + 6} : (−2) = −1"},
+      {tipo:"numero", d:"h) (−1)¹⁰¹ + (−1)¹⁰⁰ =", giusta:0},
+      {tipo:"aperta", d:"Spiega il ragionamento dell'h) senza svolgere tutte le moltiplicazioni.",
        soluzione:"La potenza di −1 con esponente dispari vale −1, con esponente pari vale +1: (−1) + (+1) = 0."}]},
-    {titolo:"Vero o falso, con giustificazione", testo:"Per ogni affermazione scegli V o F. Poi scrivi un esempio se è vera, un controesempio se è falsa.",
+    {titolo:"Il numero nascosto", testo:"Trova il numero che manca. Poi controlla facendo il calcolo.",
      domande:[
-      {tipo:"vf", d:"a. Il quadrato di un numero relativo non è mai negativo.", giusta:true, spiega:"Vero: il prodotto di due numeri concordi è positivo; se il numero è 0 il quadrato è 0."},
-      {tipo:"vf", d:"b. Se a < b, allora −a > −b.", giusta:true, spiega:"Vero: −5 < −2, ma +5 > +2. Cambiando segno l'ordine si rovescia."},
-      {tipo:"vf", d:"c. La somma di due numeri relativi è sempre minore di ciascuno dei due.", giusta:false, spiega:"Falso: (−3) + (+5) = +2, maggiore di −3."},
+      {tipo:"numero", prima:"(−7) +", unita:"= −12", giusta:-5},
+      {tipo:"numero", unita:"· (−4) = +28", giusta:-7},
+      {tipo:"numero", prima:"(−36) :", unita:"= +9", giusta:-4},
+      {tipo:"numero", unita:"− (+5) = −11", giusta:-6},
+      {tipo:"numero", prima:"(+15) −", unita:"= +22", giusta:-7, spiega:"15 − (−7) = 15 + 7 = 22"},
+      {tipo:"numero", prima:"(−2)³ ·", unita:"= +24", giusta:-3, spiega:"(−8) · (−3) = +24"}]},
+    {titolo:"In ordine", testo:"Calcola ogni potenza e poi metti i numeri in ordine dal più piccolo al più grande.",
+     domande:[
+      {tipo:"numeri", d:"Calcola.", etichette:["(−2)³ =", "(−3)² =", "(−1)⁹⁹ =", "(+2)² =", "(−5)¹ ="], giuste:[-8, 9, -1, 4, -5]},
+      {tipo:"numeri", d:"Metti in ordine dal più piccolo al più grande.", giuste:[-8, -5, -1, 4, 9], sep:"<"},
+      {tipo:"scelta", chip:true, d:"Una potenza con base negativa è negativa solo quando l'esponente è…", opzioni:["pari", "dispari"], giusta:1},
+      {tipo:"aperta", d:"Perché?", soluzione:"Con esponente dispari il segno meno si ripete un numero dispari di volte, quindi resta un meno."}]},
+    {titolo:"Vero o falso, con giustificazione", testo:"Segna V o F. Poi scrivi un esempio se è vera, un controesempio con i numeri se è falsa.",
+     domande:[
+      {tipo:"vf", d:"a. Il quadrato di un numero relativo non è mai negativo.", giusta:true, spiega:"Vero: (−4)² = 16; 0² = 0."},
+      {tipo:"vf", d:"b. Tra due numeri negativi è più piccolo quello più lontano dallo zero.", giusta:true, spiega:"Vero: −9 < −2."},
+      {tipo:"vf", d:"c. La somma di due numeri relativi è sempre maggiore di ciascuno dei due.", giusta:false, spiega:"Falso: (−3) + (−5) = −8, minore di entrambi."},
       {tipo:"vf", d:"d. Il cubo di un numero negativo è positivo.", giusta:false, spiega:"Falso: (−2)³ = −8."},
-      {tipo:"aperta", d:"Scrivi i tuoi esempi e controesempi.", soluzione:"a. (−4)² = +16 · b. −5 < −2 e +5 > +2 · c. (−3) + (+5) = +2 · d. (−2)³ = −8. Vanno bene anche altri numeri, se funzionano."}]},
-    {titolo:"Trova i numeri",
+      {tipo:"vf", d:"e. Sottrarre un numero negativo fa sempre aumentare il risultato.", giusta:true, spiega:"Vero: togliere un negativo equivale ad aggiungere il suo opposto: 5 − (−2) = 7."},
+      {tipo:"aperta", d:"Scrivi i tuoi esempi e controesempi.", soluzione:"a. (−4)² = 16 · b. −9 < −2 · c. (−3) + (−5) = −8 · d. (−2)³ = −8 · e. 5 − (−2) = 7. Vanno bene anche altri numeri, se funzionano."}]},
+    {titolo:"Una settimana a Mosca", testo:"Le temperature minime di una settimana di gennaio a Mosca sono state:",
+     figura:tabella(["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], [["−12 °C", "−8 °C", "−15 °C", "−3 °C", "−6 °C", "−10 °C", "−2 °C"]]),
      domande:[
-      {tipo:"numeri", d:"a. Due numeri relativi hanno somma −2 e prodotto −24. Quali sono?", giuste:[4, -6], sep:"e", ordinato:false,
-       spiega:"+4 e −6: verifica 4 + (−6) = −2 e 4 · (−6) = −24."},
-      {tipo:"numeri", d:"b. La somma di tre numeri interi consecutivi è −18. Quali sono?", giuste:[-7, -6, -5], sep:",", ordinato:false,
-       spiega:"Il numero centrale è −18 : 3 = −6, quindi −7, −6, −5."},
-      {tipo:"scelta", d:"c. Due numeri relativi hanno somma negativa e prodotto positivo. Che segno hanno?",
-       opzioni:["entrambi positivi", "entrambi negativi", "uno positivo e uno negativo"], giusta:1},
-      {tipo:"aperta", d:"Spiega perché non può essere altrimenti.",
-       soluzione:"Il prodotto positivo vuol dire segni concordi; se fossero entrambi positivi la somma sarebbe positiva. Quindi sono entrambi negativi."}]}
+      {tipo:"numero", d:"a. Calcola la temperatura media della settimana.", giusta:-8, unita:"°C", spiega:"La somma è −56; (−56) : 7 = −8 °C. Non dimenticare il segno della media."},
+      {tipo:"scelta", d:"b. In quali giorni la minima è stata più bassa della media?",
+       opzioni:["martedì, giovedì e domenica", "lunedì, mercoledì e sabato", "lunedì, martedì, mercoledì e sabato", "giovedì, venerdì e domenica"], giusta:1,
+       spiega:"Più bassa di −8 vuol dire −12, −15 e −10: lunedì, mercoledì e sabato (martedì è uguale alla media)."},
+      {tipo:"scelta", d:"c. Qual è stata la variazione più grande da un giorno al successivo?",
+       opzioni:["tra lunedì e martedì", "tra martedì e mercoledì", "tra mercoledì e giovedì", "tra sabato e domenica"], giusta:2},
+      {tipo:"numero", d:"Di quanti gradi?", giusta:12, unita:"gradi", spiega:"Da −15 a −3: (−3) − (−15) = +12 gradi."}]},
+    {titolo:"Il quadrato magico", testo:"In questo quadrato magico la somma dei numeri di ogni riga, di ogni colonna e delle due diagonali è sempre la stessa. Trova la somma e completa.",
+     domande:[
+      {tipo:"tabella", d:"Completa il quadrato.",
+       righe:[["−3", {n:2}, "+1"], [{n:4}, "0", {n:-4}], ["−1", {n:-2}, "+3"]],
+       spiega:"Riga 1: −3 + 2 + 1 = 0 · riga 2: 4 + 0 − 4 = 0 · riga 3: −1 − 2 + 3 = 0."},
+      {tipo:"numero", d:"La somma magica è", giusta:0, spiega:"Si scopre dalla diagonale completa: −3 + 0 + 3 = 0."},
+      {tipo:"aperta", d:"Da quale riga, colonna o diagonale l'hai scoperta?", soluzione:"Dalla diagonale −3, 0, +3: è l'unica linea già completa."}]},
+    {titolo:"La gara di quiz", testo:"In una gara di quiz ogni risposta giusta vale +3 punti, ogni risposta sbagliata −2 punti, ogni risposta non data 0 punti.",
+     domande:[
+      {tipo:"numero", d:"a. Luca: 7 giuste, 5 sbagliate, 3 non date. Punteggio:", giusta:11, unita:"punti", spiega:"7 · 3 + 5 · (−2) = 21 − 10 = +11"},
+      {tipo:"tabella", d:"b. Marta ha risposto a tutte le 10 domande e ha totalizzato 0 punti. Completa la tabella.",
+       colonne:["Giuste", "2", "3", "4", "5", "6"],
+       righe:[["Sbagliate", "8", {n:7}, {n:6}, {n:5}, {n:4}], ["Punteggio", {n:-10}, {n:-5}, {n:0}, {n:5}, {n:10}]],
+       spiega:"Giuste + sbagliate = 10. Con 2 giuste: 6 − 16 = −10; con 4 giuste: 12 − 12 = 0."},
+      {tipo:"numero", d:"Quante risposte giuste ha dato Marta?", giusta:4, unita:"giuste", senzaSegno:true,
+       spiega:"Il punteggio è 0 con 4 giuste e 6 sbagliate: 4 · 3 + 6 · (−2) = 12 − 12 = 0."}]}
    ]}
   ]
 };
 </script>
-<script src="esercitazione.js?v=38b4a7ce"></script>
+<script src="esercitazione.js?v=45f588bd"></script>
 </body>
 </html>

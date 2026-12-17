@@ -10,9 +10,9 @@
      {tipo:"numero",  d:"(+5) + (−8) =", giusta:-3, unita:"°C", spiega:"…"}
      {tipo:"numeri",  d:"Ordina…", giuste:[-7,-3,2,6], sep:"<", inizio:"−120", unita:"m", ordinato:true|false}
                       (più caselle: tutte giuste = 1 punto; con etichette:["A =", …] ogni casella ha la sua scritta e vale 1 punto; ordinato:false = l'ordine non conta, es. «i due numeri sono…»)
-     {tipo:"scelta",  d:"…", opzioni:["…"], giusta:1}
+     {tipo:"scelta",  d:"…", opzioni:["…"], giusta:1}   (chip:true = opzioni corte come pulsantini, es. «<» «>»)
      {tipo:"vf",      d:"affermazione", giusta:true|false}
-     {tipo:"tabella", d:"…", colonne:["Città", …], righe:[["Milano", "−4 °C", {n:10}], …], unita:"°C"}   ({n:…} = casella, 1 punto ciascuna)
+     {tipo:"tabella", d:"…", colonne:["Città", …], righe:[["Milano", "−4 °C", {n:10}], …], unita:"°C"}   ({n:…} = casella, 1 punto ciascuna; {n:7, senzaSegno:true} = mostrata senza +; senza colonne = tabella senza intestazione)
      {tipo:"aperta",  d:"Spiega perché…", soluzione:"…"}   (l'alunno confronta con la soluzione e si autovaluta)
    Ogni domanda può avere spiega:"…" (si vede dopo il controllo).
    senzaSegno:true su una domanda = quella risposta si mostra senza + (es. «9 piani», «15 m»).
@@ -296,16 +296,16 @@ function htmlDomanda(q, e, d){
   }
   if(q.tipo === "scelta" || q.tipo === "vf"){
     const opzioni = q.tipo === "vf" ? [["Vero", true], ["Falso", false]] : q.opzioni.map((o, i) => [o, i]);
-    corpo = `<div class="${q.tipo === "vf" ? "chips" : "opz"}" role="group" aria-label="Scegli">${opzioni.map(([t, val], i) => {
+    corpo = `<div class="${q.tipo === "vf" || q.chip ? "chips" : "opz"}" role="group" aria-label="Scegli">${opzioni.map(([t, val], i) => {
       const scelto = S.r[k] === val, giusta = fatto && val === q.giusta;
-      return q.tipo === "vf"
+      return q.tipo === "vf" || q.chip
         ? `<button class="chip" type="button" data-s="${k}" data-v="${val}" aria-pressed="${scelto}"${fatto ? " disabled" : ""}${giusta ? ` style="outline:3px solid var(--ok);outline-offset:1px"` : ""}>${t}</button>`
         : `<button class="opzione${giusta ? " giusta" : ""}" type="button" data-s="${k}" data-v="${val}" aria-pressed="${scelto}"${fatto ? " disabled" : ""}><span class="let">${LETTERE[i]}</span><span>${testo(t)}</span></button>`;
     }).join("")}</div>`;
   }
   if(q.tipo === "tabella"){
     let c = 0;
-    corpo = `<div class="tab"><table><thead><tr>${q.colonne.map(t => `<th scope="col">${esc(t)}</th>`).join("")}</tr></thead><tbody>${q.righe.map(riga => `<tr>${riga.map(cella => {
+    corpo = `<div class="tab"><table>${q.colonne ? `<thead><tr>${q.colonne.map(t => `<th scope="col">${esc(t)}</th>`).join("")}</tr></thead>` : ""}<tbody>${q.righe.map(riga => `<tr>${riga.map(cella => {
       if(cella && typeof cella === "object"){ const i = c++; const segno = fatto ? (v[i] ? " ok" : " no") : ""; return `<td>${campo(chiave(e, d, i), e, (cella.e !== undefined ? " lungo" : " corto") + segno)}${q.unita ? ` ${esc(q.unita)}` : ""}</td>`; }
       return `<td>${testo(cella)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
@@ -325,9 +325,9 @@ function htmlDomanda(q, e, d){
         : q.tipo === "numero" ? mostra(q.giusta, q) + (q.unita ? " " + q.unita : "")
         : q.tipo === "numeri" && q.etichette ? q.giuste.map((n, i) => q.etichette[i] + " " + mostra(n, q)).join(" · ")
         : q.tipo === "numeri" ? (q.inizio ? q.inizio + ` ${q.sep} ` : "") + q.giuste.map(n => mostra(n, q)).join(` ${q.sep || ""} `) + (q.unita ? " " + q.unita : "") + (q.ordinato === false ? " (in qualsiasi ordine)" : "")
-        : q.tipo === "scelta" ? LETTERE[q.giusta] + ") " + q.opzioni[q.giusta]
+        : q.tipo === "scelta" ? (q.chip ? "" : LETTERE[q.giusta] + ") ") + q.opzioni[q.giusta]
         : q.tipo === "vf" ? (q.giusta ? "Vero" : "Falso")
-        : q.righe.flat().filter(c => c && typeof c === "object").map(c => c.e !== undefined ? c.e : mostra(c.n, q)).join(" · ");
+        : q.righe.flat().filter(c => c && typeof c === "object").map(c => c.e !== undefined ? c.e : mostra(c.n, c.senzaSegno ? c : q)).join(" · ");
       dopo = `<p class="esito${tutto ? " ok" : " no"}">${tutto ? "✓ Giusto" : `✗ ${q.tipo === "tabella" || q.etichette ? `${v.filter(Boolean).length} su ${v.length} giuste. ` : ""}Risposta giusta: ${testo(giusta)}`}</p>`;
     }
     if(q.spiega) dopo += `<p class="spiega">${testo(q.spiega)}</p>`;
