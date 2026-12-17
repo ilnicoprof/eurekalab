@@ -259,7 +259,7 @@ function inizio(){
   S.livello = null; aspetto();
   const ultimi = leggi(K) || {};
   app.innerHTML = `<a class="torna" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Eureka! Lab</a>
-    <header style="display:grid;gap:6px"><span class="etichetta">Esercitazione · ${esc(DATI.materia)} ${esc(DATI.classe)}</span>
+    <header style="display:grid;gap:6px"><span class="etichetta">Esercitazione per livelli · ${esc(DATI.materia)} ${esc(DATI.classe)}</span>
       <h1>${esc(DATI.titolo)}: <span class="hl">esercitati</span></h1>
       <p class="sub">${esc(DATI.sottotitolo || "Svolgi gli esercizi qui sul sito: i calcoli lunghi falli sul quaderno, qui scrivi solo il risultato.")}</p></header>
     <section class="scheda" aria-labelledby="t-liv"><h2 id="t-liv">Scegli il livello</h2>
