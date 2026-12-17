@@ -1,6 +1,6 @@
 /* Giochi di ripasso del nicoprof (questo elenco si modifica a mano)
    Ogni gioco è una riga così:
-   {titolo:"…", tipo:"minigioco" oppure "eureka" (oppure "sfida": il Ripasso a sorpresa, o "interrogazione": l'Allenamento interrogazione; questi due compaiono solo nella scheda del capitolo), materia:"aritmetica", classe:"1ª",
+   {titolo:"…", tipo:"minigioco" oppure "eureka" (oppure "sfida": il Ripasso a sorpresa, "interrogazione": l'Allenamento interrogazione, o "esercitazione": l'Esercitazione interattiva; questi compaiono solo nella scheda del capitolo), materia:"aritmetica", classe:"1ª",
     capitolo:"Le frazioni", descr:"…", link:"…"}
    capitolo: titolo esatto del capitolo, così il gioco compare anche dentro la sua scheda
    (per più capitoli: capitolo:["…", "…"])
@@ -62,6 +62,10 @@ const GIOCHI = [
    capitolo:["I numeri relativi", "Le operazioni con i numeri relativi"],
    descr:"Escape room: sistema gli oggetti ai piani del palazzo, guida il drone sopra i tetti fino al pacco e collega le operazioni ai risultati.",
    link:"escape-relativi.html"},
+  {titolo:"Recupero, consolidamento, potenziamento", tipo:"esercitazione", materia:"algebra", classe:"3ª",
+   capitolo:["I numeri relativi", "Le operazioni con i numeri relativi"],
+   descr:"Svolgi l'esercitazione sul sito, in tre livelli: recupero, consolidamento e potenziamento. Correzione subito o alla fine, con le spiegazioni.",
+   link:"esercitazione-relativi.html"},
   {titolo:"Il cantiere bloccato", tipo:"escape", materia:"algebra", classe:"3ª", capitolo:"Il calcolo letterale",
    descr:"Escape room: sostituisci le misure del progetto nelle formule, porta i monomi simili sugli scaffali con il muletto e sblocca la gru con le operazioni tra monomi.",
    link:"escape-letterale.html"},

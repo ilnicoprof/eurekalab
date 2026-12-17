@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esercitazione: i numeri relativi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Esercitazione interattiva sui numeri relativi (3ª media) in tre livelli: recupero, consolidamento e potenziamento, con correzione e spiegazioni.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="esercitazione"></main>
+<script>
+/* figure */
+const RETTA = (() => {
+  const x = v => 20 + (v + 10) * 16;
+  let t = "";
+  for(let v = -10; v <= 10; v++) t += `<line x1="${x(v)}" y1="${v % 5 ? 52 : 47}" x2="${x(v)}" y2="${v % 5 ? 62 : 67}" stroke="currentColor" stroke-width="${v % 5 ? 1.2 : 2}"/>`;
+  [-10, -5, 0, 5, 10].forEach(v => t += `<text x="${x(v)}" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${v < 0 ? "−" + -v : v}</text>`);
+  [["A", -7], ["B", -3], ["C", 2], ["D", 6]].forEach(([l, v]) => t += `<circle cx="${x(v)}" cy="57" r="6" fill="var(--accent)"/><text x="${x(v)}" y="34" text-anchor="middle" font-size="17" font-weight="800" fill="var(--accent)">${l}</text>`);
+  return `<svg viewBox="0 0 360 96" width="360" role="img" aria-label="Retta dei numeri da −10 a +10 con i punti A, B, C e D"><line x1="10" y1="57" x2="350" y2="57" stroke="currentColor" stroke-width="2"/><path d="M350 57l-8-5v10z" fill="currentColor"/>${t}</svg>`;
+})();
+const ASCENSORE = (() => {
+  let t = "";
+  for(let p = 5, i = 0; p >= -2; p--, i++){
+    const y = 8 + i * 28;
+    t += `<rect x="70" y="${y}" width="90" height="28" fill="${p < 0 ? "var(--pill)" : "none"}" stroke="currentColor" stroke-width="1.5"/><text x="115" y="${y + 19}" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${p < 0 ? "−" + -p : p}</text>`;
+  }
+  t += `<line x1="40" y1="${8 + 6 * 28}" x2="190" y2="${8 + 6 * 28}" stroke="var(--ok)" stroke-width="3"/><text x="196" y="${8 + 6 * 28 + 5}" font-size="13" fill="currentColor">terra</text>`;
+  t += `<path d="M168 ${8 + 7 * 28 + 14}h22" stroke="var(--accent)" stroke-width="3"/><path d="M168 ${8 + 7 * 28 + 14}l8-5v10z" fill="var(--accent)"/><text x="196" y="${8 + 7 * 28 + 19}" font-size="14" font-weight="800" fill="var(--accent)">Marco parte da qui</text>`;
+  return `<svg viewBox="0 0 330 240" width="330" role="img" aria-label="I piani del palazzo, da −2 (garage) a 5; Marco parte dal piano −2">${t}</svg>`;
+})();
+const tabella = (testa, righe) => `<div class="tab"><table><thead><tr>${testa.map(t => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${righe.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+const ESERCITAZIONE = {
+  id:"relativi", titolo:"I numeri relativi", classe:"3ª", materia:"Matematica", segno:true,
+  livelli:[
+  {id:"recupero", nome:"Recupero", descr:"Retta dei numeri, temperature, ascensore e le quattro operazioni.",
+   esercizi:[
+    {titolo:"La retta dei numeri", testo:"Osserva la retta dei numeri: i punti A, B, C e D sono stati segnati sopra la retta.", figura:RETTA,
+     domande:[
+      {tipo:"numeri", d:"a. Scrivi il numero corrispondente a ciascun punto.", etichette:["A =", "B =", "C =", "D ="], giuste:[-7, -3, 2, 6]},
+      {tipo:"numeri", d:"b. Ordina i quattro numeri dal più piccolo al più grande.", giuste:[-7, -3, 2, 6], sep:"<"},
+      {tipo:"scelta", d:"c. Quale punto è più vicino allo zero?", opzioni:["il punto A", "il punto B", "il punto C", "il punto D"], giusta:2,
+       spiega:"C dista 2 dallo zero, B dista 3. Conta la distanza dallo zero (il valore assoluto), non da che parte si trova."}]},
+    {titolo:"Le temperature delle città", testo:"La tabella riporta la temperatura registrata alle 7 del mattino in quattro città.",
+     figura:tabella(["Città", "Milano", "Roma", "Oslo", "Mosca"], [["Temperatura", "−3 °C", "+8 °C", "−11 °C", "−15 °C"]]),
+     domande:[
+      {tipo:"scelta", d:"a. Qual è la città più fredda?", opzioni:["Milano", "Roma", "Oslo", "Mosca"], giusta:3},
+      {tipo:"scelta", d:"E la più calda?", opzioni:["Milano", "Roma", "Oslo", "Mosca"], giusta:1},
+      {tipo:"numero", d:"b. Di quanti gradi Roma è più calda di Milano?", giusta:11, unita:"gradi", senzaSegno:true,
+       spiega:"(+8) − (−3) = 8 + 3 = 11. Se ti è venuto 5 hai sommato invece di fare la differenza."},
+      {tipo:"numeri", d:"c. Ordina le quattro temperature dalla più bassa alla più alta.", giuste:[-15, -11, -3, 8], sep:"<", unita:"°C"}]},
+    {titolo:"L'ascensore", testo:"In un palazzo i piani sotto terra sono indicati con i numeri negativi. Marco sale sull'ascensore al piano −2, il garage.", figura:ASCENSORE,
+     domande:[
+      {tipo:"numero", d:"a. Marco sale di 5 piani. A che piano arriva?", prima:"piano", giusta:3, spiega:"(−2) + 5 = +3"},
+      {tipo:"numero", d:"b. Poi scende di 4 piani. A che piano si ferma?", prima:"piano", giusta:-1, spiega:"(+3) − 4 = −1"},
+      {tipo:"numero", d:"c. Quanti piani ha percorso in tutto dalla partenza al punto b?", giusta:9, unita:"piani", senzaSegno:true, spiega:"5 piani in salita + 4 in discesa = 9 piani."}]},
+    {titolo:"Calcola", nota:"Ricorda: se i segni sono uguali il prodotto è positivo, se sono diversi è negativo.",
+     domande:[
+      {tipo:"numero", d:"a) (+5) + (−8) =", giusta:-3},
+      {tipo:"numero", d:"b) (−4) + (−6) =", giusta:-10},
+      {tipo:"numero", d:"c) (−7) + (+7) =", giusta:0, spiega:"Due numeri opposti hanno somma zero."},
+      {tipo:"numero", d:"d) (+3) − (+9) =", giusta:-6},
+      {tipo:"numero", d:"e) (−2) − (−5) =", giusta:3, spiega:"Togliere −5 è come aggiungere 5: (−2) + 5 = +3."},
+      {tipo:"numero", d:"f) (−10) + (+4) =", giusta:-6},
+      {tipo:"numero", d:"g) (+3) · (−4) =", giusta:-12},
+      {tipo:"numero", d:"h) (−5) · (−2) =", giusta:10, spiega:"Segni uguali: il prodotto è positivo."},
+      {tipo:"numero", d:"i) (−12) : (+3) =", giusta:-4},
+      {tipo:"numero", d:"l) (−18) : (−6) =", giusta:3}]},
+    {titolo:"Il quesito",
+     domande:[
+      {tipo:"scelta", d:"Alle 6 del mattino il termometro segna −4 °C. Durante la giornata la temperatura sale di 9 gradi. Che temperatura segna il termometro?",
+       opzioni:["+13 °C", "+5 °C", "−5 °C", "−13 °C"], giusta:1},
+      {tipo:"aperta", d:"Scrivi l'operazione che hai fatto.", soluzione:"(−4) + 9 = +5 °C"}]}
+   ]},
+
+  {id:"consolidamento", nome:"Consolidamento", descr:"Conto corrente, escursione termica, espressioni e quesiti INVALSI.",
+   esercizi:[
+    {titolo:"Il conto corrente", testo:"Il conto di un'azienda parte da un saldo di −120 €. La tabella riporta i movimenti del mese: completa la colonna del saldo dopo ogni operazione.",
+     domande:[
+      {tipo:"tabella", colonne:["Movimento", "Importo", "Saldo dopo l'operazione"], unita:"€",
+       righe:[["saldo iniziale", "—", "−120 €"], ["versamento", "+450 €", {n:330}], ["bolletta", "−90 €", {n:240}], ["fornitore", "−310 €", {n:-70}], ["incasso", "+200 €", {n:130}]],
+       spiega:"Ogni saldo è il saldo di prima più l'importo: −120 + 450 = +330; 330 − 90 = +240; 240 − 310 = −70; −70 + 200 = +130."},
+      {tipo:"numero", d:"a. Qual è il saldo finale?", giusta:130, unita:"€"},
+      {tipo:"scelta", d:"b. Dopo quale movimento il conto torna in rosso?", opzioni:["il versamento", "la bolletta", "il pagamento al fornitore", "l'incasso"], giusta:2,
+       spiega:"Dopo il fornitore (−310 €) il saldo scende a −70 €."},
+      {tipo:"numero", d:"c. Di quanto è cambiato il saldo dall'inizio alla fine del mese?", giusta:250, unita:"€",
+       spiega:"Da −120 a +130: (+130) − (−120) = 130 + 120 = +250 €."}]},
+    {titolo:"L'escursione termica", testo:"L'escursione termica è la differenza tra la temperatura massima e quella minima della giornata. Completa la tabella.",
+     domande:[
+      {tipo:"tabella", colonne:["Città", "Minima", "Massima", "Escursione"], unita:"°C", senzaSegno:true,
+       righe:[["Milano", "−4 °C", "+6 °C", {n:10}], ["Oslo", "−14 °C", "−3 °C", {n:11}], ["Mosca", "−18 °C", "−9 °C", {n:9}], ["Palermo", "+7 °C", "+15 °C", {n:8}]],
+       spiega:"Massima − minima. Oslo: −3 − (−14) = −3 + 14 = 11. L'errore tipico è sottrarre i numeri senza segno (14 − 3 o 3 − 14)."},
+      {tipo:"scelta", d:"a. Quale città ha l'escursione termica maggiore?", opzioni:["Milano", "Oslo", "Mosca", "Palermo"], giusta:1},
+      {tipo:"vf", d:"b. «La città più fredda è anche quella con l'escursione maggiore.»", giusta:false},
+      {tipo:"aperta", d:"Perché?", soluzione:"È falso: la città più fredda è Mosca (−18 °C), ma l'escursione maggiore è quella di Oslo (11 °C)."}]},
+    {titolo:"Calcola", nota:"Attenzione all'ordine delle operazioni: prima potenze, poi moltiplicazioni e divisioni, poi addizioni e sottrazioni.",
+     domande:[
+      {tipo:"numero", d:"a) (−3)² =", giusta:9, spiega:"Esponente pari: il risultato è positivo."},
+      {tipo:"numero", d:"b) (−2)³ =", giusta:-8, spiega:"Esponente dispari: il risultato conserva il segno meno."},
+      {tipo:"numero", d:"c) (−1)⁶ =", giusta:1},
+      {tipo:"numero", d:"d) (−4) · (+3) : (−6) =", giusta:2, spiega:"(−12) : (−6) = +2"},
+      {tipo:"numero", d:"e) (−5) + (+2) · (−3) =", giusta:-11, spiega:"Prima la moltiplicazione: (+2) · (−3) = −6; poi (−5) + (−6) = −11. Se ti è venuto +9 hai fatto le operazioni da sinistra a destra."},
+      {tipo:"numero", d:"f) [(−8) + (+3)] · (−2) =", giusta:10, spiega:"Prima la parentesi: (−5) · (−2) = +10."},
+      {tipo:"numero", d:"g) (−20) : (+4) + (−3) · (−2) =", giusta:1, spiega:"(−5) + (+6) = +1: divisione e moltiplicazione vengono prima dell'addizione."}]},
+    {titolo:"I quesiti a scelta multipla",
+     domande:[
+      {tipo:"scelta", d:"a. Alle 6 la temperatura è −4 °C; durante il giorno sale di 9 gradi e in serata scende di 5. Qual è la temperatura della sera?",
+       opzioni:["0 °C", "+1 °C", "−1 °C", "+9 °C"], giusta:0, spiega:"(−4) + 9 − 5 = 0 °C"},
+      {tipo:"scelta", d:"b. Quale di queste affermazioni è sempre vera?",
+       opzioni:["Il prodotto di due numeri negativi è negativo.", "La somma di due numeri negativi è negativa.", "La differenza di due numeri negativi è negativa.", "Il quoziente di un numero negativo e uno positivo è positivo."], giusta:1},
+      {tipo:"aperta", d:"Per una delle affermazioni false scrivi un controesempio.",
+       soluzione:"A → (−2) · (−3) = +6; C → (−2) − (−7) = +5; D → (−6) : (+3) = −2. Ne basta uno."}]},
+    {titolo:"Il sommergibile", testo:"Un sommergibile si trova a −80 m rispetto al livello del mare. Sale di 35 m, poi scende di 50 m.",
+     domande:[
+      {tipo:"numero", d:"a. A che profondità si trova dopo le due manovre?", giusta:-95, unita:"m", spiega:"−80 + 35 − 50 = −95 m"},
+      {tipo:"scelta", d:"b. Rispetto al punto di partenza, si trova più in alto o più in basso?", opzioni:["più in alto", "più in basso"], giusta:1},
+      {tipo:"numero", d:"Di quanti metri?", giusta:15, unita:"m", senzaSegno:true,
+       spiega:"Da −80 a −95: 15 m più in basso. Attenzione a non confondere la profondità raggiunta (−95) con lo spostamento (15)."}]}
+   ]},
+
+  {id:"potenziamento", nome:"Potenziamento", descr:"Sfida: due strade per lo stesso risultato, espressioni, vero o falso ragionato.",
+   esercizi:[
+    {titolo:"Il sommergibile: due strade per lo stesso risultato",
+     testo:"Un sommergibile si trova a −120 m rispetto al livello del mare. Compie tre manovre: sale di 45 m, scende di 80 m, risale di 65 m.\nDetermina la posizione finale in due modi diversi.",
+     domande:[
+      {tipo:"numeri", d:"1. Primo metodo: una manovra alla volta. Completa la catena.", inizio:"−120", sep:"→", giuste:[-75, -155, -90], unita:"m"},
+      {tipo:"numero", d:"2. Secondo metodo: prima tutte le variazioni. Somma delle variazioni =", giusta:30, unita:"m", spiega:"(+45) + (−80) + (+65) = +30"},
+      {tipo:"numero", d:"Posizione finale = (−120) + (somma delle variazioni) =", giusta:-90, unita:"m"},
+      {tipo:"scelta", d:"3. Hai ottenuto lo stesso risultato con i due metodi?", opzioni:["Sì", "No"], giusta:0},
+      {tipo:"aperta", d:"Quale proprietà della somma ti permette di raggruppare le variazioni?",
+       soluzione:"La proprietà associativa (e commutativa) della somma algebrica: posso raggruppare le variazioni prima di applicarle."},
+      {tipo:"numero", d:"4. Qual è la profondità massima raggiunta durante il percorso? (attenzione: non coincide con la posizione finale)", giusta:-155, unita:"m",
+       spiega:"−155 m, raggiunta dopo la seconda manovra. La risposta sbagliata più comune è −90, la posizione finale."}]},
+    {titolo:"Espressioni",
+     domande:[
+      {tipo:"numero", d:"a) (−2)³ · (−3)² : (+6) =", giusta:-12, spiega:"(−8) · (+9) : (+6) = −72 : 6 = −12"},
+      {tipo:"numero", d:"b) [(−5) + (+2)]² − (−4) · (+3) =", giusta:21, spiega:"(−3)² − (−12) = 9 + 12 = +21"},
+      {tipo:"numero", d:"c) {[(−6) : (+2)] − (−5)}³ =", giusta:8, spiega:"{−3 + 5}³ = 2³ = +8"},
+      {tipo:"numero", d:"d) (−1)¹⁰¹ + (−1)¹⁰⁰ =", giusta:0},
+      {tipo:"aperta", d:"Spiega il ragionamento del d) senza svolgere tutte le moltiplicazioni.",
+       soluzione:"La potenza di −1 con esponente dispari vale −1, con esponente pari vale +1: (−1) + (+1) = 0."}]},
+    {titolo:"Vero o falso, con giustificazione", testo:"Per ogni affermazione scegli V o F. Poi scrivi un esempio se è vera, un controesempio se è falsa.",
+     domande:[
+      {tipo:"vf", d:"a. Il quadrato di un numero relativo non è mai negativo.", giusta:true, spiega:"Vero: il prodotto di due numeri concordi è positivo; se il numero è 0 il quadrato è 0."},
+      {tipo:"vf", d:"b. Se a < b, allora −a > −b.", giusta:true, spiega:"Vero: −5 < −2, ma +5 > +2. Cambiando segno l'ordine si rovescia."},
+      {tipo:"vf", d:"c. La somma di due numeri relativi è sempre minore di ciascuno dei due.", giusta:false, spiega:"Falso: (−3) + (+5) = +2, maggiore di −3."},
+      {tipo:"vf", d:"d. Il cubo di un numero negativo è positivo.", giusta:false, spiega:"Falso: (−2)³ = −8."},
+      {tipo:"aperta", d:"Scrivi i tuoi esempi e controesempi.", soluzione:"a. (−4)² = +16 · b. −5 < −2 e +5 > +2 · c. (−3) + (+5) = +2 · d. (−2)³ = −8. Vanno bene anche altri numeri, se funzionano."}]},
+    {titolo:"Trova i numeri",
+     domande:[
+      {tipo:"numeri", d:"a. Due numeri relativi hanno somma −2 e prodotto −24. Quali sono?", giuste:[4, -6], sep:"e", ordinato:false,
+       spiega:"+4 e −6: verifica 4 + (−6) = −2 e 4 · (−6) = −24."},
+      {tipo:"numeri", d:"b. La somma di tre numeri interi consecutivi è −18. Quali sono?", giuste:[-7, -6, -5], sep:",", ordinato:false,
+       spiega:"Il numero centrale è −18 : 3 = −6, quindi −7, −6, −5."},
+      {tipo:"scelta", d:"c. Due numeri relativi hanno somma negativa e prodotto positivo. Che segno hanno?",
+       opzioni:["entrambi positivi", "entrambi negativi", "uno positivo e uno negativo"], giusta:1},
+      {tipo:"aperta", d:"Spiega perché non può essere altrimenti.",
+       soluzione:"Il prodotto positivo vuol dire segni concordi; se fossero entrambi positivi la somma sarebbe positiva. Quindi sono entrambi negativi."}]}
+   ]}
+  ]
+};
+</script>
+<script src="esercitazione.js?v=47056afe"></script>
+</body>
+</html>
