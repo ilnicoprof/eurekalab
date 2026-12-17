@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Esercitazione per livelli: I numeri relativi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Esercitazione interattiva sui numeri relativi (3ª media) in tre livelli: recupero, consolidamento e potenziamento, con correzione e spiegazioni.">
+<meta name="description" content="Esercitazione interattiva sui numeri relativi (3ª media) in tre livelli (recupero, consolidamento e potenziamento) più una versione guidata, con correzione e spiegazioni.">
 <link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
@@ -38,6 +38,13 @@ const ASCENSORE = (() => {
 })();
 const tabella = (testa, righe) => `<div class="tab"><table><thead><tr>${testa.map(t => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${righe.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
+const RETTA5 = punti => {
+  const x = v => 30 + (v + 5) * 30;
+  let t = "";
+  for(let v = -5; v <= 5; v++) t += `<line x1="${x(v)}" y1="${v ? 50 : 46}" x2="${x(v)}" y2="${v ? 62 : 66}" stroke="currentColor" stroke-width="${v ? 1.5 : 2.5}"/><text x="${x(v)}" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${v < 0 ? "−" + -v : v > 0 ? "+" + v : 0}</text>`;
+  punti.forEach(([l, v]) => t += `<circle cx="${x(v)}" cy="56" r="6" fill="var(--accent)"/><text x="${x(v)}" y="34" text-anchor="middle" font-size="17" font-weight="800" fill="var(--accent)">${l}</text>`);
+  return `<svg viewBox="0 0 360 92" width="360" role="img" aria-label="Retta dei numeri da −5 a +5${punti.length ? " con i punti " + punti.map(p => p[0]).join(" e ") : ""}"><line x1="14" y1="56" x2="346" y2="56" stroke="currentColor" stroke-width="2"/><path d="M346 56l-8-5v10z" fill="currentColor"/>${t}</svg>`;
+};
 const ESERCITAZIONE = {
   id:"relativi", titolo:"I numeri relativi", classe:"3ª", materia:"Matematica", segno:true,
   livelli:[
@@ -243,6 +250,80 @@ const ESERCITAZIONE = {
        spiega:"Giuste + sbagliate = 10. Con 2 giuste: 6 − 16 = −10; con 4 giuste: 12 − 12 = 0."},
       {tipo:"numero", d:"Quante risposte giuste ha dato Marta?", giusta:4, unita:"giuste", senzaSegno:true,
        spiega:"Il punteggio è 0 con 4 giuste e 6 sbagliate: 4 · 3 + 6 · (−2) = 12 − 12 = 0."}]}
+   ]},
+
+  {id:"guidata", nome:"Versione guidata", guidata:true, descr:"Un passo alla volta, con gli aiuti sempre visibili. Se sbagli puoi riprovare.",
+   esercizi:[
+    {titolo:"Sopra e sotto lo zero", nota:"Il segno − vuol dire sotto lo zero. Il segno + vuol dire sopra lo zero.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"−4 °C è…", opzioni:["sotto lo zero", "sopra lo zero"], giusta:0},
+      {tipo:"scelta", chip:true, d:"+20 °C è…", opzioni:["sotto lo zero", "sopra lo zero"], giusta:1},
+      {tipo:"vf", d:"D'inverno in montagna ci possono essere −5 °C.", giusta:true},
+      {tipo:"scelta", chip:true, d:"Quelli sotto lo zero li scrivo con il segno…", opzioni:["più", "meno"], giusta:1}]},
+    {titolo:"I numeri relativi", nota:"Guadagno o salgo: segno +. Spendo o scendo: segno −.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Spendo 6 €", opzioni:["+10", "−2", "−6"], giusta:2},
+      {tipo:"scelta", chip:true, d:"Guadagno 10 €", opzioni:["+10", "−2", "−6"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Scendo 2 piani", opzioni:["+10", "−2", "−6"], giusta:1},
+      {tipo:"scelta", chip:true, d:"I numeri con il − sono…", opzioni:["positivi", "negativi"], giusta:1},
+      {tipo:"scelta", chip:true, d:"Tutti insieme si chiamano numeri…", opzioni:["relativi", "naturali"], giusta:0}]},
+    {titolo:"La retta dei numeri", figura:RETTA5([["A", -3], ["B", 3]]), nota:"A destra dello 0 i numeri con il +, a sinistra quelli con il −.",
+     domande:[
+      {tipo:"numeri", d:"Su quale numero stanno A e B?", etichette:["A =", "B ="], giuste:[-3, 3]},
+      {tipo:"scelta", chip:true, d:"I numeri negativi stanno a…", opzioni:["sinistra dello 0", "destra dello 0"], giusta:0},
+      {tipo:"scelta", chip:true, d:"I numeri con il + sono i numeri…", opzioni:["positivi", "naturali"], giusta:0}]},
+    {titolo:"I numeri opposti", nota:"L'opposto ha lo stesso numero ma il segno cambiato: +3 → −3.",
+     domande:[
+      {tipo:"numero", prima:"+3 →", giusta:-3},
+      {tipo:"numero", prima:"−7 →", giusta:7},
+      {tipo:"numero", prima:"+10 →", giusta:-10},
+      {tipo:"numero", prima:"−1 →", giusta:1},
+      {tipo:"vf", d:"+5 e −5 sono opposti.", giusta:true}]},
+    {titolo:"Chi è più grande?", figura:RETTA5([]), nota:"Più vai a destra, più il numero è grande. Tra due numeri con il meno vince quello più vicino allo zero.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Scegli il più grande.", opzioni:["+2", "−4"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Scegli il più grande.", opzioni:["−3", "−8"], giusta:0, spiega:"−3 è più vicino allo zero."},
+      {tipo:"scelta", chip:true, d:"Scegli il più grande.", opzioni:["0", "−1"], giusta:0},
+      {tipo:"vf", d:"Più un numero è a destra, più è grande.", giusta:true}]},
+    {titolo:"Il meteo in Italia", testo:"Guarda le temperature di oggi.",
+     figura:tabella(["Città", "°C"], [["Milano", "−2 °C"], ["Roma", "+9 °C"], ["Aosta", "−6 °C"]]),
+     nota:"Il meno vuol dire sotto lo zero: lì fa più freddo.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Fa più freddo a…", opzioni:["Aosta", "Milano"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Fa più caldo a…", opzioni:["Roma", "Milano"], giusta:0}]},
+    {titolo:"Sali e scendi", figura:RETTA5([]), nota:"Usa la retta per contare i passi. Sale: vai a destra. Scende: vai a sinistra.",
+     domande:[
+      {tipo:"numero", d:"Ci sono +2 °C. Scende di 5 gradi: arrivo a…", giusta:-3, unita:"°C"},
+      {tipo:"numero", d:"Ci sono −3 °C. Sale di 4 gradi: arrivo a…", giusta:1, unita:"°C"}]},
+    {titolo:"L'addizione", nota:"Stesso segno: sommo e tengo il segno. Segno diverso: sottraggo e vince il più forte.",
+     domande:[
+      {tipo:"numero", d:"(+3) + (+4) =", giusta:7},
+      {tipo:"numero", d:"(−2) + (−5) =", giusta:-7},
+      {tipo:"numero", d:"(+7) + (−2) =", giusta:5, spiega:"7 − 2 = 5: vince il +7, che è più forte."},
+      {tipo:"numero", d:"(−6) + (+1) =", giusta:-5, spiega:"6 − 1 = 5: vince il −6, che è più forte."}]},
+    {titolo:"La sottrazione", nota:"Il trucco: cambio il meno in più e cambio il segno del secondo numero.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"− (−3) diventa…", opzioni:["+ 3", "− 3"], giusta:0},
+      {tipo:"numero", d:"(+5) − (−2)", prima:"5 + 2 =", giusta:7},
+      {tipo:"numero", d:"(+4) − (+1)", prima:"4 − 1 =", giusta:3}]},
+    {titolo:"La moltiplicazione", nota:"Segni uguali: il risultato ha il più. Segni diversi: il risultato ha il meno.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"(+2) · (+3): il segno del risultato è…", opzioni:["+", "−"], giusta:0},
+      {tipo:"scelta", chip:true, d:"(−2) · (+3): il segno del risultato è…", opzioni:["+", "−"], giusta:1},
+      {tipo:"scelta", chip:true, d:"(−2) · (−3): il segno del risultato è…", opzioni:["+", "−"], giusta:0},
+      {tipo:"numero", d:"(+4) · (−2) =", giusta:-8},
+      {tipo:"numero", d:"(−5) · (−2) =", giusta:10}]},
+    {titolo:"La divisione", nota:"La regola dei segni è la stessa della moltiplicazione. Non si divide mai per zero!",
+     domande:[
+      {tipo:"scelta", chip:true, d:"(−8) : (+2): il segno del risultato è…", opzioni:["+", "−"], giusta:1},
+      {tipo:"scelta", chip:true, d:"(−6) : (−3): il segno del risultato è…", opzioni:["+", "−"], giusta:0},
+      {tipo:"numero", d:"(+10) : (−5) =", giusta:-2},
+      {tipo:"numero", d:"(−12) : (−4) =", giusta:3}]},
+    {titolo:"La potenza", nota:"Il numerino in alto dice quante volte moltiplico il numero per sé stesso.",
+     domande:[
+      {tipo:"numero", d:"(−3)²", prima:"(−3) · (−3) =", giusta:9},
+      {tipo:"numero", d:"(−1)³", prima:"(−1) · (−1) · (−1) =", giusta:-1},
+      {tipo:"vf", d:"Un numero negativo al quadrato diventa positivo.", giusta:true}]}
    ]}
   ]
 };
