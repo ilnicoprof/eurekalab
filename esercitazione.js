@@ -16,6 +16,7 @@
      {tipo:"aperta",  d:"Spiega perché…", soluzione:"…"}   (l'alunno confronta con la soluzione e si autovaluta)
    Ogni domanda può avere spiega:"…" (si vede dopo il controllo).
    senzaSegno:true su una domanda = quella risposta si mostra senza + (es. «9 piani», «15 m»).
+   tol:0.1 su una domanda «numero» = accetta anche i valori vicini (risultati approssimati, es. con π ≈ 3,14).
    aiuto:"…" = il consiglio sotto il titolo del foglio (come scrivere le risposte).
    segno:true = le risposte giuste si mostrano con il segno (+5, −3); l'alunno può scrivere 5 o +5, -3 o −3.
    Correzione «subito» (esercizio per esercizio) o «alla fine». Niente viene inviato: l'ultimo punteggio resta solo su questo dispositivo. */
@@ -236,7 +237,7 @@ const chiave = (e, d, c = "") => `${e}.${d}${c === "" ? "" : "." + c}`;
 const caselle = q => q.tipo === "tabella" ? q.righe.flat().filter(c => c && typeof c === "object").length : q.tipo === "numeri" && q.etichette ? q.giuste.length : 1;
 function valuta(q, e, d){
   const r = k => S.r[chiave(e, d, k)];
-  if(q.tipo === "numero") return [uguale(r(""), q.giusta)];
+  if(q.tipo === "numero") return [q.tol ? Math.abs(numero(r("")) - q.giusta) <= q.tol + 1e-9 : uguale(r(""), q.giusta)];
   if(q.tipo === "espressione") return [stessaEspr(r(""), q.giusta, q.ridotta)];
   if(q.tipo === "scelta") return [r("") === q.giusta];
   if(q.tipo === "vf") return [r("") === q.giusta];

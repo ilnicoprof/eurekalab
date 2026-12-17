@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esercitazione per livelli: Poliedri, solidi di rotazione e cubo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Esercitazione interattiva su poliedri, solidi di rotazione e cubo (3ª media) in tre livelli (recupero, consolidamento e potenziamento) più una versione guidata, con correzione e spiegazioni.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="esercitazione"></main>
+<script>
+/* figure */
+const SVILUPPI = (() => {
+  const q = 22, reti = [
+    ["A", [[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]]],
+    ["B", [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]],
+    ["C", [[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]]],
+    ["D", [[0,0],[1,0],[2,0],[3,0],[4,0],[2,1]]]];
+  let t = "";
+  reti.forEach(([l, celle], i) => {
+    const ox = 10 + (i % 2) * 175, oy = 10 + Math.floor(i / 2) * 105;
+    celle.forEach(([c, r]) => t += `<rect x="${ox + c * q}" y="${oy + r * q}" width="${q}" height="${q}" fill="var(--pill)" stroke="currentColor" stroke-width="1.6"/>`);
+    t += `<text x="${ox + 128}" y="${oy + 40}" font-size="20" font-weight="800" fill="var(--accent)">${l}</text>`;
+  });
+  return `<svg viewBox="0 0 350 210" width="350" role="img" aria-label="Quattro sviluppi: A a croce, B due file da tre quadrati, C a scaletta con quattro in fila, D cinque in fila con uno sotto">${t}</svg>`;
+})();
+const GIRA = `<svg viewBox="0 0 330 140" width="330" role="img" aria-label="Tre figure con l'asse tratteggiato a sinistra: 1 un rettangolo, 2 un triangolo rettangolo, 3 un mezzo cerchio">
+  <g stroke="var(--errore)" stroke-width="1.6" stroke-dasharray="5 4"><line x1="40" y1="8" x2="40" y2="112"/><line x1="140" y1="8" x2="140" y2="112"/><line x1="240" y1="8" x2="240" y2="112"/></g>
+  <g fill="var(--pill)" stroke="currentColor" stroke-width="2"><rect x="40" y="20" width="44" height="80"/><path d="M140 20V100H200z"/><path d="M240 20a40 40 0 010 80z"/></g>
+  <g font-size="16" font-weight="800" fill="currentColor" text-anchor="middle"><text x="62" y="132">1</text><text x="165" y="132">2</text><text x="258" y="132">3</text></g></svg>`;
+const TRAPEZIO = `<svg viewBox="0 0 340 170" width="340" role="img" aria-label="Trapezio rettangolo ABCD: base maggiore AB 10 cm sull'asse, lato AD 3 cm perpendicolare, base minore DC 6 cm">
+  <line x1="10" y1="120" x2="330" y2="120" stroke="var(--errore)" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="300" y="112" font-size="13" fill="var(--errore)">asse</text>
+  <path d="M40 120V48H184L280 120z" fill="var(--pill)" stroke="currentColor" stroke-width="2.2"/>
+  <g font-size="16" font-weight="800" fill="currentColor"><text x="26" y="140">A</text><text x="282" y="140">B</text><text x="26" y="44">D</text><text x="188" y="44">C</text></g>
+  <g font-size="14" fill="currentColor"><text x="90" y="40">DC = 6 cm</text><text x="46" y="90">AD = 3 cm</text><text x="120" y="160">AB = 10 cm</text></g></svg>`;
+/* cubetti: file di cubi visti di fronte con un po' di profondità */
+const cubetti = (col, righe, x0) => {
+  const q = 22, d = 8; let t = "";
+  for(let r = 0; r < righe; r++) for(let c = 0; c < col; c++){
+    const x = x0 + c * q, y = 20 + (2 - righe + r) * q + 22;
+    t += `<rect x="${x}" y="${y}" width="${q}" height="${q}" fill="var(--pill)" stroke="currentColor" stroke-width="1.4"/>`;
+  }
+  const top = 20 + (2 - righe) * q + 22, dx = x0 + col * q;
+  t += `<path d="M${x0} ${top}l${d} -${d}h${col * q}l-${d} ${d}z" fill="var(--card, #fff)" stroke="currentColor" stroke-width="1.4"/>`;
+  t += `<path d="M${dx} ${top}l${d} -${d}v${righe * q}l-${d} ${d}z" fill="var(--card, #fff)" stroke="currentColor" stroke-width="1.4"/>`;
+  return t;
+};
+const CUBETTI = `<svg viewBox="0 0 340 120" width="340" role="img" aria-label="Tre costruzioni di cubetti: 1 una fila di 3; 2 due file di 2, una sopra l'altra; 3 due file di 4, una sopra l'altra">
+  ${cubetti(3, 1, 10)}${cubetti(2, 2, 118)}${cubetti(4, 2, 210)}
+  <g font-size="16" font-weight="800" fill="currentColor" text-anchor="middle"><text x="43" y="112">1</text><text x="140" y="112">2</text><text x="254" y="112">3</text></g></svg>`;
+const tabella = (testa, righe) => `<div class="tab"><table><thead><tr>${testa.map(t => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${righe.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+const NOMI = ["cubo", "parallelepipedo", "piramide", "prisma esagonale", "cilindro", "cono", "sfera"];
+const oggetto = (cosa, rot, nome, spiega) => [
+  {tipo:"scelta", chip:true, d:cosa, opzioni:["poliedro", "solido di rotazione"], giusta:rot ? 1 : 0},
+  {tipo:"scelta", chip:true, d:"Nome del solido:", opzioni:NOMI, giusta:NOMI.indexOf(nome), ...(spiega ? {spiega} : {})}];
+const pi = (d, giusta, unita, extra = {}) => ({tipo:"numero", d, giusta, unita:"π " + unita, ...extra});
+
+const ESERCITAZIONE = {
+  id:"solidi", titolo:"Poliedri, solidi di rotazione e cubo", classe:"3ª", materia:"Geometria",
+  aiuto:"Scrivi solo il numero. Nei risultati con π scrivi il numero che sta davanti a π (per 9π scrivi 9). Per i decimali usa la virgola: 8,65.",
+  livelli:[
+  {id:"recupero", nome:"Recupero", descr:"Poliedri e solidi di rotazione, Eulero, sviluppi del cubo, cubo, cilindro, cono, area o volume.",
+   esercizi:[
+    {titolo:"Poliedro o solido di rotazione?", testo:"Per ogni oggetto scegli se ha la forma di un poliedro o di un solido di rotazione, poi il nome del solido.",
+     domande:[
+      ...oggetto("un dado da gioco", false, "cubo"),
+      ...oggetto("una lattina di aranciata", true, "cilindro"),
+      ...oggetto("un pallone", true, "sfera"),
+      ...oggetto("un cono gelato", true, "cono"),
+      ...oggetto("una scatola di scarpe", false, "parallelepipedo"),
+      ...oggetto("la piramide di Cheope", false, "piramide"),
+      ...oggetto("una matita esagonale", false, "prisma esagonale"),
+      ...oggetto("un tubo di patatine", true, "cilindro")]},
+    {titolo:"Facce, vertici e spigoli", testo:"Completa la tabella e controlla la relazione di Eulero: facce + vertici = spigoli + 2.",
+     domande:[
+      {tipo:"tabella", colonne:["Poliedro", "Facce", "Vertici", "Spigoli", "F + V", "S + 2"],
+       righe:[["cubo", {n:6}, {n:8}, {n:12}, {n:14}, {n:14}],
+              ["piramide a base quadrata", {n:5}, {n:5}, {n:8}, {n:10}, {n:10}],
+              ["prisma a base triangolare", {n:5}, {n:6}, {n:9}, {n:11}, {n:11}],
+              ["piramide a base triangolare", {n:4}, {n:4}, {n:6}, {n:8}, {n:8}],
+              ["prisma a base esagonale", {n:8}, {n:12}, {n:18}, {n:20}, {n:20}]],
+       spiega:"Il prisma con base di n lati ha n + 2 facce, 2n vertici e 3n spigoli; la piramide ha n + 1 facce, n + 1 vertici e 2n spigoli. Le ultime due colonne devono sempre essere uguali."}]},
+    {titolo:"Quali sviluppi formano un cubo?", testo:"Ritaglia con la fantasia e piega lungo i lati: quali di questi sviluppi formano un cubo?", figura:SVILUPPI,
+     domande:[
+      {tipo:"scelta", chip:true, d:"Lo sviluppo A forma un cubo?", opzioni:["sì", "no"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Lo sviluppo B forma un cubo?", opzioni:["sì", "no"], giusta:1},
+      {tipo:"scelta", chip:true, d:"Lo sviluppo C forma un cubo?", opzioni:["sì", "no"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Lo sviluppo D forma un cubo?", opzioni:["sì", "no"], giusta:1},
+      {tipo:"aperta", d:"Per uno sviluppo che non funziona spiega perché.",
+       soluzione:"B: le due file di tre quadrati, piegando, si sovrappongono. D: con cinque facce in fila la quinta finisce sopra la prima."}]},
+    {titolo:"Il cubo", nota:"Ricorda: Al = 4 · l² · At = 6 · l² · V = l³",
+     domande:[
+      {tipo:"tabella", colonne:["Spigolo", "Area di una faccia (cm²)", "Area laterale (cm²)", "Area totale (cm²)", "Volume (cm³)"],
+       righe:[["3 cm", {n:9}, {n:36}, {n:54}, {n:27}], ["4 cm", {n:16}, {n:64}, {n:96}, {n:64}], ["10 cm", {n:100}, {n:400}, {n:600}, {n:1000}]],
+       spiega:"Area laterale = 4 facce, area totale = 6 facce. Con spigolo 3: faccia 9, Al = 36, At = 54, V = 27."},
+      {tipo:"numero", d:"a. Il cubo di spigolo 10 cm è pieno d'acqua. Quanti litri contiene? (1 dm³ = 1 litro)", giusta:1, unita:"litri",
+       spiega:"1000 cm³ = 1 dm³ = 1 litro."}]},
+    {titolo:"La figura che gira", testo:"Ogni figura fa un giro completo attorno all'asse tratteggiato. Che solido si ottiene?", figura:GIRA,
+     domande:[
+      {tipo:"scelta", chip:true, d:"1 →", opzioni:["cilindro", "cono", "sfera"], giusta:0},
+      {tipo:"scelta", chip:true, d:"2 →", opzioni:["cilindro", "cono", "sfera"], giusta:1},
+      {tipo:"scelta", chip:true, d:"3 →", opzioni:["cilindro", "cono", "sfera"], giusta:2}]},
+    {titolo:"Il cilindro", testo:"Una lattina ha la forma di un cilindro con raggio r = 3 cm e altezza h = 10 cm. Lascia i risultati in funzione di π.",
+     domande:[
+      pi("area di base Ab = π · r² =", 9, "cm²"),
+      pi("area laterale Al = 2π · r · h =", 60, "cm²"),
+      pi("area totale At = Al + 2 · Ab =", 78, "cm²", {spiega:"60π + 2 · 9π = 60π + 18π = 78π cm². Non dimenticare che le basi sono due."}),
+      pi("volume V = Ab · h =", 90, "cm³")]},
+    {titolo:"Il cono", testo:"Un cono ha raggio r = 3 cm, altezza h = 4 cm e apotema a = 5 cm.",
+     domande:[
+      pi("area laterale Al = π · r · a =", 15, "cm²"),
+      pi("area di base Ab =", 9, "cm²"),
+      pi("area totale At =", 24, "cm²", {spiega:"15π + 9π = 24π cm²: il cono ha una sola base."}),
+      pi("volume V = Ab · h : 3 =", 12, "cm³", {spiega:"9π · 4 : 3 = 12π cm³"})]},
+    {titolo:"Area o volume?", testo:"Per ogni situazione scegli se devi calcolare l'area o il volume.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"quanta carta serve per incartare un cubo regalo", opzioni:["area", "volume"], giusta:0},
+      {tipo:"scelta", chip:true, d:"quanta sabbia ci sta in un secchiello a forma di cono", opzioni:["area", "volume"], giusta:1},
+      {tipo:"scelta", chip:true, d:"quanta latta serve per fare una lattina", opzioni:["area", "volume"], giusta:0},
+      {tipo:"scelta", chip:true, d:"quanta acqua contiene un acquario", opzioni:["area", "volume"], giusta:1, spiega:"La superficie (carta, latta) è un'area; quello che ci sta dentro (sabbia, acqua) è un volume."}]}
+   ]},
+
+  {id:"consolidamento", nome:"Consolidamento", descr:"Eulero al contrario, prisma, cubo al contrario, piramide, cono e sfera, lattine, acquario, vero o falso.",
+   esercizi:[
+    {titolo:"Eulero al contrario", testo:"Usa la relazione F + V = S + 2 per trovare il dato che manca. Poi scegli di che solido potrebbe trattarsi.",
+     domande:[
+      {tipo:"tabella", colonne:["", "Facce", "Vertici", "Spigoli"],
+       righe:[["1", "8", "12", {n:18}], ["2", "7", {n:10}, "15"], ["3", {n:6}, "6", "10"], ["4", "6", "8", {n:12}]],
+       spiega:"1: S = 8 + 12 − 2 = 18 · 2: V = 15 + 2 − 7 = 10 · 3: F = 10 + 2 − 6 = 6 · 4: S = 6 + 8 − 2 = 12."},
+      {tipo:"scelta", chip:true, d:"Solido 1 (8 facce, 12 vertici):", opzioni:["prisma esagonale", "prisma pentagonale", "piramide pentagonale", "cubo"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Solido 2 (7 facce, 15 spigoli):", opzioni:["prisma esagonale", "prisma pentagonale", "piramide pentagonale", "cubo"], giusta:1},
+      {tipo:"scelta", chip:true, d:"Solido 3 (6 vertici, 10 spigoli):", opzioni:["prisma esagonale", "prisma pentagonale", "piramide pentagonale", "cubo"], giusta:2},
+      {tipo:"scelta", chip:true, d:"Solido 4 (6 facce, 8 vertici):", opzioni:["prisma esagonale", "prisma pentagonale", "piramide pentagonale", "cubo"], giusta:3, spiega:"Può essere anche un parallelepipedo."}]},
+    {titolo:"Il prisma", testo:"Una scatola di biscotti è un prisma retto a base quadrata: lato di base 5 cm, altezza 12 cm.",
+     domande:[
+      {tipo:"numero", d:"perimetro di base =", giusta:20, unita:"cm"},
+      {tipo:"numero", d:"area laterale =", giusta:240, unita:"cm²", spiega:"perimetro · altezza = 20 · 12 = 240 cm²"},
+      {tipo:"numero", d:"area di base =", giusta:25, unita:"cm²"},
+      {tipo:"numero", d:"area totale =", giusta:290, unita:"cm²", spiega:"240 + 2 · 25 = 290 cm²"},
+      {tipo:"numero", d:"volume =", giusta:300, unita:"cm³"},
+      {tipo:"scelta", chip:true, d:"a. Ci stanno 250 ml di latte?", opzioni:["sì", "no"], giusta:0},
+      {tipo:"aperta", d:"Perché?", soluzione:"Sì: il volume è 300 cm³ = 300 ml, più di 250 ml."}]},
+    {titolo:"Il cubo al contrario",
+     domande:[
+      {tipo:"numero", d:"a. Un cubo ha l'area totale di 150 cm². Quanto misura lo spigolo?", giusta:5, unita:"cm", spiega:"Una faccia: 150 : 6 = 25 cm², quindi l = 5 cm. L'errore tipico è dividere per 4."},
+      {tipo:"numero", d:"Qual è il volume?", giusta:125, unita:"cm³"},
+      {tipo:"numero", d:"b. Un cubo ha il volume di 343 cm³. Quanto misura lo spigolo?", giusta:7, unita:"cm", spiega:"7 · 7 · 7 = 343"},
+      {tipo:"numero", d:"Qual è l'area totale?", giusta:294, unita:"cm²", spiega:"6 · 49 = 294 cm²"},
+      {tipo:"numero", d:"c. Calcola la diagonale del cubo di spigolo 5 cm (d = l · √3, usa √3 ≈ 1,73).", giusta:8.65, tol:0.01, unita:"cm"}]},
+    {titolo:"La piramide", testo:"Una piramide regolare ha per base un quadrato di lato 12 cm e l'altezza di 8 cm.",
+     domande:[
+      {tipo:"numero", d:"raggio del cerchio inscritto r =", giusta:6, unita:"cm", spiega:"Metà del lato: 12 : 2 = 6 cm."},
+      {tipo:"numero", d:"apotema a = √(h² + r²) =", giusta:10, unita:"cm", spiega:"√(64 + 36) = √100 = 10 cm. Attenzione a non usare l'altezza al posto dell'apotema."},
+      {tipo:"numero", d:"area laterale Al = p · a : 2 =", giusta:240, unita:"cm²", spiega:"48 · 10 : 2 = 240 cm²"},
+      {tipo:"numero", d:"area totale =", giusta:384, unita:"cm²", spiega:"240 + 144 = 384 cm²"},
+      {tipo:"numero", d:"volume V = Ab · h : 3 =", giusta:384, unita:"cm³", spiega:"144 · 8 : 3 = 384 cm³"}]},
+    {titolo:"Il cono e la sfera",
+     domande:[
+      {tipo:"numero", d:"a. Un cono ha r = 6 cm e h = 8 cm. apotema =", giusta:10, unita:"cm"},
+      pi("area totale =", 96, "cm²", {spiega:"Al = π · 6 · 10 = 60π; Ab = 36π; At = 96π cm²"}),
+      pi("volume =", 96, "cm³", {spiega:"36π · 8 : 3 = 96π cm³"}),
+      pi("b. Una sfera ha il raggio di 6 cm. Area = 4πr² =", 144, "cm²"),
+      pi("Volume = 4πr³ : 3 =", 288, "cm³", {spiega:"4π · 216 : 3 = 288π cm³"})]},
+    {titolo:"La lattina", testo:"Una lattina ha il raggio di 4 cm e l'altezza di 12 cm.",
+     domande:[
+      pi("a. Volume in funzione di π:", 192, "cm³", {spiega:"16π · 12 = 192π cm³"}),
+      {tipo:"numero", d:"Con π ≈ 3,14:", giusta:602.9, tol:0.15, unita:"cm³", spiega:"192 · 3,14 = 602,88 ≈ 602,9 cm³"},
+      {tipo:"numero", d:"cioè circa", giusta:603, tol:0.15, unita:"ml"},
+      {tipo:"scelta", chip:true, d:"b. Sull'etichetta c'è scritto 0,5 l. La lattina basta a contenerli?", opzioni:["sì", "no"], giusta:0, spiega:"603 ml > 500 ml."}]},
+    {titolo:"Lo stesso triangolo, due coni", testo:"Un triangolo rettangolo ha i cateti di 6 cm e 8 cm. Lo facciamo ruotare prima attorno al cateto di 8 cm, poi attorno al cateto di 6 cm.",
+     domande:[
+      {tipo:"tabella", colonne:["Ruota attorno a", "Raggio (cm)", "Altezza (cm)", "Volume (… π cm³)"],
+       righe:[["cateto di 8 cm", {n:6}, {n:8}, {n:96}], ["cateto di 6 cm", {n:8}, {n:6}, {n:128}]],
+       spiega:"L'altezza è il cateto attorno a cui gira, il raggio è l'altro. 36π · 8 : 3 = 96π; 64π · 6 : 3 = 128π."},
+      {tipo:"scelta", chip:true, d:"a. Quale cono ha il volume maggiore?", opzioni:["il primo", "il secondo", "sono uguali"], giusta:1},
+      pi("Di quanto?", 32, "cm³")]},
+    {titolo:"L'acquario", testo:"Un acquario a forma di parallelepipedo è lungo 60 cm, largo 30 cm e alto 40 cm.",
+     domande:[
+      {tipo:"numero", d:"a. Quanti litri d'acqua contiene se è pieno fino all'orlo?", giusta:72, unita:"l", spiega:"60 · 30 · 40 = 72 000 cm³ = 72 l"},
+      {tipo:"numero", d:"b. L'acqua arriva a 30 cm di altezza. Quanti litri ci sono?", giusta:54, unita:"l", spiega:"60 · 30 · 30 = 54 000 cm³ = 54 l"},
+      {tipo:"numero", d:"c. Quanti cm² di vetro servono, se l'acquario non ha il coperchio?", giusta:9000, unita:"cm²", spiega:"fondo 1800 + 2 · 2400 + 2 · 1200 = 9000 cm²"}]},
+    {titolo:"Il barattolo di pelati", testo:"Un barattolo cilindrico ha il diametro di 6 cm e l'altezza di 11 cm. Usa π ≈ 3,14.",
+     domande:[
+      pi("volume =", 99, "cm³", {spiega:"raggio 3: 9π · 11 = 99π cm³"}),
+      {tipo:"numero", d:"volume ≈", giusta:310.9, tol:0.1, unita:"cm³"},
+      pi("etichetta (area laterale) =", 66, "cm²", {spiega:"2π · 3 · 11 = 66π cm²"}),
+      {tipo:"numero", d:"etichetta ≈", giusta:207.2, tol:0.1, unita:"cm²"}]},
+    {titolo:"Vero o falso", testo:"Scegli V o F, poi correggi le affermazioni false.",
+     domande:[
+      {tipo:"vf", d:"Il cubo è un particolare prisma.", giusta:true},
+      {tipo:"vf", d:"Il cono ha due basi.", giusta:false, spiega:"Il cono ha una sola base."},
+      {tipo:"vf", d:"Il volume della piramide è un terzo di quello del prisma con la stessa base e la stessa altezza.", giusta:true},
+      {tipo:"vf", d:"La sfera ha uno spigolo.", giusta:false, spiega:"La sfera non ha spigoli."},
+      {tipo:"vf", d:"Esiste un poliedro con 5 facce.", giusta:true, spiega:"Ad esempio la piramide a base quadrata."},
+      {tipo:"aperta", d:"Correggi le affermazioni false.", soluzione:"Il cono ha una sola base. La sfera non ha spigoli."}]},
+    {titolo:"Chi sono?",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Ho una base circolare e un vertice.", opzioni:["cilindro", "cono", "sfera", "prisma esagonale"], giusta:1},
+      {tipo:"scelta", chip:true, d:"Ho due basi esagonali e 6 facce rettangolari.", opzioni:["cilindro", "cono", "sfera", "prisma esagonale"], giusta:3},
+      {tipo:"scelta", chip:true, d:"Non ho facce piatte né spigoli.", opzioni:["cilindro", "cono", "sfera", "prisma esagonale"], giusta:2}]}
+   ]},
+
+  {id:"potenziamento", nome:"Potenziamento", descr:"Sfida: cubo dipinto, spigolo che raddoppia, bacchetta, pallone, sfera e cilindro, trapezio che gira, icosaedro.",
+   esercizi:[
+    {titolo:"Il cubo dipinto", testo:"Un cubo di spigolo 6 cm è formato da cubetti di spigolo 1 cm. Tutte le facce esterne del cubo vengono dipinte di rosso, poi il cubo viene smontato.",
+     domande:[
+      {tipo:"tabella", colonne:["Cubetti con…", "3 facce rosse", "2 facce rosse", "1 faccia rossa", "0 facce rosse", "Totale"],
+       righe:[["Quanti sono?", {n:8}, {n:48}, {n:96}, {n:64}, {n:216}]],
+       spiega:"3 facce: gli 8 vertici · 2 facce: 4 per spigolo, 12 · 4 = 48 · 1 faccia: 16 per faccia, 6 · 16 = 96 · 0 facce: il cubo interno 4³ = 64."},
+      {tipo:"scelta", d:"a. Dove si trovano i cubetti con 3 facce rosse?", opzioni:["nei vertici", "lungo gli spigoli", "al centro delle facce", "all'interno"], giusta:0},
+      {tipo:"scelta", d:"E quelli con 2?", opzioni:["nei vertici", "lungo gli spigoli, esclusi i vertici", "al centro delle facce", "all'interno"], giusta:1},
+      {tipo:"numero", d:"b. Controlla: il totale deve essere uguale al volume del cubo grande, cioè…", giusta:216, unita:"cubetti", spiega:"6³ = 216"}]},
+    {titolo:"Se raddoppio lo spigolo",
+     domande:[
+      {tipo:"tabella", colonne:["Spigolo", "Area totale (cm²)", "Volume (cm³)"],
+       righe:[["2 cm", {n:24}, {n:8}], ["4 cm", {n:96}, {n:64}], ["8 cm", {n:384}, {n:512}]]},
+      {tipo:"numero", d:"a. Quando lo spigolo raddoppia, l'area totale diventa … volte più grande", giusta:4, unita:"volte"},
+      {tipo:"numero", d:"e il volume … volte più grande", giusta:8, unita:"volte"},
+      {tipo:"numero", d:"b. Un cubo di spigolo 3 cm costa 2 € di vernice per dipingerlo. Quanto costa dipingere un cubo di spigolo 9 cm?", giusta:18, unita:"€",
+       spiega:"Lo spigolo diventa 3 volte più grande, l'area 3 · 3 = 9 volte: 2 · 9 = 18 €. Molti rispondono 6 € pensando che tutto cresca allo stesso modo."}]},
+    {titolo:"La bacchetta nella scatola", testo:"Hai una scatola cubica di spigolo 30 cm e una bacchetta lunga 50 cm.",
+     domande:[
+      {tipo:"numero", d:"a. Diagonale della faccia = l · √2 ≈ (√2 ≈ 1,41)", giusta:42.3, tol:0.05, unita:"cm"},
+      {tipo:"scelta", chip:true, d:"La bacchetta ci sta appoggiata sul fondo, lungo la diagonale di una faccia?", opzioni:["sì", "no"], giusta:1},
+      {tipo:"numero", d:"b. Diagonale del cubo d = l · √3 ≈ (√3 ≈ 1,73)", giusta:51.9, tol:0.05, unita:"cm"},
+      {tipo:"scelta", chip:true, d:"E inclinata, lungo la diagonale del cubo, ci sta?", opzioni:["sì", "no"], giusta:0, spiega:"51,9 cm > 50 cm: in diagonale ci sta."}]},
+    {titolo:"Il pallone da calcio", testo:"Il classico pallone da calcio è un poliedro formato da 12 pentagoni e 20 esagoni. Ogni spigolo è in comune tra due facce.",
+     domande:[
+      {tipo:"numero", d:"facce F =", giusta:32},
+      {tipo:"numero", d:"spigoli S = (12 · 5 + 20 · 6) : 2 =", giusta:90},
+      {tipo:"numero", d:"vertici V = S + 2 − F =", giusta:60},
+      {tipo:"aperta", d:"a. Perché per contare gli spigoli si divide per 2?", soluzione:"Contando i lati di tutte le facce, ogni spigolo viene contato due volte, perché è in comune tra due facce."}]},
+    {titolo:"La sfera nella scatola", testo:"Una pallina di raggio 3 cm sta esattamente in un barattolo cilindrico: stesso raggio, altezza uguale al diametro.",
+     domande:[
+      pi("volume del cilindro =", 54, "cm³", {spiega:"9π · 6 = 54π cm³"}),
+      pi("volume della sfera =", 36, "cm³", {spiega:"4π · 27 : 3 = 36π cm³"}),
+      pi("spazio vuoto =", 18, "cm³"),
+      {tipo:"numeri", d:"sfera : cilindro = (riduci ai minimi termini)", giuste:[2, 3], sep:":"},
+      {tipo:"scelta", chip:true, d:"a. Che parte del barattolo occupa la pallina?", opzioni:["un terzo", "la metà", "due terzi", "tre quarti"], giusta:2}]},
+    {titolo:"Il trapezio che gira", testo:"Il trapezio rettangolo ABCD fa un giro completo attorno alla base maggiore AB.", figura:TRAPEZIO,
+     domande:[
+      {tipo:"scelta", d:"a. Che solido si ottiene?", opzioni:["un cilindro e un cono con la stessa base", "due coni", "un cilindro e una sfera"], giusta:0},
+      {tipo:"numero", d:"raggio comune r =", giusta:3, unita:"cm"},
+      {tipo:"numero", d:"altezza del cilindro =", giusta:6, unita:"cm"},
+      {tipo:"numero", d:"altezza del cono =", giusta:4, unita:"cm", spiega:"10 − 6 = 4 cm"},
+      {tipo:"numero", d:"apotema del cono =", giusta:5, unita:"cm", spiega:"√(9 + 16) = 5 cm"},
+      pi("b. Volume del solido:", 66, "cm³", {spiega:"cilindro 9π · 6 = 54π + cono 9π · 4 : 3 = 12π → 66π cm³"}),
+      pi("c. Area della superficie del solido (cerchio di base + superficie laterale del cilindro + superficie laterale del cono):", 60, "cm²",
+        {spiega:"9π + 2π · 3 · 6 + π · 3 · 5 = 9π + 36π + 15π = 60π cm². Il cilindro ha una sola base libera: dall'altra parte c'è il cono."})]},
+    {titolo:"Cono o coppetta?", testo:"Il gelataio offre un cono con raggio 3 cm e altezza 10 cm, oppure una coppetta cilindrica con raggio 3 cm e altezza 4 cm. Sono pieni fino al bordo.",
+     domande:[
+      pi("volume del cono =", 30, "cm³"),
+      pi("volume della coppetta =", 36, "cm³"),
+      {tipo:"scelta", chip:true, d:"a. Dove c'è più gelato?", opzioni:["nel cono", "nella coppetta"], giusta:1},
+      {tipo:"numero", d:"Quanto dovrebbe essere alta la coppetta per contenere lo stesso gelato del cono?", giusta:3.33, tol:0.01, unita:"cm",
+       spiega:"30π : 9π ≈ 3,33 cm: un terzo dell'altezza del cono."}]},
+    {titolo:"Dal cubo al cilindro", testo:"Un cubo di cera di spigolo 6 cm viene fuso e trasformato in una candela cilindrica di raggio 3 cm, senza sprecare cera.",
+     domande:[
+      {tipo:"numero", d:"a. Che volume avrà la candela?", giusta:216, unita:"cm³"},
+      {tipo:"numero", d:"b. Quanto sarà alta? (usa π ≈ 3,14 e arrotonda ai centesimi)", giusta:7.64, tol:0.01, unita:"cm", spiega:"h = 216 : (9 · 3,14) = 216 : 28,26 ≈ 7,64 cm"}]},
+    {titolo:"L'icosaedro", testo:"L'icosaedro è un poliedro regolare con 20 facce triangolari. In ogni vertice si incontrano 5 triangoli.",
+     domande:[
+      {tipo:"numero", d:"spigoli =", giusta:30, spiega:"20 · 3 : 2 = 30"},
+      {tipo:"numero", d:"vertici con Eulero =", giusta:12, spiega:"30 + 2 − 20 = 12"},
+      {tipo:"numero", d:"a. Verifica in un altro modo: ogni vertice ha 5 spigoli e ogni spigolo unisce 2 vertici. 12 · 5 : 2 =", giusta:30, unita:"spigoli", spiega:"Torna: 30 spigoli."}]}
+   ]},
+
+  {id:"guidata", nome:"Versione guidata", guidata:true, descr:"Un passo alla volta, con gli aiuti sempre visibili. Se sbagli puoi riprovare.",
+   esercizi:[
+    {titolo:"Rotola o non rotola?", nota:"I solidi con solo facce piatte non rotolano: sono i poliedri. Quelli con una parte curva rotolano.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Il dado", opzioni:["rotola", "non rotola"], giusta:1},
+      {tipo:"scelta", chip:true, d:"Il pallone", opzioni:["rotola", "non rotola"], giusta:0},
+      {tipo:"scelta", chip:true, d:"La scatola delle scarpe", opzioni:["rotola", "non rotola"], giusta:1},
+      {tipo:"scelta", chip:true, d:"I solidi con solo facce piatte sono…", opzioni:["poliedri", "rotondi"], giusta:0}]},
+    {titolo:"Facce, spigoli, vertici", nota:"Le parti piatte sono le facce, le righe sono gli spigoli, le punte sono i vertici.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Le parti piatte sono…", opzioni:["facce", "spigoli", "vertici"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Le righe sono…", opzioni:["facce", "spigoli", "vertici"], giusta:1},
+      {tipo:"scelta", chip:true, d:"Le punte sono…", opzioni:["facce", "spigoli", "vertici"], giusta:2},
+      {tipo:"numero", d:"Guarda un dado: il dado ha…", giusta:6, unita:"facce"}]},
+    {titolo:"Il volume", figura:CUBETTI, nota:"Per sapere quanto è grande un solido conto i cubetti che ci stanno dentro.",
+     domande:[
+      {tipo:"numero", d:"Quanti cubetti ci sono nella costruzione 1?", giusta:3},
+      {tipo:"numero", d:"Nella costruzione 2?", giusta:4},
+      {tipo:"numero", d:"Nella costruzione 3?", giusta:8},
+      {tipo:"vf", d:"Più cubetti ci stanno, più il volume è grande.", giusta:true}]},
+    {titolo:"Il volume della scatola", nota:"Per il volume della scatola moltiplico le tre misure: lunghezza × larghezza × altezza.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Per il volume le tre misure le…", opzioni:["moltiplico", "sommo"], giusta:0},
+      {tipo:"numero", d:"2 × 2 × 2 =", giusta:8},
+      {tipo:"numero", d:"3 × 2 × 1 =", giusta:6},
+      {tipo:"numero", d:"4 × 1 × 2 =", giusta:8},
+      {tipo:"numero", d:"5 × 2 × 1 =", giusta:10},
+      {tipo:"vf", d:"Una scatola 2 × 3 × 1 ha volume 6.", giusta:true}]},
+    {titolo:"Il cubo", nota:"Il cubo ha 6 facce tutte uguali: sono quadrati.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Le facce del cubo sono…", opzioni:["quadrati", "triangoli"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il cubo ha…", opzioni:["6 facce", "4 facce"], giusta:0}]},
+    {titolo:"La piramide", nota:"La piramide ha una base; le altre facce sono triangoli che si incontrano in una punta.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"La piramide ha…", opzioni:["una base", "due basi"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Le altre facce sono…", opzioni:["triangoli", "cerchi"], giusta:0}]},
+    {titolo:"Figure che girano", figura:GIRA, nota:"Il rettangolo che gira diventa un cilindro, il triangolo un cono, il mezzo cerchio una sfera.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"1. Il rettangolo che gira diventa…", opzioni:["cilindro", "cono", "sfera"], giusta:0},
+      {tipo:"scelta", chip:true, d:"2. Il triangolo che gira diventa…", opzioni:["cilindro", "cono", "sfera"], giusta:1},
+      {tipo:"scelta", chip:true, d:"3. Il mezzo cerchio che gira diventa…", opzioni:["cilindro", "cono", "sfera"], giusta:2}]},
+    {titolo:"Il cilindro", nota:"Il cilindro ha 2 basi: sono cerchi.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Le basi del cilindro sono…", opzioni:["cerchi", "quadrati"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il cilindro ha…", opzioni:["2 basi", "1 base"], giusta:0}]},
+    {titolo:"Il volume del cilindro", nota:"Il cilindro è come una pila di monete. Volume = area di base × altezza.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Il cilindro è come una pila di…", opzioni:["monete", "fogli"], giusta:0},
+      {tipo:"numero", d:"10 × 3 =", giusta:30, unita:"cm³"},
+      {tipo:"numero", d:"5 × 4 =", giusta:20, unita:"cm³"},
+      {tipo:"numero", d:"20 × 2 =", giusta:40, unita:"cm³"},
+      {tipo:"numero", d:"8 × 5 =", giusta:40, unita:"cm³"}]},
+    {titolo:"Centimetri cubi e litri", nota:"1 dm³ è uguale a 1 litro. 1 cm³ è uguale a 1 ml.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"1 dm³ è uguale a 1…", opzioni:["litro", "metro"], giusta:0},
+      {tipo:"scelta", chip:true, d:"1 cm³ è uguale a 1…", opzioni:["ml", "L"], giusta:0},
+      {tipo:"numero", prima:"330 cm³ =", giusta:330, unita:"ml"},
+      {tipo:"numero", prima:"2 dm³ =", giusta:2, unita:"L"}]},
+    {titolo:"Il volume del cono", nota:"Con 3 coni riempio il cilindro: il volume del cono è il volume del cilindro diviso 3.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Con quanti coni riempio il cilindro?", opzioni:["3", "2"], giusta:0},
+      {tipo:"numero", d:"Cilindro 30 cm³ → cono", giusta:10, unita:"cm³"},
+      {tipo:"numero", d:"Cilindro 90 cm³ → cono", giusta:30, unita:"cm³"},
+      {tipo:"vf", d:"Il cono gelato ha una sola base.", giusta:true}]},
+    {titolo:"La sfera", nota:"Tutti i punti della sfera sono alla stessa distanza dal centro: è il raggio.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Quale ha la forma di una sfera?", opzioni:["pallone", "cono"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Dal centro al bordo della sfera c'è sempre il…", opzioni:["raggio", "lato"], giusta:0}]}
+   ]}
+  ]
+};
+</script>
+<script src="esercitazione.js?v=715a367f"></script>
+</body>
+</html>
