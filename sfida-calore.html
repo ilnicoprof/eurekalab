@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: la materia e il calore</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su temperatura, calore e passaggi di stato (1ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · La materia e il calore (1ª media) =====
+   Domande prese dagli appunti e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+
+/* termometro: il liquido arriva a 25 °C (scala da 0 a 50, una tacca ogni 5) */
+const TERMO = foglio(300, 330, "Termometro con la scala da 0 a 50 gradi: il liquido rosso arriva a metà tra 20 e 30",
+  `<rect x="105" y="22" width="34" height="250" rx="17" fill="#F4F8FF" stroke="${INK}" stroke-width="3"/>
+   <rect x="114" y="${262 - 25 * 4.4}" width="16" height="${25 * 4.4 + 14}" fill="#E5484D"/>
+   <circle cx="122" cy="286" r="26" fill="#E5484D" stroke="${INK}" stroke-width="3"/>`
+  + [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map(v => `<path d="M139 ${262 - v * 4.4}h${v % 10 ? 12 : 22}" stroke="${INK}" stroke-width="2.5"/>` + (v % 10 ? "" : scritta(196, 262 - v * 4.4, v, 22))).join("")
+  + scritta(240, 40, "°C", 24));
+/* tre bacinelle: fredda, tiepida, calda */
+const bacinella = (x, col, et) => `<path d="M${x - 58} 120h116l-12 70h-92z" fill="${col}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` + scritta(x, 218, et, 22);
+const BACINELLE = foglio(440, 250, "Tre bacinelle: acqua fredda con ghiaccio, acqua tiepida, acqua calda",
+  bacinella(80, "#9FD0FF", "FREDDA") + bacinella(220, "#C9E7C2", "TIEPIDA") + bacinella(360, "#FFB199", "CALDA")
+  + `<rect x="62" y="126" width="16" height="16" rx="3" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/><rect x="86" y="130" width="14" height="14" rx="3" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>`
+  + [330, 360, 390].map(x => `<path d="M${x} 105c-8-12 8-20 0-34" fill="none" stroke="#E5484D" stroke-width="3" stroke-linecap="round"/>`).join("")
+  + scritta(80, 60, "mano 1", 22) + scritta(360, 40, "mano 2", 22));
+/* grafico del ghiaccio scaldato: sale, poi tratto piatto a 0, poi risale */
+const T = [-10, -4, 0, 0, 0, 0, 15, 32, 48];
+const GHIACCIO = foglio(440, 322, "Grafico tempo e temperatura del ghiaccio scaldato: sale da meno 10 a 0, resta a 0 dal minuto 2 al minuto 5, poi sale fino a 48",
+  `<path d="M70 24V266H420" fill="none" stroke="${INK}" stroke-width="3"/>`
+  + [-10, 0, 10, 20, 30, 40, 50].map(v => `<path d="M66 ${222 - v * 3.6}h354" stroke="#D9E4F2" stroke-width="1.5"/>` + scritta(42, 222 - v * 3.6, v, 20)).join("")
+  + [0, 2, 4, 6, 8].map(m => scritta(90 + m * 40, 284, m, 20)).join("")
+  + `<path d="M${T.map((t, i) => `${90 + i * 40} ${222 - t * 3.6}`).join("L")}" fill="none" stroke="#2F6FDE" stroke-width="4"/>`
+  + T.map((t, i) => `<circle cx="${90 + i * 40}" cy="${222 - t * 3.6}" r="6" fill="#FFD966" stroke="${INK}" stroke-width="2.5"/>`).join("")
+  + scritta(250, 306, "minuti", 19) + scritta(100, 18, "°C", 20));
+/* la stanza con il termosifone: l'aria calda sale, la fredda scende */
+const STANZA = foglio(440, 270, "Una stanza con il termosifone in basso a sinistra: frecce rosse salgono sopra il termosifone, attraversano il soffitto, frecce blu scendono dall'altra parte",
+  `<rect x="30" y="24" width="380" height="216" fill="#F4F8FF" stroke="${INK}" stroke-width="3"/>
+   <rect x="46" y="176" width="60" height="58" rx="4" fill="#C7CED9" stroke="${INK}" stroke-width="2.5"/>`
+  + [58, 72, 86, 100].map(x => `<path d="M${x - 4} 182v46" stroke="${INK}" stroke-width="2"/>`).join("")
+  + `<path d="M76 166V60Q76 44 92 44H330" fill="none" stroke="#E5484D" stroke-width="5"/><path d="M342 44l-14-8v16z" fill="#E5484D"/>
+     <path d="M370 60V200Q370 218 352 218H130" fill="none" stroke="#2F6FDE" stroke-width="5"/><path d="M118 218l14-8v16z" fill="#2F6FDE"/>`
+  + scritta(215, 82, "aria calda", 22, "#C42F35") + scritta(240, 190, "aria fredda", 22, "#1F57B8"));
+/* i sei passaggi di stato */
+const STATI = foglio(440, 316, "Triangolo dei passaggi di stato con solido in alto, liquido in basso a sinistra, aeriforme in basso a destra; le frecce sono numerate da 1 a 6",
+  `<rect x="160" y="20" width="120" height="44" rx="12" fill="#C9B8FF" stroke="${INK}" stroke-width="2.5"/>
+   <rect x="14" y="230" width="136" height="44" rx="12" fill="#9FD0FF" stroke="${INK}" stroke-width="2.5"/>
+   <rect x="290" y="230" width="136" height="44" rx="12" fill="#FFE08A" stroke="${INK}" stroke-width="2.5"/>`
+  + scritta(220, 42, "SOLIDO", 22) + scritta(82, 252, "LIQUIDO", 22) + scritta(358, 252, "AERIFORME", 20)
+  + [[[170, 66], [90, 226], "1"], [[118, 226], [196, 70], "2"], [[150, 244], [290, 244], "3"], [[290, 262], [150, 262], "4"], [[244, 70], [322, 226], "5"], [[350, 226], [272, 66], "6"]]
+    .map(([a, b, n]) => {
+      const [x1, y1] = a, [x2, y2] = b, ang = Math.atan2(y2 - y1, x2 - x1), px = x2 - 14 * Math.cos(ang), py = y2 - 14 * Math.sin(ang);
+      const nx = -Math.sin(ang) * 7, ny = Math.cos(ang) * 7, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const ox = (n === "3" ? 0 : n === "4" ? 0 : -Math.sin(ang) * 20), oy = (n === "3" ? -20 : n === "4" ? 22 : Math.cos(ang) * 20);
+      return `<path d="M${x1} ${y1}L${px} ${py}" stroke="${INK}" stroke-width="3"/><path d="M${x2} ${y2}L${px + nx} ${py + ny}L${px - nx} ${py - ny}z" fill="${INK}"/>`
+        + `<circle cx="${mx + ox}" cy="${my + oy}" r="14" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>` + scritta(mx + ox, my + oy, n, 20);
+    }).join(""));
+
+const SFIDA = {
+  id:"calore", titolo:"La materia e il calore", classe:"1ª", materia:"Scienze",
+  domande:[
+    /* la temperatura */
+    {d:"Che cosa misura la temperatura, se guardiamo dentro la materia?", r:"Quanto si agitano le particelle: più è caldo, più si muovono veloci."},
+    {d:"Mano 1 nell'acqua fredda, mano 2 nella calda. Poi le metti tutte e due nella tiepida: che cosa senti?", r:"La mano 1 la sente calda, la mano 2 la sente fresca: il tatto ci inganna, serve il termometro.", fig:BACINELLE},
+    {d:"Come si chiamano le tre parti del termometro a liquido?", r:"Bulbo, capillare e scala."},
+    {d:"Guarda il termometro: che temperatura segna?", r:"25 °C.", fig:TERMO, scelte:["20 °C", "25 °C", "30 °C"]},
+    {d:"Perché il liquido del termometro sale quando fa caldo?", r:"Perché si scalda e si dilata: occupa più spazio e sale nel capillare."},
+    {d:"Come si chiama l'aumento di volume dei corpi quando si scaldano?", r:"Dilatazione termica.", scelte:["dilatazione", "condensazione", "convezione"]},
+    {d:"Perché tra un binario e l'altro si lascia uno spazio?", r:"D'estate il ferro si dilata e si allunga: senza spazio i binari si deformerebbero."},
+    {d:"Un palloncino sul collo di una bottiglia vuota. Metti la bottiglia nell'acqua calda: che cosa succede?", r:"Il palloncino si gonfia: l'aria dentro si scalda e si dilata."},
+    /* le scale */
+    {d:"Nella scala Celsius, che cosa succede a 0 °C? E a 100 °C?", r:"A 0 °C il ghiaccio fonde, a 100 °C l'acqua bolle."},
+    {d:"Quanto vale lo zero assoluto in gradi Celsius?", r:"−273 °C: la temperatura più fredda possibile.", scelte:["0 °C", "−100 °C", "−273 °C"]},
+    {d:"L'acqua bolle a 100 °C. Quanti kelvin sono?", r:"373 K (100 + 273)."},
+    {d:"Il corpo umano è a 37 °C. Quanti kelvin sono?", r:"310 K (37 + 273)."},
+    {d:"In quale Paese si usano i gradi Fahrenheit? A quanti °F gela l'acqua?", r:"Negli Stati Uniti; l'acqua gela a 32 °F."},
+    {d:"Quanti gradi ci sono più o meno in un freezer di casa?", r:"−18 °C.", scelte:["4 °C", "−18 °C", "−100 °C"]},
+    /* il calore */
+    {d:"Tieni in mano un cubetto di ghiaccio: che cosa passa, e da dove a dove?", r:"Passa il calore, dalla mano al ghiaccio. Non è il «freddo» che passa."},
+    {d:"Come si chiama la situazione in cui due corpi a contatto arrivano alla stessa temperatura?", r:"Equilibrio termico.", scelte:["equilibrio termico", "sosta termica", "zero assoluto"]},
+    {d:"In che unità si misura il calore?", r:"In joule (J). Si usa anche la caloria: 1 cal ≈ 4,2 J."},
+    {d:"Che cosa vogliono dire le kcal sull'etichetta della merenda?", r:"L'energia che quel cibo dà al nostro corpo."},
+    /* come viaggia */
+    {d:"Il cucchiaino nel tè bollente scotta anche in cima. Come è arrivato il calore?", r:"Per conduzione: per contatto, di particella in particella.", scelte:["conduzione", "convezione", "irraggiamento"]},
+    {d:"Guarda la stanza: come si chiama questo modo di viaggiare del calore?", r:"Convezione: l'aria calda sale, quella fredda scende e si forma una corrente.", fig:STANZA},
+    {d:"Perché il condizionatore si monta in alto?", r:"Perché l'aria fresca scende: così rinfresca tutta la stanza (convezione)."},
+    {d:"Come arriva sulla Terra il calore del Sole, se nello spazio c'è il vuoto?", r:"Per irraggiamento: viaggia con la luce, anche nel vuoto.", scelte:["conduzione", "convezione", "irraggiamento"]},
+    {d:"D'estate al sole: meglio la maglietta bianca o la nera? Perché?", r:"La bianca: riflette la luce. I colori scuri assorbono di più e scaldano."},
+    {d:"Dì tre materiali isolanti.", r:"Per esempio legno, plastica, lana, polistirolo, aria."},
+    {d:"Una coperta di lana produce calore?", r:"No: è un isolante, trattiene il calore del nostro corpo."},
+    {d:"Gara dei cucchiaini con la perlina attaccata col burro: quale perlina cade per prima?", r:"Quella del cucchiaino di metallo: è il conduttore migliore.", scelte:["metallo", "legno", "plastica"]},
+    /* calore specifico */
+    {d:"Agosto, mezzogiorno: la sabbia scotta e il mare è fresco. Perché?", r:"L'acqua ha un calore specifico alto: si scalda più lentamente."},
+    {d:"Un palloncino con un po' d'acqua sulla candela non scoppia. Perché?", r:"L'acqua assorbe tanto calore senza scaldarsi molto (calore specifico alto): la gomma resta fresca."},
+    {d:"Perché sul lago di Garda crescono limoni e ulivi?", r:"Il lago d'inverno restituisce piano piano il calore accumulato d'estate: il clima è più mite."},
+    /* passaggi di stato */
+    {d:"Guarda lo schema: come si chiamano i passaggi 1 e 2?", r:"1 = fusione (solido → liquido); 2 = solidificazione (liquido → solido).", fig:STATI},
+    {d:"Guarda lo schema: come si chiamano i passaggi 3 e 4?", r:"3 = vaporizzazione (liquido → aeriforme); 4 = condensazione (aeriforme → liquido).", fig:STATI},
+    {d:"Guarda lo schema: come si chiamano i passaggi 5 e 6?", r:"5 = sublimazione (solido → aeriforme); 6 = brinamento (aeriforme → solido).", fig:STATI},
+    {d:"Lo specchio del bagno si appanna dopo la doccia: che passaggio di stato è?", r:"Condensazione.", scelte:["evaporazione", "condensazione", "fusione"]},
+    {d:"Differenza tra evaporazione ed ebollizione?", r:"Evaporazione: solo in superficie, a qualsiasi temperatura. Ebollizione: in tutto il liquido, a 100 °C per l'acqua."},
+    {d:"Quali passaggi di stato assorbono calore?", r:"Fusione, vaporizzazione e sublimazione."},
+    {d:"Guarda il grafico: tra quali minuti la temperatura resta ferma? Come si chiama?", r:"Dal minuto 2 al minuto 5, a 0 °C: è la sosta termica (il ghiaccio fonde).", fig:GHIACCIO},
+    {d:"Perché d'inverno si sparge il sale sulle strade?", r:"L'acqua salata ghiaccia sotto 0 °C: il ghiaccio si scioglie anche se fa freddo."},
+    {d:"Perché uscendo dal mare con il vento sentiamo freddo?", r:"L'acqua sulla pelle evapora e per evaporare prende calore dal nostro corpo."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>

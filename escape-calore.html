@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La gelateria sotto il sole</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: il foglio a quadretti del nicoprof; enigma 1 = la lavagna delle temperature (°C e kelvin), enigma 2 = il banco
+   del gelataio (conduzione, convezione, irraggiamento), enigma 3 = il ghiaccio sul fornello (sosta termica), poi la porta */
+:root{
+  --paper:#FBFCFF; --grid:#D9E4F2;
+  --ink:#1E2A44; --ink-soft:#56627A; --card:#FFFFFF; --line:#C9D5E6; --pill:#F1F5FB;
+  --accent:#2F6FDE; --accent-ink:#FFFFFF; --marker:#FFE066;
+  --giallo:#FFD966; --giallo-ink:#5A4300; --verde:#8EDDB4; --verde-ink:#0B4A2C;
+  --legno:#C9935A; --legno-scuro:#7A5428; --acqua:#8EC5F0; --ghiaccio:#E3F4FF; --sale:#FFFFFF; --particella:#5B8DEF;
+  --errore:#C2410C; --errore-bg:#FDE7DC; --ok:#0B6B3F; --ok-bg:#D7F5E5;
+  --porta:#8A5A34; --porta-scura:#5A3A1E; --metallo:#D5DCE6;
+  --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-hand:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;
+  --f-mono:"Courier New",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#141B2B; --grid:#212C42;
+  --ink:#EEF2FA; --ink-soft:#A6B1C7; --card:#1B2438; --line:#2E3A55; --pill:#232E46;
+  --accent:#7FB0FF; --accent-ink:#0B1A33; --marker:#6B5A12;
+  --giallo:#E8C24F; --verde:#6FCB9C;
+  --legno:#8A6236; --legno-scuro:#5A3E1E; --acqua:#3E7FB8; --ghiaccio:#24354F; --sale:#E8EEF7; --particella:#7FB0FF;
+  --errore:#FF9466; --errore-bg:#4A2416; --ok:#7FE0AE; --ok-bg:#163A2A;
+  --porta:#6A4528; --porta-scura:#3E2714; --metallo:#5A6680;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141B2B; --grid:#212C42;
+  --ink:#EEF2FA; --ink-soft:#A6B1C7; --card:#1B2438; --line:#2E3A55; --pill:#232E46;
+  --accent:#7FB0FF; --accent-ink:#0B1A33; --marker:#6B5A12;
+  --giallo:#E8C24F; --verde:#6FCB9C;
+  --legno:#8A6236; --legno-scuro:#5A3E1E; --acqua:#3E7FB8; --ghiaccio:#24354F; --sale:#E8EEF7; --particella:#7FB0FF;
+  --errore:#FF9466; --errore-bg:#4A2416; --ok:#7FE0AE; --ok-bg:#163A2A;
+  --porta:#6A4528; --porta-scura:#3E2714; --metallo:#5A6680;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0; color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.5;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+.wrap{max-width:820px;margin:0 auto;padding-block:20px 56px;display:grid;gap:20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap>*{min-width:0}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.torna{justify-self:start;display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink);text-decoration:none;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.torna svg{width:16px;height:16px}
+header{display:grid;gap:8px}
+.eyebrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:.85rem}
+.tag{font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:999px}
+.c-giallo{background:var(--giallo);color:var(--giallo-ink)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2.1rem,7vw,3rem);line-height:1;margin:0}
+h1 .hl{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker) 92%,transparent 92%);padding:0 .12em}
+.storia{margin:0;font-family:var(--f-hand);font-size:1.3rem;line-height:1.35;max-width:60ch}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font-weight:800;font-size:.92rem;padding:5px 12px;border-radius:999px;background:var(--card);border:2px solid var(--ink);font-variant-numeric:tabular-nums}
+.indizi{display:flex;gap:8px;flex-wrap:wrap}
+.cifra-mini{display:inline-grid;place-items:center;width:34px;height:40px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-family:var(--f-display);font-weight:800;font-size:1.3rem}
+.cifra-mini.vuota{border-style:dashed;color:var(--ink-soft);background:transparent}
+
+.enigma{background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:18px;display:grid;gap:14px;min-width:0}
+.enigma>*{min-width:0}
+.enigma.chiuso{box-shadow:none;border-style:dashed;border-color:var(--line);background:transparent}
+.enigma.risolto{border-color:var(--ok);box-shadow:5px 5px 0 var(--ok)}
+.e-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.e-head h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.45rem;line-height:1.1;display:flex;align-items:center;gap:10px}
+.e-head h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:var(--giallo);color:var(--giallo-ink);font-size:1.1rem;flex:none}
+.enigma.chiuso h2{color:var(--ink-soft)}
+.enigma.chiuso .e-head h2 .n{background:transparent;color:var(--ink-soft);border-color:var(--line)}
+.consegna{margin:0;font-size:1.02rem;max-width:65ch}
+.consegna b{font-weight:800}
+.nota{margin:0;font-family:var(--f-hand);font-size:1.15rem;color:var(--ink-soft)}
+.esito{margin:0;min-height:1.5em;font-weight:800}
+.esito.si{color:var(--ok)} .esito.no{color:var(--errore)}
+.azioni{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:1.05rem;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn:hover{transform:translateY(-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn.blu{background:var(--accent);color:var(--accent-ink)}
+.btn.piccolo{font-size:.92rem;padding:5px 12px;box-shadow:2px 2px 0 var(--ink)}
+.aiuto{margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--giallo) 30%,transparent);border:1.5px dashed var(--giallo-ink);font-family:var(--f-hand);font-size:1.15rem}
+.premio{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--ok-bg);color:var(--ok);font-weight:800}
+.premio .cifra-mini{border-color:var(--ok);flex:none}
+
+/* pezzi che si spostano */
+.pezzo{all:unset;box-sizing:border-box;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:40px;height:40px;padding:0 10px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);
+  font-family:var(--f-display);font-weight:800;font-size:1.1rem;box-shadow:0 3px 0 var(--ink);font-variant-numeric:tabular-nums}
+.pezzo:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pezzo.scelto{background:var(--marker);transform:translateY(-3px);box-shadow:0 6px 0 var(--ink)}
+.pezzo.sollevato{opacity:.3}
+.pezzo.sbagliato{background:var(--errore-bg);color:var(--errore);border-color:var(--errore)}
+.ombra{position:fixed!important;z-index:50!important;pointer-events:none!important;transform:rotate(-4deg) scale(1.08);box-shadow:0 10px 18px rgba(0,0,0,.25);margin:0}
+.scegli .zona{outline:2px dashed var(--accent);outline-offset:-2px}
+.zona.sopra{background-color:color-mix(in srgb,var(--accent) 16%,transparent)}
+.banco{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:58px;padding:10px;border-radius:14px;border:2px dashed var(--line);background:var(--pill)}
+.banco .vuoto{font-family:var(--f-hand);color:var(--ink-soft);font-size:1.1rem}
+.etichetta{font-weight:800;font-size:.85rem;color:var(--ink-soft);margin:0 0 -6px}
+.display{font-family:var(--f-mono);font-weight:700;background:#16241A;color:#7CFFA0;padding:10px 14px;border-radius:10px;border:3px solid var(--ink);font-size:1.15rem;line-height:1.35;overflow-wrap:anywhere;text-shadow:0 0 6px rgba(124,255,160,.5)}
+.display small{display:block;font-size:.75rem;color:#4FBF73;text-shadow:none}
+
+.c-verde{background:var(--verde);color:var(--verde-ink)}
+.e-head h2 .n{background:var(--verde);color:var(--verde-ink)}
+/* la vetrina al sole: un velo arancione in fondo allo schermo */
+.calura{position:fixed;left:0;right:0;bottom:0;height:35vh;pointer-events:none;z-index:-1;background:linear-gradient(transparent,color-mix(in srgb,#FF9F43 16%,transparent))}
+
+/* enigma 1: la lavagna delle temperature */
+.situazioni{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.situazione{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px 10px;align-items:center;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--pill)}
+.situazione svg{width:52px;height:52px;grid-row:span 2}
+.situazione b{font-size:.98rem;line-height:1.2}
+.situazione .posto{min-height:46px;border-radius:10px;border:2px dashed var(--ink-soft);display:flex;align-items:center;justify-content:center;background:var(--card);font-family:var(--f-hand);color:var(--ink-soft);font-size:1rem}
+.situazione.sbagliata{border-color:var(--errore);background:var(--errore-bg)}
+.situazione.giusta{border-color:var(--ok)}
+.situazione .k{font-size:.8rem;font-weight:800;color:var(--ok);grid-column:2}
+.gradi{min-width:86px}
+.riga-domanda{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:800}
+.riga-domanda.sbagliata .opz[aria-pressed="true"],.riga-domanda.sbagliata input{border-color:var(--errore);background:var(--errore-bg)}
+.riga-domanda input{width:64px;font:inherit;font-family:var(--f-mono);font-size:1.1rem;padding:4px 8px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);text-align:right}
+.opz{all:unset;box-sizing:border-box;cursor:pointer;padding:4px 12px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800}
+.opz[aria-pressed="true"]{background:var(--marker)}
+.opz:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opz:disabled{cursor:default}
+
+/* enigma 2: come viaggia il calore */
+.vie3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.vie3{grid-template-columns:1fr}}
+.via{display:grid;align-content:start;gap:6px;min-height:170px;padding:8px;border-radius:12px;border:3px solid var(--ink);background:var(--pill)}
+.via h3{margin:0;font-family:var(--f-display);font-size:1.1rem;display:flex;align-items:center;gap:6px}
+.via small{font-size:.78rem;font-weight:700;color:var(--ink-soft);line-height:1.25}
+.via svg{width:100%;max-width:150px;height:54px;justify-self:center}
+.via .dentro{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.via.stella{border-color:var(--giallo-ink);background:color-mix(in srgb,var(--giallo) 22%,var(--card))}
+.fenomeno{flex-direction:column;height:auto;width:190px;padding:6px 8px;border-radius:8px;font-family:var(--f-body);font-size:.8rem;font-weight:700;line-height:1.2;text-align:left;white-space:normal}
+.fenomeno.sbagliato{background:var(--errore-bg)}
+@media (max-width:420px){.fenomeno{width:100%}}
+.cucchiaini{display:grid;justify-items:center;gap:4px;padding:10px;border-radius:12px;border:2px solid var(--ink);background:var(--card)}
+.cucchiaini svg{width:100%;max-width:360px;height:auto}
+.cucchiaini p{margin:0;font-weight:700;text-align:center}
+.perlina{transition:transform 1.1s cubic-bezier(.5,0,.8,.4)}
+.cucchiaini.via-gara .perlina.cade{transform:translateY(96px)}
+.cono{all:unset;cursor:pointer;display:inline-grid;flex:none}
+.cono svg{width:46px;height:72px}
+.cono:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cono .pallina{transition:transform 1.2s ease-in}
+.cono.sciolto .pallina{transform:translateY(8px) scaleY(.55)}
+.cono .goccia{opacity:0;transition:opacity .6s ease .6s}
+.cono.sciolto .goccia{opacity:1}
+
+/* enigma 3: il ghiaccio sul fornello */
+.esperimento{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:12px;border-radius:12px;border:2px solid var(--ink);background:var(--card)}
+@media (max-width:600px){.esperimento{grid-template-columns:1fr;justify-items:center}}
+.esperimento .pentola svg{width:190px;height:210px}
+.comandi-esp{display:grid;gap:8px;min-width:0;width:100%}
+.tabella-t{overflow-x:auto;max-width:100%}
+.tabella-t table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+.tabella-t th,.tabella-t td{border:1.5px solid var(--line);padding:3px 7px;text-align:center;min-width:34px}
+.tabella-t th{background:var(--pill);font-weight:800}
+.grafico-t svg{width:100%;max-width:460px;height:auto}
+.bolla{animation:bolla 1.2s ease-in infinite}
+@keyframes bolla{from{transform:translateY(0);opacity:1}to{transform:translateY(-40px);opacity:0}}
+.fiamma{transform-origin:50% 100%;animation:fiamma .5s ease-in-out infinite alternate}
+@keyframes fiamma{to{transform:scaleY(1.15)}}
+
+/* il lucchetto */
+.porta{display:grid;gap:16px;justify-items:center;text-align:center;background:var(--porta);background-image:repeating-linear-gradient(90deg,transparent 0 46px,var(--porta-scura) 46px 48px);border:3px solid var(--ink);border-radius:18px 18px 6px 6px;padding:22px 14px;box-shadow:5px 5px 0 var(--ink);color:#FFF8EC}
+.porta h2{margin:0;font-family:var(--f-display);font-size:1.5rem}
+.porta.chiuso .lucchetto{opacity:.6}
+.lucchetto{display:flex;gap:10px;padding:16px 18px;border-radius:18px;background:var(--metallo);border:3px solid var(--ink);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.rotella{display:grid;gap:4px;justify-items:center}
+.rotella button{all:unset;cursor:pointer;width:44px;height:28px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);font-weight:800}
+.rotella button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rotella button:disabled{cursor:default;opacity:.6}
+.rotella output{display:grid;place-items:center;width:52px;height:62px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-family:var(--f-display);font-weight:800;font-size:2.2rem;font-variant-numeric:tabular-nums}
+.porta .esito{color:#FFF8EC}
+.libero{display:grid;gap:10px;justify-items:center;text-align:center;padding:24px 16px;border-radius:18px;background:var(--ok-bg);border:3px solid var(--ok);color:var(--ink)}
+.libero b{font-family:var(--f-display);font-size:2rem;line-height:1.1;color:var(--ok)}
+.libero p{margin:0;font-weight:700}
+
+.suoni{all:unset;cursor:pointer;font-weight:800;font-size:.92rem;padding:5px 12px;border-radius:999px;background:var(--card);border:2px solid var(--ink)}
+.suoni:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.coriandolo{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:30;pointer-events:none;animation:cade 2.5s ease-in forwards}
+@keyframes cade{to{transform:translateY(105vh) rotate(var(--giro))}}
+#segreto{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:25;display:grid;gap:2px;width:min(440px,calc(100% - 32px));padding:12px 16px;border-radius:14px;border:2px solid var(--ink);background:var(--giallo);color:var(--giallo-ink);box-shadow:4px 4px 0 var(--ink);animation:spuntaSeg .35s ease both}
+#segreto b{font-family:var(--f-display);font-size:1.1rem}
+@keyframes spuntaSeg{from{transform:translate(-50%,20px);opacity:0}}
+.uscita{position:relative;perspective:1400px}
+.uscita .luce{position:absolute;inset:0;border-radius:18px 18px 6px 6px;border:3px solid var(--ink);background:radial-gradient(circle at 25% 50%,#FFFBE6,var(--giallo) 45%,var(--ok-bg) 100%);opacity:0;transition:opacity .7s ease}
+.uscita.aperta .luce{opacity:1}
+.porta{position:relative;transform-origin:left center;transition:transform 1.3s cubic-bezier(.55,0,.3,1),box-shadow 1.3s ease}
+.uscita.aperta .porta{transform:rotateY(-104deg);box-shadow:0 0 0 var(--ink)}
+.lucchetto{position:relative;margin-top:30px}
+.arco{position:absolute;left:50%;top:-40px;width:84px;height:50px;margin-left:-42px;transform-origin:16% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.lucchetto.aperto .arco{transform:translateY(-12px) rotate(-22deg)}
+.rotella output.giusta{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);animation:clicca .25s ease}
+@keyframes clicca{50%{transform:scale(1.18)}}
+.libero.appare{animation:appare .7s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes appare{from{transform:scale(.6);opacity:0}}
+@keyframes scuoti{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.scuoti{animation:scuoti .3s ease 2}
+@media (max-width:480px){.enigma{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.firma{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.1);font-family:var(--f-body);font-size:.75rem;color:var(--ink-soft);pointer-events:none}
+.firma img{width:30px;height:30px;border-radius:50%;background:#FFFFFF;border:1px solid var(--line);flex:none}
+.firma b{font-weight:800;color:var(--ink)}
+@media (max-width:480px){.firma{padding:3px}.firma span{display:none}}
+
+</style>
+</head>
+<body>
+<div class="calura" aria-hidden="true"></div>
+<div class="wrap">
+  <a class="torna" href="index.html#t-escape"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Eureka! Lab</a>
+  <header>
+    <div class="eyebrow"><span class="tag c-verde">Scienze</span> 1ª media · La materia e il calore · escape room</div>
+    <h1>la gelateria sotto il <span class="hl">sole</span></h1>
+    <p class="storia">È luglio e passi il pomeriggio ad aiutare il gelataio del quartiere. All'ora di chiusura resti chiuso nel laboratorio: la porta ha un lucchetto con un codice di 3 cifre! Il gelataio ti ha lasciato tre prove sul calore: risolvile prima che il gelato si sciolga.</p>
+    <div class="barra">
+      <span class="pill" id="tempo">Tempo 00:00</span>
+      <button class="suoni" id="suoni" type="button" aria-pressed="true">Suoni: sì</button>
+      <div class="indizi" id="indizi" aria-label="Cifre trovate"></div>
+    </div>
+  </header>
+
+  <section class="enigma" id="e1" aria-labelledby="t1"></section>
+  <section class="enigma" id="e2" aria-labelledby="t2"></section>
+  <section class="enigma" id="e3" aria-labelledby="t3"></section>
+  <section id="e4" aria-labelledby="t4"></section>
+  <p class="sr" aria-live="polite" id="annuncio"></p>
+</div>
+
+<div class="firma" aria-hidden="true"><img src="immagini/logo-mini.png" alt=""><span>Powered by <b>ilnicoprof</b></span></div>
+<script src="trofei.js?v=aeb21360"></script>
+<script src="oggetto-segreto.js?v=673198aa"></script>
+<script>window.HA_GUIDATA = true;</script>
+<script src="guidata.js?v=3641848d"></script>
+<script src="segreti.js?v=18e11d77"></script>
+<script>
+/* ===== dati ===== */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const mescola = a => { const b = [...a]; for(let i = b.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]] = [b[j],b[i]]; } return b; };
+const pesca = (a, n) => mescola(a).slice(0, n);
+
+/* enigma 1: le situazioni della lavagna (disegni 52 x 52) e la loro temperatura */
+const SITUAZIONI = [
+  {id:"freezer", c:-18, t:"Il freezer delle vaschette", d:'<rect x="10" y="6" width="32" height="40" rx="4" fill="#E3F4FF" stroke="#1E2A44" stroke-width="2"/><path d="M10 20h32" stroke="#1E2A44" stroke-width="2"/><path d="M36 11v5M36 26v8" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/><path d="M20 30l6 6M26 30l-6 6M23 28v10" stroke="#5BB8F0" stroke-width="1.8" stroke-linecap="round"/>'},
+  {id:"fonde", c:0, t:"Il ghiaccio che fonde", d:'<rect x="12" y="10" width="28" height="24" rx="4" fill="#E3F4FF" stroke="#1E2A44" stroke-width="2"/><ellipse cx="26" cy="42" rx="18" ry="4" fill="#8EC5F0" stroke="#1E2A44" stroke-width="1.5"/><path d="M18 34q2 4 0 6" stroke="#8EC5F0" stroke-width="3" fill="none"/>'},
+  {id:"frigo", c:4, t:"Il frigorifero del latte", d:'<rect x="12" y="4" width="28" height="44" rx="4" fill="#FFFFFF" stroke="#1E2A44" stroke-width="2"/><path d="M12 18h28" stroke="#1E2A44" stroke-width="2"/><path d="M34 9v5M34 24v10" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/>'},
+  {id:"stanza", c:20, t:"L'aria dentro la gelateria", d:'<path d="M6 46V20l20-14 20 14v26z" fill="#FFF3B0" stroke="#1E2A44" stroke-width="2" stroke-linejoin="round"/><rect x="20" y="30" width="12" height="16" fill="#C9935A" stroke="#1E2A44" stroke-width="1.5"/>'},
+  {id:"luglio", c:32, t:"Una giornata di luglio in città", d:'<circle cx="26" cy="22" r="10" fill="#FFD43B" stroke="#1E2A44" stroke-width="2"/><path d="M26 4v5M26 35v5M8 22h5M39 22h5M13 9l4 4M35 31l4 4M39 9l-4 4M17 31l-4 4" stroke="#F59F00" stroke-width="2.5" stroke-linecap="round"/><path d="M4 48h44" stroke="#1E2A44" stroke-width="2"/>'},
+  {id:"corpo", c:37, t:"Il corpo di una persona sana", d:'<circle cx="26" cy="12" r="7" fill="#F2C29B" stroke="#1E2A44" stroke-width="2"/><path d="M14 46V30a12 12 0 0 1 24 0v16z" fill="#5B8DEF" stroke="#1E2A44" stroke-width="2"/>'},
+  {id:"te", c:80, t:"Il tè caldo appena versato", d:'<path d="M10 22h28v12a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10z" fill="#E8A15C" stroke="#1E2A44" stroke-width="2"/><path d="M38 26h4a5 5 0 0 1 0 10h-4" fill="none" stroke="#1E2A44" stroke-width="2"/><path d="M18 18c-3-4 3-6 0-10M28 18c-3-4 3-6 0-10" fill="none" stroke="#AEB9CA" stroke-width="2" stroke-linecap="round"/>'},
+  {id:"bolle", c:100, t:"L'acqua che bolle in pentola", d:'<path d="M8 22h36v18a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#AEB9CA" stroke="#1E2A44" stroke-width="2"/><path d="M4 22h44" stroke="#1E2A44" stroke-width="2.5"/><circle cx="18" cy="16" r="3" fill="none" stroke="#5BB8F0" stroke-width="2"/><circle cx="30" cy="12" r="4" fill="none" stroke="#5BB8F0" stroke-width="2"/><circle cx="38" cy="17" r="2.5" fill="none" stroke="#5BB8F0" stroke-width="2"/>'},
+  {id:"forno", c:400, t:"Il forno a legna della pizza", d:'<path d="M4 44V28a22 20 0 0 1 44 0v16z" fill="#C9935A" stroke="#1E2A44" stroke-width="2"/><path d="M16 44V34a10 9 0 0 1 20 0v10z" fill="#2A2F3A" stroke="#1E2A44" stroke-width="2"/><path d="M22 44c-2-5 3-6 2-10 4 3 6 6 4 10z" fill="#FF8A3D"/>'}
+];
+const fmtC = c => (c < 0 ? "−" + (-c) : c) + "\u00A0°C";   /* spazio che non va a capo */
+function scegliSituazioni(){
+  for(;;){
+    const s = pesca(SITUAZIONI, 6), sopra = s.filter(x => x.c + 273 > 300).length;
+    if(sopra >= 2 && sopra <= 4) return s;
+  }
+}
+const SIT1 = scegliSituazioni();
+const SOPRA300 = SIT1.filter(x => x.c + 273 > 300).length;
+
+/* enigma 2: i fenomeni della gelateria e le tre vie del calore */
+const VIE = [
+  {k:"conduzione", nome:"Conduzione", descr:"per contatto, di particella in particella: soprattutto nei solidi"},
+  {k:"convezione", nome:"Convezione", descr:"con le correnti dei liquidi e dei gas: il caldo sale, il freddo scende"},
+  {k:"irraggiamento", nome:"Irraggiamento", descr:"insieme alla luce, anche nel vuoto, senza toccare niente"}
+];
+const FENOMENI = [
+  {v:"conduzione", t:"Il cucchiaino di metallo lasciato nella cioccolata calda scotta fino in cima."},
+  {v:"conduzione", t:"Prendi la vaschetta di metallo del gelato: la mano diventa subito fredda."},
+  {v:"conduzione", t:"Il fondo della pentola si scalda appoggiato sul fornello."},
+  {v:"conduzione", t:"Il manico della padella delle crêpes diventa caldo."},
+  {v:"convezione", t:"Nella pentola del latte, quello caldo sale dal fondo e quello freddo scende."},
+  {v:"convezione", t:"Il condizionatore montato in alto rinfresca tutto il negozio."},
+  {v:"convezione", t:"Il termosifone sotto la finestra scalda tutta la stanza."},
+  {v:"convezione", t:"Sopra la piastra calda l'aria sale e fa tremolare il cartello."},
+  {v:"irraggiamento", t:"Il gelato in vetrina si scioglie proprio dove batte il sole."},
+  {v:"irraggiamento", t:"La tenda nera dell'ingresso scotta molto più di quella bianca."},
+  {v:"irraggiamento", t:"Davanti al forno aperto senti caldo sulla faccia anche senza toccarlo."},
+  {v:"irraggiamento", t:"Il Sole scalda il tetto della gelateria attraverso lo spazio vuoto."}
+];
+function scegliFenomeni(){
+  for(;;){
+    const f = pesca(FENOMENI, 6);
+    if(new Set(f.map(x => x.v)).size === 3) return f;
+  }
+}
+const FEN2 = scegliFenomeni();
+const STELLA2 = pesca(VIE.map(v => v.k), 1)[0];
+const CONTA2 = FEN2.filter(f => f.v === STELLA2).length;
+
+/* enigma 3: il ghiaccio sul fornello (sale, si ferma a 0 °C mentre fonde, risale, si ferma a 100 °C mentre bolle) */
+const PRIMA3 = rnd(1, 3), FERMA3 = rnd(2, 6), PASSO1 = rnd(3, 5), PASSO2 = pesca([12, 14, 16, 18], 1)[0];
+const FINE3 = PRIMA3 + FERMA3;   /* l'ultimo minuto a 0 °C: è la cifra */
+function tempAl(m){
+  if(m <= PRIMA3) return -PASSO1 * (PRIMA3 - m);
+  if(m <= FINE3) return 0;
+  return Math.min(100, (m - FINE3) * PASSO2);
+}
+const BOLLE3 = FINE3 + Math.ceil(100 / PASSO2);   /* il primo minuto a 100 °C */
+const MAXMIN3 = BOLLE3 + 3;
+
+/* ===== modalità guidata: gli stessi tre giochi, al livello della scheda PEI semplificata ===== */
+const GUIDATA = Guidata.attiva;
+const G = (() => {
+  const freddi = rnd(3, 5);
+  const cose = mescola([...pesca(["GELATO", "GHIACCIO", "NEVE", "GRANITA", "FREEZER"], freddi).map(n => ({n, f:true})),
+    ...pesca(["TÈ", "FORNO", "SOLE", "FUOCO", "PIZZA"], 8 - freddi).map(n => ({n, f:false}))]);
+  const metallo = rnd(2, 6), sciolti = rnd(2, 6);
+  return {freddi, cose, metallo, cucchiai:mescola([...Array(metallo).fill(true), ...Array(8 - metallo).fill(false)]),
+    sciolti, gelati:mescola([...Array(sciolti).fill(true), ...Array(8 - sciolti).fill(false)])};
+})();
+const CODICE = GUIDATA ? [G.freddi, G.metallo, G.sciolti] : [SOPRA300, CONTA2, FINE3];
+const INDIZI = GUIDATA ? ["Quante cose sono fredde?", "Quanti cucchiai sono di metallo?", "Quanti gelati si sono sciolti?"] : [
+  "Quante situazioni della lavagna superano i 300 K?",
+  "Quanti fenomeni viaggiano nella via con la stella?",
+  "Fino a quale minuto la temperatura resta ferma a 0 °C?"
+];
+const AIUTI = [
+  "Ricorda le temperature famose: il ghiaccio fonde a 0 °C, l'acqua bolle a 100 °C, il corpo sta a 37 °C, il freezer a −18 °C. Per passare ai kelvin si aggiunge 273: K = °C + 273. Quindi 300 K sono 27 °C: conta le situazioni più calde di 27 °C.",
+  "Conduzione: il calore passa per contatto, da una particella all'altra, soprattutto nei solidi (cucchiaino, padella). Convezione: nei liquidi e nei gas si formano correnti, il caldo sale e il freddo scende (pentola, termosifone). Irraggiamento: il calore viaggia con la luce, anche nel vuoto, senza toccare niente (Sole, forno aperto).",
+  "Premi «+1 minuto» e scrivi ogni volta la temperatura. Mentre il ghiaccio fonde la temperatura resta ferma a 0 °C, anche se il fornello continua a scaldare: il calore serve a cambiare stato. È la sosta termica. Guarda la tabella o il grafico: da quale minuto a quale minuto c'è lo 0?"
+];
+
+const S = {
+  risolto:[false,false,false], aiuto:[false,false,false],
+  temp1: SIT1.map(() => null), sbagliate1:new Set(), risp1:"", dom1:false,
+  via2: FEN2.map(() => null), sbagliati2:new Set(), gara:false, toccoCono:0,
+  minuto:0, dal3:"", al3:"", cosa3:null, nome3:null, dom3:new Set(),
+  rotelle:[0,0,0], libero:false, inizio:null, fine:null,
+  g:[{passo:0}, {passo:0}, {passo:0}]
+};
+const $ = s => document.querySelector(s);
+const annuncia = t => { $("#annuncio").textContent = t; };
+
+/* ===== trascina oppure tocca-e-posa ===== */
+let scelto = null;
+function seleziona(el, posa){
+  if(scelto && scelto.el === el){ deseleziona(); return; }
+  deseleziona();
+  scelto = {el, posa}; el.classList.add("scelto"); document.body.classList.add("scegli"); suona("prendi");
+  annuncia(`Hai preso ${el.getAttribute("aria-label") || el.textContent}. Ora tocca dove vuoi metterlo.`);
+}
+function deseleziona(){ if(scelto) scelto.el.classList.remove("scelto"); scelto = null; document.body.classList.remove("scegli"); }
+const zonaSotto = (x,y) => document.elementFromPoint(x,y)?.closest("[data-zona]");
+function pezzo(el, posa){
+  el.addEventListener("pointerdown", e => {
+    if(e.button > 0) return;
+    avvia();
+    const r = el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+    let ombra = null, sopra = null;
+    document.querySelectorAll(".ombra").forEach(o => o.remove());   /* nessuna copia rimasta da un trascinamento precedente */
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    const muovi = ev => {
+      if(ev.pointerId !== e.pointerId) return;
+      /* il rilascio del tasto è andato perso (mouse fuori dalla finestra, ctrl-clic...): poso il pezzo qui */
+      if(ev.pointerType === "mouse" && ev.buttons === 0){ fine({type:"pointerup", pointerId:e.pointerId, clientX:ev.clientX, clientY:ev.clientY}); return; }
+      if(!ombra){
+        if(Math.hypot(ev.clientX-x0, ev.clientY-y0) < 6) return;
+        deseleziona();
+        ombra = el.cloneNode(true); ombra.classList.add("ombra");
+        /* la copia che segue il dito resta sempre visibile, qualunque stile abbia il pezzo */
+        Object.assign(ombra.style, {position:"fixed", zIndex:"50", pointerEvents:"none", margin:"0", opacity:"1", visibility:"visible"}); ombra.style.width = r.width+"px"; ombra.style.height = r.height+"px";
+        document.body.append(ombra); el.classList.add("sollevato"); suona("prendi");
+      }
+      ombra.style.left = (ev.clientX-(x0-r.left))+"px"; ombra.style.top = (ev.clientY-(y0-r.top))+"px";
+      const z = zonaSotto(ev.clientX, ev.clientY);
+      if(z !== sopra){ sopra?.classList.remove("sopra"); z?.classList.add("sopra"); sopra = z; }
+    };
+    const fine = ev => {
+      if(ev.pointerId !== e.pointerId) return;
+      window.removeEventListener("pointermove", muovi); window.removeEventListener("pointerup", fine); window.removeEventListener("pointercancel", fine);
+      if(!ombra) return;
+      ombra.remove(); el.classList.remove("sollevato"); sopra?.classList.remove("sopra");
+      el.dataset.trascinato = "1"; setTimeout(() => { delete el.dataset.trascinato; }, 400);   /* serve solo a ignorare il clic che segue il rilascio */
+      const z = zonaSotto(ev.clientX, ev.clientY);
+      if(z && ev.type === "pointerup") posa(el, z, ev.clientX, ev.clientY);
+    };
+    /* ascolto tutta la pagina: il rilascio arriva anche se il dito o il mouse non è più sopra il pezzo */
+    window.addEventListener("pointermove", muovi); window.addEventListener("pointerup", fine); window.addEventListener("pointercancel", fine);
+  });
+  el.addEventListener("dragstart", ev => ev.preventDefault());
+  el.addEventListener("click", e => {
+    e.stopPropagation();
+    if(el.dataset.trascinato){ delete el.dataset.trascinato; return; }
+    avvia(); seleziona(el, posa);
+  });
+}
+document.addEventListener("click", e => {
+  if(!scelto) return;
+  const z = e.target.closest("[data-zona]");
+  if(z){ const s = scelto; deseleziona(); s.posa(s.el, z, e.clientX, e.clientY); }
+  else if(!e.target.closest(".pezzo")) deseleziona();
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape") deseleziona(); });
+
+/* ===== tempo e suoni ===== */
+function avvia(){ if(!S.inizio) S.inizio = Date.now(); }
+const mmss = ms => { const s = Math.floor(ms/1000); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+setInterval(() => { $("#tempo").textContent = "Tempo " + mmss(S.inizio ? (S.fine || Date.now()) - S.inizio : 0); }, 500);
+let audio;
+let suoniOn = true; try { suoniOn = localStorage.getItem("nicoprof:suoni") !== "no"; } catch {}
+/* [frequenza, ritardo, durata, forma, volume] */
+const SUONI = {
+  si:[[523,0,.12],[784,.1,.2]], no:[[200,0,.25,"sawtooth",.07]], bip:[[880,0,.06,"triangle",.05]],
+  prendi:[[520,0,.05,"triangle",.08],[780,.04,.06,"triangle",.08]],
+  posa:[[300,0,.07,"triangle",.13],[200,.05,.09,"triangle",.11]],
+  sale:[[2600,0,.03,"square",.02],[3100,.05,.03,"square",.02],[2800,.1,.03,"square",.02],[700,.35,.12,"sine",.06]],
+  fondo:[[2600,0,.03,"square",.02],[3100,.05,.03,"square",.02],[160,.4,.15,"triangle",.12]],
+  versa:[[400,0,.4,"sawtooth",.02],[300,.2,.4,"sawtooth",.02]],
+  goccia:[[1200,0,.06,"sine",.08],[700,.05,.08,"sine",.06]],
+  bolle:[[300,0,.05,"sine",.06],[420,.08,.05,"sine",.06],[360,.16,.05,"sine",.06]],
+  cade:[[880,0,.08,"triangle",.1],[440,.12,.18,"triangle",.1]],
+  attira:[[392,0,.15],[523,.5,.15],[784,1.1,.3]],
+  segreto:[[1047,0,.1],[1319,.08,.1],[1568,.16,.1],[2093,.24,.3]],
+  clic:[[1900,0,.025,"square",.05],[1200,.02,.03,"square",.04]],
+  sblocco:[[180,0,.07,"square",.09],[520,.07,.14,"triangle",.14]],
+  cigolio:[[140,0,.5,"sawtooth",.035],[155,.25,.6,"sawtooth",.03]],
+  porta:[[392,0,.15],[523,.13,.15],[659,.26,.15],[784,.39,.15],[1047,.52,.35],[784,.8,.12],[1047,.92,.6]]
+};
+function suona(tipo){
+  if(!suoniOn || !SUONI[tipo]) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    SUONI[tipo].forEach(([fr, da, dur, forma = "triangle", vol = .16]) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + da;
+      o.type = forma; o.frequency.value = fr;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .02);
+    });
+  } catch {}
+}
+function aggiornaSuoni(){ const b = document.querySelector("#suoni"); if(b){ b.textContent = "Suoni: " + (suoniOn ? "sì" : "no"); b.setAttribute("aria-pressed", suoniOn); } }
+document.addEventListener("click", e => {
+  if(!e.target.closest("#suoni")) return;
+  suoniOn = !suoniOn; try { localStorage.setItem("nicoprof:suoni", suoniOn ? "si" : "no"); } catch {}
+  aggiornaSuoni(); suona("bip");
+});
+
+/* ===== coriandoli per la vittoria ===== */
+function coriandoli(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colori = ["var(--giallo)", "var(--accent)", "var(--ok)", "var(--verde)", "var(--acqua)"];
+  for(let i = 0; i < 90; i++){
+    const c = document.createElement("span"); c.className = "coriandolo";
+    c.style.left = Math.random()*100 + "vw"; c.style.background = colori[i % colori.length];
+    c.style.animationDelay = Math.random()*.8 + "s"; c.style.animationDuration = 2 + Math.random()*1.5 + "s";
+    c.style.setProperty("--giro", (Math.random()*720 - 360) + "deg");
+    document.body.append(c); setTimeout(() => c.remove(), 4500);
+  }
+}
+
+/* ===== segreti nascosti ===== */
+const trovati = new Set();
+function segreto(id, testo){
+  if(trovati.has(id)) return;
+  trovati.add(id); suona("segreto");
+  let t = document.querySelector("#segreto");
+  if(!t){ t = document.createElement("div"); t.id = "segreto"; t.setAttribute("role", "status"); document.body.append(t); }
+  t.innerHTML = `<b>Segreto trovato! (${trovati.size} di ${SEGRETI})</b><span>${testo}</span>`;
+  t.hidden = false; t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";
+  clearTimeout(segreto.timer); segreto.timer = setTimeout(() => { t.hidden = true; }, 6500);
+}
+let digitate = "";
+document.addEventListener("keydown", e => {
+  if(e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea") || e.key.length !== 1) return;
+  digitate = (digitate + e.key.toLowerCase()).slice(-12);
+  PAROLE_SEGRETE.forEach(([parola, azione]) => { if(digitate.endsWith(parola)) azione(); });
+});
+const fraseSegreti = () => trovati.size === SEGRETI ? "Hai scoperto anche tutti i segreti nascosti!" : `Segreti nascosti trovati: ${trovati.size} su ${SEGRETI}. Gioca di nuovo per scoprirli tutti!`;
+
+/* ===== parti comuni ===== */
+function testa(i, titolo){
+  const chiuso = i > 0 && !S.risolto[i-1];
+  return `<div class="e-head"><h2 id="t${i+1}"><span class="n">${S.risolto[i] ? "✓" : i+1}</span>${titolo}</h2>
+    ${!chiuso && !S.risolto[i] ? `<button class="btn piccolo" type="button" data-aiuto="${i}">${S.aiuto[i] ? "Nascondi aiuto" : "Aiutino"}</button>` : ""}</div>`;
+}
+const chiusoHtml = i => `<p class="nota">Risolvi prima l'enigma ${i} per aprire questo.</p>`;
+const premioHtml = (i, extra = "") => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Cifra n. ${i+1} trovata! ${INDIZI[i]} ${extra}Risposta: ${CODICE[i]}.</span></div>`;
+const aiutoHtml = i => S.aiuto[i] ? `<p class="aiuto">${AIUTI[i]}</p>` : "";
+function esito(i, testo, tipo){ const el = $(`#esito${i}`); if(el){ el.textContent = testo; el.className = "esito "+tipo; } }
+
+
+
+
+
+/* ===== enigma 1: la lavagna delle temperature ===== */
+function disegna1(){
+  const sez = $("#e1"), fatto = S.risolto[0];
+  sez.className = "enigma" + (fatto ? " risolto" : "");
+  const chip = i => `<button class="pezzo gradi" type="button" data-t="${i}" aria-label="${fmtC(SIT1[i].c)}"${fatto ? " disabled" : ""}>${fmtC(SIT1[i].c)}</button>`;
+  /* i cartellini dei gradi: ognuno ha il numero della situazione giusta, ma sono in ordine sparso */
+  const ordine = S.ordine1 || (S.ordine1 = mescola(SIT1.map((_, i) => i)));
+  const fuori = ordine.filter(i => !S.temp1.includes(i));
+  sez.innerHTML = testa(0, "La lavagna delle temperature") + `
+    <p class="consegna">Sulla lavagna del laboratorio il gelataio ha scritto sei situazioni, ma i cartellini dei gradi sono caduti a terra. <b>Rimetti ogni temperatura al suo posto</b>, poi rispondi alla domanda in kelvin.</p>
+    ${aiutoHtml(0)}
+    <div class="situazioni">${SIT1.map((s, i) => `<div class="situazione${S.sbagliate1.has(i) ? " sbagliata" : ""}${fatto ? " giusta" : ""}"><svg viewBox="0 0 52 52" aria-hidden="true">${s.d}</svg><b>${s.t}</b>
+      <div class="posto zona" data-zona="p-${i}" aria-label="Temperatura di: ${s.t}">${S.temp1[i] !== null ? chip(S.temp1[i]) : "metti qui i gradi"}</div>
+      ${fatto ? `<span class="k">${fmtC(s.c)} = ${s.c + 273} K</span>` : ""}</div>`).join("")}</div>
+    ${fatto ? premioHtml(0, `Per passare ai kelvin si aggiunge 273: le situazioni sopra i 300 K (cioè sopra i 27 °C) sono ${SOPRA300}. `) : `
+    <p class="etichetta">Cartellini caduti</p>
+    <div class="banco zona" data-zona="banco1">${fuori.length ? fuori.map(chip).join("") : '<span class="vuoto">Tutti i cartellini sono al loro posto.</span>'}</div>
+    <label class="riga-domanda${S.dom1 ? " sbagliata" : ""}">Quante situazioni superano i 300 K? <input type="text" inputmode="numeric" id="risp1" value="${S.risp1}"></label>
+    <div class="azioni"><button class="btn blu" type="button" id="controlla1">Controlla la lavagna</button><p class="esito" id="esito0"></p></div>`}`;
+  if(fatto) return;
+  sez.querySelectorAll(".pezzo").forEach(b => pezzo(b, posa1));
+  $("#risp1").addEventListener("input", e => { avvia(); S.risp1 = e.target.value; S.dom1 = false; });
+  $("#controlla1").addEventListener("click", controlla1);
+}
+function posa1(el, zona){
+  const i = +el.dataset.t, z = zona.dataset.zona, prima = S.temp1.indexOf(i);
+  if(z === "banco1"){ if(prima >= 0) S.temp1[prima] = null; }
+  else if(z.startsWith("p-")){
+    const p = +z.slice(2);
+    if(prima >= 0) S.temp1[prima] = S.temp1[p];   /* se il posto era occupato, i due cartellini si scambiano */
+    S.temp1[p] = i; S.sbagliate1.delete(p); if(prima >= 0) S.sbagliate1.delete(prima);
+  }
+  else return;
+  suona("posa");
+  disegna1();
+}
+function controlla1(){
+  const vuoti = S.temp1.filter(v => v === null).length;
+  if(vuoti){ esito(0, `Mancano ancora ${vuoti} ${vuoti === 1 ? "cartellino" : "cartellini"} da mettere.`, "no"); suona("no"); return; }
+  if(!String(S.risp1).trim()){ esito(0, "Rispondi anche alla domanda sui kelvin.", "no"); suona("no"); return; }
+  /* conta solo il valore: se due situazioni hanno la stessa temperatura va bene comunque */
+  S.sbagliate1 = new Set(SIT1.map((s, i) => SIT1[S.temp1[i]].c === s.c ? -1 : i).filter(i => i >= 0));
+  S.dom1 = +String(S.risp1).trim() !== SOPRA300;
+  if(S.sbagliate1.size || S.dom1){
+    disegna1();
+    const msg = S.sbagliate1.size ? (S.sbagliate1.size === 1 ? "1 temperatura è al posto sbagliato: è colorata di rosso." : `${S.sbagliate1.size} temperature sono al posto sbagliato: sono colorate di rosso.`) : "";
+    esito(0, (msg + (S.dom1 ? " Il numero dei kelvin non torna: trasforma ogni temperatura con K = °C + 273 e conta quelle sopra 300." : "")).trim(), "no"); suona("no"); return;
+  }
+  risolvi(0);
+}
+
+/* ===== enigma 2: come viaggia il calore ===== */
+const SVG_VIA = {
+  conduzione:'<svg viewBox="0 0 150 54" aria-hidden="true"><path d="M8 38h86" stroke="#AEB4BE" stroke-width="8" stroke-linecap="round"/><ellipse cx="112" cy="38" rx="20" ry="9" fill="#AEB4BE" stroke="#1E2A44" stroke-width="2"/><path d="M8 38h86" stroke="#1E2A44" stroke-width="1"/><path d="M96 30c-4-6 4-8 0-14M110 26c-4-6 4-8 0-14M124 30c-4-6 4-8 0-14" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-linecap="round"/><path d="M80 20H30" stroke="#E5484D" stroke-width="3"/><path d="M24 20l9-6v12z" fill="#E5484D"/></svg>',
+  convezione:'<svg viewBox="0 0 150 54" aria-hidden="true"><path d="M30 6v42h90V6" fill="none" stroke="#1E2A44" stroke-width="2.5"/><path d="M32 18h86v28H32z" fill="#8EC5F0" opacity=".6"/><path d="M60 42V26q0-6 8-6h12" fill="none" stroke="#E5484D" stroke-width="3"/><path d="M86 20l-8-5v10z" fill="#E5484D"/><path d="M96 24v12q0 6-8 6H76" fill="none" stroke="#2F6FDE" stroke-width="3"/><path d="M70 42l8-5v10z" fill="#2F6FDE"/></svg>',
+  irraggiamento:'<svg viewBox="0 0 150 54" aria-hidden="true"><circle cx="26" cy="27" r="13" fill="#FFD43B" stroke="#1E2A44" stroke-width="2"/><path d="M48 16l30 0M48 27h44M48 38l30 0" stroke="#F59F00" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><path d="M110 40l8-24 8 24z" fill="#FFB8C6" stroke="#1E2A44" stroke-width="2"/><circle cx="118" cy="14" r="8" fill="#F2C29B" stroke="#1E2A44" stroke-width="2"/></svg>'
+};
+const SVG_CONO = '<svg viewBox="0 0 46 72" aria-hidden="true"><path d="M10 30l13 38 13-38z" fill="#E0A065" stroke="#1E2A44" stroke-width="2" stroke-linejoin="round"/><path d="M14 36l14 8M18 46l10 6M30 34l-14 12" stroke="#B5651D" stroke-width="1.5"/><g class="pallina"><circle cx="23" cy="20" r="14" fill="#FFB8C6" stroke="#1E2A44" stroke-width="2"/><circle cx="18" cy="15" r="3" fill="#fff" opacity=".7"/></g><path class="goccia" d="M12 32q-2 8 1 10q3-2 1-10z" fill="#FFB8C6" stroke="#1E2A44" stroke-width="1"/><path class="goccia" d="M33 34q-2 6 1 8q3-2 1-8z" fill="#FFB8C6" stroke="#1E2A44" stroke-width="1"/></svg>';
+function svgGara(){
+  /* tre cucchiaini nel bicchiere di acqua calda, con una perlina attaccata col burro in cima */
+  const c = [["metallo", "#AEB4BE", 80], ["legno", "#C9935A", 180], ["plastica", "#7FB0FF", 280]];
+  return `<svg viewBox="0 0 360 200" role="img" aria-label="La gara dei cucchiaini: metallo, legno e plastica in un bicchiere di acqua calda; cade per prima la perlina del cucchiaino di metallo">
+    <path d="M40 110h280l-14 76H54z" fill="#8EC5F0" opacity=".55"/><path d="M36 96l18 94h252l18-94" fill="none" stroke="#1E2A44" stroke-width="3"/>
+    ${c.map(([n, col, x]) => `<path d="M${x} 168V40" stroke="${col}" stroke-width="10" stroke-linecap="round"/><path d="M${x} 168V40" stroke="#1E2A44" stroke-width="1.2"/>
+      <circle class="perlina${n === "metallo" ? " cade" : ""}" cx="${x}" cy="34" r="9" fill="#FFD43B" stroke="#1E2A44" stroke-width="2"/>
+      <text x="${x}" y="16" text-anchor="middle" font-size="15" font-weight="800" font-family="Nunito, sans-serif" fill="#1E2A44">${n}</text>`).join("")}
+    ${[110, 160, 210, 260].map(x => `<path d="M${x} 104c-4-6 4-8 0-14" fill="none" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/>`).join("")}
+  </svg>`;
+}
+function disegna2(){
+  const sez = $("#e2"), chiuso = !S.risolto[0], fatto = S.risolto[1];
+  sez.className = "enigma" + (chiuso ? " chiuso" : fatto ? " risolto" : "");
+  if(chiuso){ sez.innerHTML = testa(1, "Il banco del gelataio") + chiusoHtml(1); return; }
+  const card = i => `<button class="pezzo fenomeno${S.sbagliati2.has(i) ? " sbagliato" : ""}" type="button" data-f="${i}" aria-label="${FEN2[i].t}"${fatto ? " disabled" : ""}>${FEN2[i].t}</button>`;
+  const fuori = FEN2.map((_, i) => i).filter(i => S.via2[i] === null);
+  const nomeStella = VIE.find(v => v.k === STELLA2).nome;
+  sez.innerHTML = testa(1, "Il banco del gelataio") + `
+    <div style="display:flex;gap:12px;align-items:center;justify-content:space-between"><p class="consegna">Nel quaderno del gelataio ci sono sei cose successe oggi in gelateria: in tutte il calore passa da un corpo a un altro. <b>Metti ogni fenomeno nella via del calore giusta.</b> La via con la stella ★ nasconde la cifra.</p>
+      <button class="cono${S.toccoCono >= 3 ? " sciolto" : ""}" type="button" id="cono" aria-label="Il cono gelato sul banco">${SVG_CONO}</button></div>
+    ${aiutoHtml(1)}
+    <div class="vie3">${VIE.map(v => `<div class="via zona${v.k === STELLA2 ? " stella" : ""}" data-zona="v-${v.k}" aria-label="${v.nome}${v.k === STELLA2 ? ", la via con la stella" : ""}"><h3>${v.k === STELLA2 ? "★ " : ""}${v.nome}</h3>${SVG_VIA[v.k]}<small>${v.descr}</small><div class="dentro">${FEN2.map((_, i) => i).filter(i => S.via2[i] === v.k).map(card).join("")}</div></div>`).join("")}</div>
+    ${fatto ? `<div class="cucchiaini${S.gara ? " via-gara" : ""}" id="gara">${svgGara()}<p>La gara dei cucchiaini: la perlina del metallo cade per prima, perché il metallo è un buon <b>conduttore</b>; legno e plastica sono <b>isolanti</b>.</p></div>` + premioHtml(1, `Nella via con la stella, ${nomeStella.toLowerCase()}, ci sono ${CONTA2} ${CONTA2 === 1 ? "fenomeno" : "fenomeni"}. `) : `
+    <p class="etichetta">Fenomeni da sistemare</p>
+    <div class="banco zona" data-zona="banco2">${fuori.length ? fuori.map(card).join("") : '<span class="vuoto">Tutto sistemato? Ora controlla!</span>'}</div>
+    <div class="azioni"><button class="btn blu" type="button" id="controlla2">Controlla il quaderno</button><p class="esito" id="esito1"></p></div>`}`;
+  if(fatto){ if(!S.gara){ S.gara = true; requestAnimationFrame(() => requestAnimationFrame(() => { $("#gara")?.classList.add("via-gara"); setTimeout(() => suona("cade"), 700); })); } return; }
+  sez.querySelectorAll(".pezzo").forEach(b => pezzo(b, posa2));
+  $("#controlla2").addEventListener("click", controlla2);
+}
+function posa2(el, zona){
+  const i = +el.dataset.f, z = zona.dataset.zona;
+  if(z === "banco2") S.via2[i] = null;
+  else if(z.startsWith("v-")) S.via2[i] = z.slice(2);
+  else return;
+  S.sbagliati2.delete(i); suona("posa");
+  disegna2();
+}
+function controlla2(){
+  const fuori = S.via2.filter(v => v === null).length;
+  if(fuori){ esito(1, `Mancano ancora ${fuori} ${fuori === 1 ? "fenomeno" : "fenomeni"} da sistemare.`, "no"); suona("no"); return; }
+  S.sbagliati2 = new Set(FEN2.map((f, i) => S.via2[i] === f.v ? -1 : i).filter(i => i >= 0));
+  if(S.sbagliati2.size){
+    disegna2();
+    esito(1, S.sbagliati2.size === 1 ? "1 fenomeno è nella via sbagliata: è colorato di rosso." : `${S.sbagliati2.size} fenomeni sono nella via sbagliata: sono colorati di rosso.`, "no"); suona("no"); return;
+  }
+  risolvi(1);
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("#cono"); if(!c) return;
+  suona("bip");
+  if(++S.toccoCono >= 3){ c.classList.add("sciolto"); segreto("cono", "Il gelato si è sciolto! È la fusione: il gelato prende calore dall'aria calda e passa da solido a liquido."); }
+});
+
+/* ===== enigma 3: il ghiaccio sul fornello ===== */
+function svgPentola(){
+  const m = S.minuto, t = tempAl(m);
+  const ghiaccio = m <= PRIMA3 ? 1 : m <= FINE3 ? 1 - (m - PRIMA3) / (FERMA3 + 1) : 0;   /* quanta parte di ghiaccio resta */
+  const bolle = t >= 100;
+  const cubi = [[62, 120], [92, 128], [120, 118], [76, 100], [106, 104]].slice(0, Math.ceil(ghiaccio * 5));
+  const lato = 14 + 10 * ghiaccio;
+  const acqua = m > PRIMA3 ? Math.min(1, (m - PRIMA3) / (FERMA3 + 1)) : 0;
+  const tLiq = Math.max(-20, Math.min(100, t)), hLiq = 18 + (tLiq + 20) * 1.1;
+  return `<svg viewBox="0 0 190 210" role="img" aria-label="Pentolino sul fornello al minuto ${m}: il termometro segna ${fmtC(t)}">
+    <path d="M30 80h110v70a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10z" fill="#D5DCE6" stroke="#1E2A44" stroke-width="3"/>
+    <path d="M18 84h12M140 84h12" stroke="#1E2A44" stroke-width="4" stroke-linecap="round"/>
+    ${acqua > 0 ? `<path d="M33 ${156 - 50 * acqua}h104v-2V150a6 6 0 0 1-6 6H39a6 6 0 0 1-6-6z" fill="#8EC5F0" opacity=".85"/>` : ""}
+    ${cubi.map(([x, y]) => `<rect x="${x - lato / 2}" y="${y + 24 - lato}" width="${lato}" height="${lato}" rx="3" fill="#E3F4FF" stroke="#1E2A44" stroke-width="1.8"/>`).join("")}
+    ${bolle ? [52, 78, 104, 126].map((x, i) => `<circle class="bolla" cx="${x}" cy="128" r="4" fill="none" stroke="#FFFFFF" stroke-width="2" style="animation-delay:${-i * .3}s"/>`).join("") + [60, 90, 120].map(x => `<path d="M${x} 70c-6-8 6-12 0-22" fill="none" stroke="#AEB9CA" stroke-width="3" stroke-linecap="round"/>`).join("") : ""}
+    <rect x="22" y="164" width="126" height="10" rx="3" fill="#2A2F3A"/>
+    ${S.minuto > 0 || S.acceso ? [52, 72, 92, 112].map(x => `<path class="fiamma" d="M${x} 186c-6-6-2-14 0-18 2 4 6 12 0 18z" fill="#2F6FDE" stroke="#1E2A44" stroke-width="1"/>`).join("") : ""}
+    <rect x="160" y="30" width="16" height="130" rx="8" fill="#FFFFFF" stroke="#1E2A44" stroke-width="2"/>
+    <rect x="165" y="${150 - hLiq}" width="6" height="${hLiq + 6}" fill="#E5484D"/><circle cx="168" cy="162" r="11" fill="#E5484D" stroke="#1E2A44" stroke-width="2"/>
+    <rect x="118" y="4" width="70" height="28" rx="8" fill="#16241A" stroke="#1E2A44" stroke-width="2"/>
+    <text x="153" y="23" text-anchor="middle" font-size="16" font-weight="800" font-family="Courier New, monospace" fill="#7CFFA0">${fmtC(t)}</text>
+  </svg>`;
+}
+function svgGrafico3(){
+  const W = 460, H = 250, x0 = 66, y0 = 200, mx = Math.max(10, S.minuto), dx = (W - x0 - 16) / mx, dy = 160 / 120;
+  const Y = t => y0 - (t + 20) * dy, X = m => x0 + m * dx;
+  const punti = Array.from({length:S.minuto + 1}, (_, m) => [X(m), Y(tempAl(m))]);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico tempo e temperatura dei primi ${S.minuto} minuti">
+    <path d="M${x0} 18V${y0}H${W - 8}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+    ${[-20, 0, 20, 40, 60, 80, 100].map(t => `<path d="M${x0 - 4} ${Y(t)}H${W - 8}" stroke="var(--line)" stroke-width="1"/><text x="${x0 - 8}" y="${Y(t) + 7}" text-anchor="end" font-size="20" font-weight="700" font-family="Nunito, sans-serif" fill="var(--ink)">${t}</text>`).join("")}
+    ${Array.from({length:mx + 1}, (_, m) => m).filter(m => mx <= 10 || m % 2 === 0).map(m => `<text x="${X(m)}" y="${y0 + 26}" text-anchor="middle" font-size="20" font-weight="700" font-family="Nunito, sans-serif" fill="var(--ink)">${m}</text>`).join("")}
+    <text x="${W - 10}" y="${y0 - 10}" text-anchor="end" font-size="18" font-weight="800" font-family="Nunito, sans-serif" fill="var(--ink-soft)">minuti</text>
+    <text x="${x0 + 8}" y="20" font-size="18" font-weight="800" font-family="Nunito, sans-serif" fill="var(--ink-soft)">°C</text>
+    ${punti.length > 1 ? `<path d="M${punti.map(p => p.join(" ")).join("L")}" fill="none" stroke="var(--accent)" stroke-width="3.5"/>` : ""}
+    ${punti.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--giallo)" stroke="var(--ink)" stroke-width="2"/>`).join("")}
+  </svg>`;
+}
+function disegna3(){
+  const sez = $("#e3"), chiuso = !S.risolto[1], fatto = S.risolto[2];
+  sez.className = "enigma" + (chiuso ? " chiuso" : fatto ? " risolto" : "");
+  if(chiuso){ sez.innerHTML = testa(2, "Il ghiaccio sul fornello") + chiusoHtml(2); return; }
+  const minuti = Array.from({length:S.minuto + 1}, (_, m) => m);
+  sez.innerHTML = testa(2, "Il ghiaccio sul fornello") + `
+    <p class="consegna">Il gelataio deve sciogliere il ghiaccio della vasca. Accendi il fornello e <b>ogni minuto leggi il termometro</b>: guarda bene che cosa succede alla temperatura mentre il ghiaccio fonde.</p>
+    ${aiutoHtml(2)}
+    <div class="esperimento">
+      <div class="pentola" id="pentola">${svgPentola()}</div>
+      <div class="comandi-esp">
+        <span>Minuto: <b>${S.minuto}</b> · Temperatura: <b>${fmtC(tempAl(S.minuto))}</b></span>
+        <div class="azioni"><button class="btn piccolo" type="button" id="minuto"${S.minuto >= MAXMIN3 ? " disabled" : ""}>+1 minuto</button><button class="btn piccolo" type="button" id="ricomincia3">Ricomincia con ghiaccio nuovo</button></div>
+        <div class="tabella-t"><table><tr><th scope="row">min</th>${minuti.map(m => `<td>${m}</td>`).join("")}</tr><tr><th scope="row">°C</th>${minuti.map(m => `<td>${tempAl(m) < 0 ? "−" + -tempAl(m) : tempAl(m)}</td>`).join("")}</tr></table></div>
+        <div class="grafico-t">${svgGrafico3()}</div>
+      </div>
+    </div>
+    ${fatto ? premioHtml(2, `La temperatura resta ferma a 0 °C dal minuto ${PRIMA3} al minuto ${FINE3}: è la sosta termica, il calore serve a far fondere il ghiaccio. `) : `
+    <div class="riga-domanda${S.dom3.has("tempo") ? " sbagliata" : ""}">La temperatura resta ferma a 0 °C dal minuto <input type="text" inputmode="numeric" id="dal3" value="${S.dal3}" aria-label="dal minuto"> al minuto <input type="text" inputmode="numeric" id="al3" value="${S.al3}" aria-label="al minuto"></div>
+    <div class="riga-domanda${S.dom3.has("cosa") ? " sbagliata" : ""}">In quei minuti il ghiaccio… ${["fonde", "bolle", "si solidifica"].map(o => `<button class="opz" type="button" data-c3="${o}" aria-pressed="${S.cosa3 === o}">${o}</button>`).join("")}</div>
+    <div class="riga-domanda${S.dom3.has("nome") ? " sbagliata" : ""}">Questo fenomeno si chiama ${["dilatazione", "sosta termica", "convezione"].map(o => `<button class="opz" type="button" data-n3="${o}" aria-pressed="${S.nome3 === o}">${o}</button>`).join("")}</div>
+    <div class="azioni"><button class="btn blu" type="button" id="controlla3">Controlla l'esperimento</button><p class="esito" id="esito2"></p></div>`}`;
+  $("#minuto").addEventListener("click", () => {
+    avvia(); if(S.minuto >= MAXMIN3) return;
+    S.minuto++; const t = tempAl(S.minuto);
+    suona(t === 0 && S.minuto > PRIMA3 ? "goccia" : t >= 100 ? "bolle" : "bip");
+    disegna3();
+    if(S.minuto >= BOLLE3 + 1) segreto("bolle", "L'acqua bolle a 100 °C e la temperatura si ferma di nuovo: è un'altra sosta termica! Il calore ora serve a trasformare l'acqua in vapore.");
+  });
+  $("#ricomincia3").addEventListener("click", () => { S.minuto = 0; suona("versa"); disegna3(); });
+  if(fatto) return;   /* a enigma risolto l'esperimento resta: si può scaldare fino a far bollire l'acqua */
+  $("#dal3").addEventListener("input", e => { avvia(); S.dal3 = e.target.value; });
+  $("#al3").addEventListener("input", e => { avvia(); S.al3 = e.target.value; });
+  sez.querySelectorAll("[data-c3]").forEach(b => b.addEventListener("click", () => { S.cosa3 = b.dataset.c3; S.dom3.delete("cosa"); suona("bip"); b.parentElement.querySelectorAll(".opz").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+  sez.querySelectorAll("[data-n3]").forEach(b => b.addEventListener("click", () => { S.nome3 = b.dataset.n3; S.dom3.delete("nome"); suona("bip"); b.parentElement.querySelectorAll(".opz").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+  $("#controlla3").addEventListener("click", controlla3);
+}
+function controlla3(){
+  if(S.minuto <= FINE3){ esito(2, "Continua l'esperimento: premi «+1 minuto» finché la temperatura ricomincia a salire.", "no"); suona("no"); return; }
+  if(!String(S.dal3).trim() || !String(S.al3).trim() || !S.cosa3 || !S.nome3){ esito(2, "Rispondi a tutte e tre le domande.", "no"); suona("no"); return; }
+  S.dom3 = new Set();
+  if(+String(S.dal3).trim() !== PRIMA3 || +String(S.al3).trim() !== FINE3) S.dom3.add("tempo");
+  if(S.cosa3 !== "fonde") S.dom3.add("cosa");
+  if(S.nome3 !== "sosta termica") S.dom3.add("nome");
+  if(S.dom3.size){
+    disegna3();
+    esito(2, ((S.dom3.has("tempo") ? "I minuti non tornano: nella tabella cerca il primo e l'ultimo minuto con 0 °C. " : "") + (S.dom3.has("cosa") || S.dom3.has("nome") ? "Controlla le risposte colorate di rosso." : "")).trim(), "no"); suona("no"); return;
+  }
+  risolvi(2);
+}
+
+/* ===== il lucchetto ===== */
+function disegna4(){
+  const sez = $("#e4"), pronto = S.risolto.every(Boolean);
+  if(S.libero){
+    sez.innerHTML = `<div class="libero"><b>Complimenti, hai superato tutte le prove!</b><p>La porta del laboratorio è aperta e il gelato è salvo: ce l'hai fatta in ${mmss(S.fine - S.inizio)}.</p><p>${GUIDATA ? "Hai riconosciuto il caldo e il freddo, come passa il calore e come il ghiaccio diventa acqua!" : `Hai ripassato la temperatura e i kelvin, le tre vie del calore (conduzione, convezione e irraggiamento), conduttori e isolanti e la sosta termica.`}</p><p>${fraseSegreti()}</p>${OggettoSegreto.bottone("calore")}<button class="btn blu" type="button" id="ricomincia">Gioca di nuovo</button></div>`;
+    $("#ricomincia").addEventListener("click", () => location.reload());
+    $("#os-cade").addEventListener("click", () => OggettoSegreto.apri("calore"));
+    return;
+  }
+  sez.innerHTML = `<div class="uscita"><div class="luce"></div><div class="porta${pronto ? "" : " chiuso"}">
+    <h2 id="t4">La porta del laboratorio</h2>
+    <div class="lucchetto" role="group" aria-label="Lucchetto a 3 cifre"><svg class="arco" viewBox="0 0 84 50" aria-hidden="true"><path d="M13 50V32a29 29 0 0158 0v18" fill="none" stroke="var(--ink)" stroke-width="14"/><path d="M13 50V32a29 29 0 0158 0v18" fill="none" stroke="var(--metallo)" stroke-width="8"/></svg>${S.rotelle.map((v,i) => `<div class="rotella">
+      <button type="button" data-r="${i}" data-d="1" aria-label="Cifra ${i+1} più uno"${pronto ? "" : " disabled"}>▲</button>
+      <output aria-label="Cifra ${i+1}">${v}</output>
+      <button type="button" data-r="${i}" data-d="-1" aria-label="Cifra ${i+1} meno uno"${pronto ? "" : " disabled"}>▼</button></div>`).join("")}</div>
+    ${GUIDATA && pronto ? `<div class="g-riga" style="justify-content:center"><p class="g-cifre">I tuoi numeri: ${CODICE.join(" · ")}</p>${Guidata.bottoneVoce("I tuoi numeri sono " + CODICE.join(", ") + ". Mettili nel lucchetto con le frecce e premi Apri la porta.")}</div>` : ""}
+    ${pronto ? `<button class="btn" type="button" id="apri">Apri la porta</button>` : `<p class="esito">Trova prima tutte e 3 le cifre.</p>`}
+    <p class="esito" id="esito3"></p></div></div>`;
+  sez.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.r; S.rotelle[i] = (S.rotelle[i] + +b.dataset.d + 10) % 10;
+    b.parentElement.querySelector("output").textContent = S.rotelle[i];
+  }));
+  $("#apri")?.addEventListener("click", () => {
+    if(S.rotelle.every((v,i) => v === CODICE[i])){ apriPorta(); }
+    else { if(GUIDATA){ suona("no"); esito(3, "Non si apre ancora: controlla i tre numeri, uno alla volta.", "no"); Guidata.parlaAuto("Non si apre ancora. Controlla i tre numeri, uno alla volta."); return; } suona("no"); const l = $(".lucchetto"); l.classList.remove("scuoti"); void l.offsetWidth; l.classList.add("scuoti"); esito(3, "Il lucchetto non si apre: controlla le cifre e il loro ordine.", "no"); }
+  });
+}
+/* sequenza finale: rotelle, lucchetto, porta che si apre, poi i complimenti */
+function apriPorta(){
+  const sez = $("#e4"), uscita = sez.querySelector(".uscita");
+  S.fine = Date.now();
+  sez.querySelectorAll("button").forEach(b => { b.disabled = true; });
+  sez.scrollIntoView({behavior:"smooth", block:"center"});
+  const fine = () => {
+    S.libero = true; disegna4();
+    sez.querySelector(".libero")?.classList.add("appare");
+    coriandoli(); suona("porta"); annuncia("Complimenti, hai superato tutte le prove!");
+  };
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ fine(); return; }
+  const rotelle = sez.querySelectorAll(".rotella output");
+  rotelle.forEach((o, i) => setTimeout(() => { o.classList.add("giusta"); suona("clic"); }, 300 * i));
+  const t = 300 * rotelle.length;
+  setTimeout(() => { sez.querySelector(".lucchetto").classList.add("aperto"); suona("sblocco"); }, t + 200);
+  setTimeout(() => { uscita.classList.add("aperta"); suona("cigolio"); }, t + 900);
+  setTimeout(fine, t + 2400);
+}
+
+function disegnaIndizi(){
+  $("#indizi").innerHTML = CODICE.map((c,i) => `<span class="cifra-mini${S.risolto[i] ? "" : " vuota"}" title="${INDIZI[i]}">${S.risolto[i] ? c : "?"}</span>`).join("");
+}
+function risolvi(i){
+  S.risolto[i] = true; suona("si");
+  annuncia(`Enigma ${i+1} risolto! La cifra numero ${i+1} è ${CODICE[i]}.`);
+  tutto();
+  const prossimo = document.querySelector(i < 2 ? `#e${i+2}` : "#e4");
+  setTimeout(() => prossimo.scrollIntoView({behavior:"smooth", block:"start"}), i === 0 ? 2200 : i === 1 ? 3800 : 2800);
+}
+function tutto(){ disegnaIndizi(); if(GUIDATA){ disegna1g(); disegna2g(); disegna3g(); } else { disegna1(); disegna2(); disegna3(); } disegna4(); }
+
+/* ===== i tre giochi della modalità guidata ===== */
+const FONT_G = 'font-family="Lexend, Nunito, sans-serif" font-weight="800"';
+const INK_G = "#1E2A44", FONDO_G = "#EEF5FB";
+const premioG = i => `<div class="premio"><span class="cifra-mini">${CODICE[i]}</span><span>Hai trovato il numero ${i+1}: è <b>${CODICE[i]}</b>!</span>${Guidata.bottoneVoce("Hai trovato il numero " + (i+1) + ". È " + CODICE[i] + "!")}</div>`;
+const testoG = (x, y, testo, size = 17, fill = INK_G) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${FONT_G} font-size="${size}" fill="${fill}" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">${testo}</text>`;
+const quadroG = (h, etichetta, dentro) => `<svg viewBox="0 0 300 ${h}" role="img" aria-label="${etichetta}"><rect x="2" y="2" width="296" height="${h - 4}" rx="14" fill="${FONDO_G}" stroke="${INK_G}" stroke-width="2"/>${dentro}</svg>`;
+function iconaG(n, cx, cy){
+  const s = `stroke="${INK_G}" stroke-width="2" stroke-linejoin="round"`;
+  switch(n){
+    case "GELATO": return `<path d="M${cx - 10} ${cy}l10 18 10-18z" fill="#E0A065" ${s}/><circle cx="${cx}" cy="${cy - 6}" r="11" fill="#FFB8C6" ${s}/>`;
+    case "GHIACCIO": return `<rect x="${cx - 13}" y="${cy - 13}" width="26" height="26" rx="4" fill="#E3F4FF" ${s}/><path d="M${cx - 7} ${cy - 7}h7" stroke="#fff" stroke-width="3"/>`;
+    case "NEVE": return `<g stroke="#5BB8F0" stroke-width="3" stroke-linecap="round"><path d="M${cx} ${cy - 15}v30M${cx - 13} ${cy - 8}l26 16M${cx + 13} ${cy - 8}l-26 16"/></g>`;
+    case "GRANITA": return `<path d="M${cx - 12} ${cy - 6}h24l-4 24h-16z" fill="#FFFFFF" ${s}/><path d="M${cx - 13} ${cy - 6}a13 11 0 0 1 26 0z" fill="#FF8FA3" ${s}/><path d="M${cx + 4} ${cy - 10}l8-10" stroke="#E5534B" stroke-width="3" stroke-linecap="round"/>`;
+    case "FREEZER": return `<rect x="${cx - 12}" y="${cy - 17}" width="24" height="34" rx="3" fill="#E3F4FF" ${s}/><path d="M${cx - 12} ${cy - 5}h24" ${s}/><path d="M${cx + 7} ${cy - 13}v4M${cx + 7} ${cy}v8" stroke="${INK_G}" stroke-width="2.5"/>`;
+    case "TÈ": return `<path d="M${cx - 13} ${cy - 4}h22v10a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="#E8A15C" ${s}/><path d="M${cx - 6} ${cy - 8}c-3-4 3-6 0-10M${cx + 3} ${cy - 8}c-3-4 3-6 0-10" fill="none" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/>`;
+    case "FORNO": return `<rect x="${cx - 16}" y="${cy - 14}" width="32" height="28" rx="4" fill="#AEB4BE" ${s}/><rect x="${cx - 11}" y="${cy - 6}" width="22" height="14" rx="2" fill="#FF8A3D" ${s}/>`;
+    case "SOLE": return `<circle cx="${cx}" cy="${cy}" r="10" fill="#FFD43B" ${s}/><path d="M${cx} ${cy - 18}v4M${cx} ${cy + 14}v4M${cx - 18} ${cy}h4M${cx + 14} ${cy}h4" stroke="#F59F00" stroke-width="3" stroke-linecap="round"/>`;
+    case "FUOCO": return `<path d="M${cx} ${cy - 17}c10 10 13 18 8 26a10 10 0 0 1-17 0c-3-6 0-10 3-13 0 5 3 6 4 3 1-5-2-10 2-16z" fill="#FF8A3D" ${s}/>`;
+    default: return `<path d="M${cx - 16} ${cy + 12}l16-28 16 28z" fill="#F2C744" ${s}/><circle cx="${cx - 4}" cy="${cy + 4}" r="3" fill="#E5534B"/><circle cx="${cx + 5}" cy="${cy}" r="3" fill="#E5534B"/>`;   /* PIZZA */
+  }
+}
+/* le 8 cose della gelateria, due file da 4 */
+function figCoseG(){
+  return quadroG(184, "Otto cose della gelateria, calde e fredde", G.cose.map((c, i) => {
+    const x = 14 + (i % 4) * 69, y = 12 + Math.floor(i / 4) * 84;
+    return `<rect x="${x}" y="${y}" width="64" height="78" rx="10" fill="#FFFDF5" stroke="${INK_G}" stroke-width="2"/>${iconaG(c.n, x + 32, y + 28)}${c.n.length > 6 ? testoG(x + 32, y + 64, c.n, 12).replace("<text ", '<text textLength="56" lengthAdjust="spacingAndGlyphs" ') : testoG(x + 32, y + 64, c.n, 13)}`;
+  }).join(""));
+}
+function figCucchiaiG(){
+  return quadroG(190, `Otto cucchiai: ${G.metallo} di metallo grigi e ${8 - G.metallo} di legno marroni`,
+    `<rect x="40" y="12" width="20" height="14" rx="4" fill="#AEB4BE" stroke="${INK_G}" stroke-width="1.5"/>${testoG(100, 19, "METALLO", 13)}<rect x="168" y="12" width="20" height="14" rx="4" fill="#C9935A" stroke="${INK_G}" stroke-width="1.5"/>${testoG(222, 19, "LEGNO", 13)}`
+    + G.cucchiai.map((m, i) => { const x = 28 + i * 35, col = m ? "#AEB4BE" : "#C9935A";
+      return `<path d="M${x} 176V86" stroke="${INK_G}" stroke-width="9" stroke-linecap="round"/><path d="M${x} 176V86" stroke="${col}" stroke-width="6" stroke-linecap="round"/><ellipse cx="${x}" cy="66" rx="12" ry="20" fill="${col}" stroke="${INK_G}" stroke-width="2"/>`; }).join(""));
+}
+function figGelatiG(){
+  return quadroG(170, `Otto gelati al sole: ${G.sciolti} sciolti`,
+    `<circle cx="270" cy="30" r="14" fill="#FFD43B" stroke="${INK_G}" stroke-width="2"/>`
+    + G.gelati.map((s, i) => { const x = 26 + i * 33, y = 96;
+      return `<path d="M${x - 10} ${y}l10 30 10-30z" fill="#E0A065" stroke="${INK_G}" stroke-width="2" stroke-linejoin="round"/>`
+        + (s ? `<ellipse cx="${x}" cy="${y + 34}" rx="15" ry="5" fill="#FFB8C6" stroke="${INK_G}" stroke-width="1.5"/><path d="M${x - 13} ${y}q13-8 26 0z" fill="#FFB8C6" stroke="${INK_G}" stroke-width="2"/><path d="M${x - 9} ${y + 1}q-2 12 2 16q3-5 0-16zM${x + 7} ${y + 1}q-1 8 2 10q2-4 0-10z" fill="#FFB8C6" stroke="${INK_G}" stroke-width="1.2"/>`
+             : `<circle cx="${x}" cy="${y - 10}" r="13" fill="#FFB8C6" stroke="${INK_G}" stroke-width="2"/><circle cx="${x - 4}" cy="${y - 15}" r="3" fill="#fff" opacity=".7"/>`); }).join(""));
+}
+function disegna1g(){
+  if(!S.g[0].passi){
+    const s1 = Guidata.scelte("TERMOMETRO", "RIGHELLO"), s2 = Guidata.scelte("FREDDO", "CALDO"), s3 = Guidata.scelte("CALDO", "FREDDO"), s4 = Guidata.vicini(G.freddi);
+    S.g[0].passi = [
+      {testo:"Per sapere se una cosa è calda o fredda uso il…", ...s1, aiuto:"Il termometro misura la temperatura."},
+      {testo:"Il gelato è…", ...s2, aiuto:"Il gelato sta nel freezer: è freddo."},
+      {testo:"Il forno della pizza è…", ...s3, aiuto:"Nel forno il fuoco scalda: è caldo."},
+      {testo:"Nella gelateria ci sono 8 cose. Quante sono FREDDE?", figura:figCoseG(), ...s4, aiuto:"Conta il gelato, il ghiaccio, la neve, la granita e il freezer, se ci sono."}
+    ];
+  }
+  Guidata.passi({sez:$("#e1"), num:1, titolo:"Caldo e freddo", intro:"In gelateria ci sono cose calde e cose fredde. Guarda e rispondi.",
+    passi:S.g[0].passi, stato:S.g[0], fatto:S.risolto[0], figuraFinale:`<div class="g-figura">${figCoseG()}</div>`, premio:premioG(0), quandoFinito:() => risolvi(0)});
+}
+function disegna2g(){
+  if(!S.g[1].passi){
+    const s1 = Guidata.scelte("FREDDA", "BAGNATA"), s2 = Guidata.scelte("METALLO", "LEGNO"), s3 = Guidata.scelte("NERA", "BIANCA"), s4 = Guidata.vicini(G.metallo);
+    S.g[1].passi = [
+      {testo:"Il calore passa dalla cosa calda alla cosa…", ...s1, aiuto:"Il tè caldo scalda le mani fredde: il calore va dal caldo al freddo."},
+      {testo:"Nel tè caldo, quale cucchiaio scotta?", ...s2, aiuto:"Il metallo si scalda in fretta e scotta. Il legno no."},
+      {testo:"Al sole scotta di più la maglietta…", ...s3, aiuto:"Il nero prende più calore dal sole."},
+      {testo:"Quanti cucchiai sono di METALLO (grigi)?", figura:figCucchiaiG(), ...s4, aiuto:"Conta i cucchiai grigi, con il dito."}
+    ];
+  }
+  Guidata.passi({sez:$("#e2"), num:2, titolo:"Il calore passa", intro:"Il gelataio prepara la cioccolata calda. Guarda e rispondi.",
+    passi:S.g[1].passi, stato:S.g[1], fatto:S.risolto[1], chiuso:!S.risolto[0], figuraFinale:`<div class="g-figura">${figCucchiaiG()}</div>`, premio:premioG(1), quandoFinito:() => risolvi(1)});
+}
+function disegna3g(){
+  if(!S.g[2].passi){
+    const s1 = Guidata.scelte("ACQUA", "VAPORE"), s2 = Guidata.scelte("VAPORE", "GHIACCIO"), s3 = Guidata.scelte("ACQUA", "GHIACCIO"), s4 = Guidata.vicini(G.sciolti);
+    S.g[2].passi = [
+      {testo:"Se scaldo il ghiaccio, diventa…", ...s1, aiuto:"Il ghiaccio al caldo fonde: diventa acqua."},
+      {testo:"L'acqua che bolle diventa…", ...s2, aiuto:"Quando l'acqua bolle esce il vapore."},
+      {testo:"Il vapore sul vetro freddo torna…", ...s3, aiuto:"Lo specchio del bagno si bagna: il vapore torna acqua."},
+      {testo:"Al sole alcuni gelati si sono sciolti. Quanti gelati sono SCIOLTI?", figura:figGelatiG(), ...s4, aiuto:"Conta i gelati con la macchia sotto, con il dito."}
+    ];
+  }
+  Guidata.passi({sez:$("#e3"), num:3, titolo:"Ghiaccio e acqua", intro:"Fa caldo e il sole scalda la vetrina. Guarda e rispondi.",
+    passi:S.g[2].passi, stato:S.g[2], fatto:S.risolto[2], chiuso:!S.risolto[1], figuraFinale:`<div class="g-figura">${figGelatiG()}</div>`, premio:premioG(2), quandoFinito:() => risolvi(2)});
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-aiuto]"); if(!b) return;
+  const i = +b.dataset.aiuto; S.aiuto[i] = !S.aiuto[i];
+  [disegna1, disegna2, disegna3][i]();
+});
+
+
+/* segreti: sciogliere il cono gelato, far bollire l'acqua dell'esperimento, scrivere "sole" */
+const SEGRETI = GUIDATA ? 1 : 3;   /* in modalità guidata non ci sono il cono e l'esperimento: resta la parola segreta */
+const PAROLE_SEGRETE = [["sole", () => segreto("sole", "Il Sole ci scalda per irraggiamento: il suo calore attraversa 150 milioni di chilometri di spazio vuoto per arrivare fino a noi!")]];
+if(GUIDATA){
+  const st = $(".storia"), testo = "È estate e aiuti il gelataio. Alla sera resti chiuso nel laboratorio! Il lucchetto ha 3 numeri. Fai i 3 giochi: ogni gioco ti dà un numero.";
+  st.outerHTML = `<div class="g-riga"><p class="storia">${testo}</p>${Guidata.bottoneVoce(testo)}</div>`;
+}
+Guidata.montaBarra();
+tutto();
+aggiornaSuoni();
+/* gli indizi dei segreti: scintillio e lente 🔍 */
+Segreti.imposta([
+  ...(GUIDATA ? [] : [
+    {id:"cono", dove:"#cono", indizio:"Il cono gelato sul banco del gelataio sente troppo caldo: toccalo 3 volte!"},
+    {id:"bolle", dove:"#minuto", indizio:"Nell'esperimento del fornello continua a scaldare anche dopo che il ghiaccio è fuso: arriva fino a quando l'acqua bolle!"}]),
+  {id:"sole", indizio:"La stella che ci scalda attraversando lo spazio vuoto: 4 lettere. Scrivila!"}
+]);
+</script>
+</body>
+</html>

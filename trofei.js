@@ -11,6 +11,7 @@ const TROFEI = [
   {id:"misure", nome:"La Clessidra del Custode delle Misure", gioco:"La stazione meteo sul tetto", link:"escape-misure.html", argomento:"Metodo, grandezze e misure"},
   {id:"segmenti", nome:"La Locomotiva di Cristallo", gioco:"Il plastico ferroviario", link:"escape-segmenti.html", argomento:"I segmenti"},
   {id:"stati", nome:"La Goccia di Ghiaccio Eterno", gioco:"Il rifugio nella bufera", link:"escape-stati.html", argomento:"Gli stati di aggregazione della materia"},
+  {id:"calore", nome:"La Fiamma che non Brucia", gioco:"La gelateria sotto il sole", link:"escape-calore.html", argomento:"La materia e il calore"},
   {id:"elementi", nome:"La Bussola delle Stelle", gioco:"La casetta del guardiaparco", link:"escape-elementi.html", argomento:"I primi elementi della geometria"},
   {id:"trasforma", nome:"L'Uovo della Fenice", gioco:"Il laboratorio della pasticceria", link:"escape-trasforma.html", argomento:"Le reazioni chimiche"},
   {id:"cerchio", nome:"L'Anello dell'Uroboro", gioco:"Il luna park dopo la chiusura", link:"escape-cerchio.html", argomento:"Circonferenza e cerchio"},
@@ -92,6 +93,7 @@ const COLORI_TROFEO = {
   misure:   {oro:"#D6F1FF", oroScuro:"#3FA9E0", linea:"#1E2A44", base:"#8A6A3E", extra:"#FFE066"},
   segmenti: {oro:"#BFF0E6", oroScuro:"#2FB59B", linea:"#1E2A44", base:"#5A6A7A", extra:"#FFE066"},
   stati:    {oro:"#CDEFFF", oroScuro:"#5BB8F0", linea:"#1E2A44", base:"#7FA8C9", extra:"#FFFFFF"},
+  calore:   {oro:"#FFD27A", oroScuro:"#F0703C", linea:"#1E2A44", base:"#8A5A3A", extra:"#7FD3FF"},
   trasforma:{oro:"#FFB36B", oroScuro:"#E5534B", linea:"#1E2A44", base:"#8A4A3A", extra:"#FFE066"},
   cerchio:  {oro:"#9BE3C0", oroScuro:"#2F9E5B", linea:"#1E2A44", base:"#4A6A5A", extra:"#FFE066"},
   nervoso:  {oro:"#FFC7E0", oroScuro:"#D6457F", linea:"#1E2A44", base:"#6A3A5A", extra:"#7FE0E8"},
@@ -168,6 +170,11 @@ function svgTrofeo(id, colori, stelle){
                <g stroke="${extra}" stroke-width="1" stroke-linecap="round"><path d="M50 34v24M40 40l20 12M60 40L40 52"/></g>
                <path d="M38 22c-4 6-6 12-6 18" fill="none" stroke="${extra}" stroke-width="3" stroke-linecap="round" opacity=".8"/>
                ${scintilla(16, 24, 6)}${scintilla(84, 40, 5)}<path d="M50 74v0" stroke="${linea}" stroke-width="4"/>`,
+    /* la fiamma che non brucia: fuori arde, ma il cuore è azzurro e freddo come il ghiaccio */
+    calore:   `<path d="M50 6c14 14 24 26 24 42a24 24 0 0 1-48 0c0-10 5-17 10-22 0 8 4 12 8 10 2-12-2-20 6-30z" fill="${oro}" stroke="${linea}" stroke-width="3.5" stroke-linejoin="round"/>
+               <path d="M50 26c8 9 13 16 13 25a13 13 0 0 1-26 0c0-6 3-10 6-13 0 4 2 6 4 5 1-7 0-11 3-17z" fill="${oroScuro}" stroke="${linea}" stroke-width="2.5" stroke-linejoin="round"/>
+               <path d="M50 44c4 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="${extra}" stroke="${linea}" stroke-width="2" stroke-linejoin="round"/>
+               ${scintilla(16, 26, 6)}${scintilla(84, 44, 5)}<path d="M50 72v2" stroke="${linea}" stroke-width="4"/>`,
     /* l'uovo della fenice: si trasforma nel fuoco e rinasce */
     trasforma:`<path d="M30 66c-10-10-6-22 2-26-2 8 4 10 6 6 0-10 6-16 12-20-2 8 4 12 8 8 2-6 8-8 10-4-4 4 2 10 6 8 6 6 8 18-4 28z" fill="${oroScuro}" stroke="${linea}" stroke-width="2.5" stroke-linejoin="round"/>
                <ellipse cx="50" cy="44" rx="17" ry="22" fill="${oro}" stroke="${linea}" stroke-width="3"/>

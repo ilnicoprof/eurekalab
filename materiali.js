@@ -623,6 +623,63 @@ const CAPITOLI = [
  },
  {
   "materia": "scienze",
+  "classe": "1ª",
+  "titolo": "La materia e il calore",
+  "file": [
+   {
+    "nome": "Appunti",
+    "formato": "PDF",
+    "kb": 1272,
+    "link": "materiali/SCIENZE/1 - La materia e il calore/La materia e il calore - Appunti.pdf"
+   },
+   {
+    "nome": "Mappa concettuale",
+    "formato": "PDF",
+    "kb": 291,
+    "link": "materiali/SCIENZE/1 - La materia e il calore/La materia e il calore - Mappa concettuale.pdf"
+   },
+   {
+    "nome": "Slide",
+    "formato": "PDF",
+    "kb": 5523,
+    "link": "materiali/SCIENZE/1 - La materia e il calore/La materia e il calore - Slides.pdf"
+   }
+  ],
+  "inclusione": [
+   {
+    "nome": "Scheda PEI",
+    "formato": "PDF",
+    "kb": 1087,
+    "link": "materiali/SCIENZE/1 - La materia e il calore/La materia e il calore - Scheda PEI.pdf"
+   },
+   {
+    "nome": "Scheda PEI semplificata",
+    "formato": "PDF",
+    "kb": 454,
+    "link": "materiali/SCIENZE/1 - La materia e il calore/La materia e il calore - Scheda PEI semplificata.pdf"
+   },
+   {
+    "nome": "Scheda visuale",
+    "formato": "PDF",
+    "kb": 1045,
+    "link": "materiali/SCIENZE/1 - La materia e il calore/La materia e il calore - Scheda visuale.pdf"
+   },
+   {
+    "nome": "Esercizi PEI",
+    "formato": "PDF",
+    "kb": 830,
+    "link": "materiali/SCIENZE/1 - La materia e il calore/La materia e il calore - Esercizi PEI.pdf"
+   },
+   {
+    "nome": "Esercizi PEI semplificati",
+    "formato": "PDF",
+    "kb": 379,
+    "link": "materiali/SCIENZE/1 - La materia e il calore/La materia e il calore - Esercizi PEI semplificata.pdf"
+   }
+  ]
+ },
+ {
+  "materia": "scienze",
   "classe": "2ª",
   "titolo": "L'atomo",
   "file": [

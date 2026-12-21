@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esercitazione per livelli: La materia e il calore</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Esercitazione interattiva su «La materia e il calore» (scienze, 1ª media) in tre livelli (recupero, consolidamento e potenziamento) più una versione guidata, con correzione e spiegazioni.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="esercitazione"></main>
+<script>
+/* figure */
+const TERMOMETRO = `<svg viewBox="0 0 220 230" width="220" role="img" aria-label="Termometro a liquido: una freccia indica la parte in basso, rotonda, dove c'è il liquido">
+  <rect x="62" y="10" width="26" height="170" rx="13" fill="var(--card, #fff)" stroke="currentColor" stroke-width="2.5"/>
+  <rect x="71" y="70" width="8" height="120" fill="#E5484D"/>
+  <circle cx="75" cy="196" r="22" fill="#E5484D" stroke="currentColor" stroke-width="2.5"/>
+  <g stroke="currentColor" stroke-width="1.6">${[30,50,70,90,110,130,150].map(y => `<line x1="88" y1="${y}" x2="${y % 40 === 10 ? 104 : 98}" y2="${y}"/>`).join("")}</g>
+  <path d="M190 196H112" stroke="var(--accent)" stroke-width="3"/><path d="M106 196l10-6v12z" fill="var(--accent)"/>
+  <text x="150" y="186" text-anchor="middle" font-size="15" font-weight="800" fill="var(--accent)">?</text></svg>`;
+const tabella = (testa, righe) => `<div class="tab"><table><thead><tr>${testa.map(t => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${righe.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const GRADI = ["37 °C", "−18 °C", "0 °C", "32 °C", "100 °C"];
+const PASSAGGI = ["fusione", "solidificazione", "vaporizzazione", "condensazione"];
+const VIAGGIO = ["conduzione", "convezione", "irraggiamento"];
+
+const ESERCITAZIONE = {
+  id:"calore", titolo:"La materia e il calore", classe:"1ª", materia:"Scienze",
+  aiuto:"Per i numeri con la virgola usa la virgola: 98,6. Per le temperature sotto zero scrivi il meno: −18 oppure -18.",
+  livelli:[
+  {id:"recupero", nome:"Recupero", descr:"Temperature di tutti i giorni, il termometro, da dove a dove passa il calore, i passaggi di stato.",
+   esercizi:[
+    {titolo:"Quanti gradi?", testo:"Scegli la temperatura giusta per ogni situazione.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"il ghiaccio che fonde", opzioni:GRADI, giusta:2},
+      {tipo:"scelta", chip:true, d:"l'acqua che bolle in pentola", opzioni:GRADI, giusta:4},
+      {tipo:"scelta", chip:true, d:"il corpo di una persona sana", opzioni:GRADI, giusta:0},
+      {tipo:"scelta", chip:true, d:"il freezer di casa", opzioni:GRADI, giusta:1},
+      {tipo:"scelta", chip:true, d:"una giornata di luglio a Milano", opzioni:GRADI, giusta:3}]},
+    {titolo:"Il termometro", figura:TERMOMETRO,
+     domande:[
+      {tipo:"scelta", chip:true, d:"a. Come si chiama la parte in basso dove c'è il liquido?", opzioni:["bulbo", "capillare", "scala"], giusta:0},
+      {tipo:"scelta", chip:true, d:"b. Se fa più caldo, il liquido nel tubicino…", opzioni:["sale", "scende"], giusta:0},
+      {tipo:"aperta", d:"Perché?", soluzione:"Il liquido si scalda e si dilata: occupa più spazio e sale nel capillare."}]},
+    {titolo:"Da dove a dove passa il calore?", nota:"Il calore passa sempre dal corpo più caldo al corpo più freddo.",
+     domande:[
+      {tipo:"scelta", d:"Tieni in mano una tazza di tè caldo: il calore passa…", opzioni:["dal tè alla mano", "dalla mano al tè"], giusta:0},
+      {tipo:"scelta", d:"Tieni in mano un cubetto di ghiaccio: il calore passa…", opzioni:["dal ghiaccio alla mano", "dalla mano al ghiaccio"], giusta:1,
+       spiega:"Non è il «freddo» che passa dal ghiaccio alla mano: è il calore che va dalla mano, più calda, al ghiaccio."},
+      {tipo:"scelta", d:"Metti una bottiglia di aranciata in frigo: il calore passa…", opzioni:["dall'aria del frigo all'aranciata", "dall'aranciata all'aria del frigo"], giusta:1,
+       spiega:"Il calore esce dalla bottiglia e va all'aria fredda del frigo."}]},
+    {titolo:"I passaggi di stato", testo:"Scegli il nome del passaggio di stato.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"il gelato al sole si scioglie", opzioni:PASSAGGI, giusta:0},
+      {tipo:"scelta", chip:true, d:"l'acqua nel freezer diventa ghiaccio", opzioni:PASSAGGI, giusta:1},
+      {tipo:"scelta", chip:true, d:"l'acqua della pentola bolle e fa vapore", opzioni:PASSAGGI, giusta:2, spiega:"Quando bolle si chiama anche ebollizione."},
+      {tipo:"scelta", chip:true, d:"lo specchio del bagno si appanna dopo la doccia", opzioni:PASSAGGI, giusta:3}]},
+    {titolo:"Il quesito",
+     domande:[
+      {tipo:"scelta", d:"Marco mescola il tè bollente con un cucchiaino di metallo e uno di legno. Dopo un minuto tocca i due manici. Che cosa succede?",
+       opzioni:["Scottano tutti e due", "Scotta di più quello di legno", "Scotta di più quello di metallo", "Non scotta nessuno dei due"], giusta:2},
+      {tipo:"scelta", chip:true, d:"b. Come si chiamano i materiali come il metallo, che fanno passare bene il calore?", opzioni:["conduttori", "isolanti"], giusta:0}]}
+   ]},
+
+  {id:"consolidamento", nome:"Consolidamento", descr:"Da °C a kelvin, come viaggia il calore, la sosta termica, sabbia e mare, i binari del treno.",
+   esercizi:[
+    {titolo:"Da °C a kelvin", nota:"Per passare dai gradi Celsius ai kelvin si aggiunge 273: K = °C + 273.",
+     domande:[
+      {tipo:"tabella", colonne:["Situazione", "°C", "K"],
+       righe:[["ghiaccio che fonde", "0 °C", {n:273}], ["corpo umano", "37 °C", {n:310}], ["acqua che bolle", "100 °C", {n:373}], ["freezer", "−18 °C", {n:255}], ["aula riscaldata", {n:20}, "293 K"]],
+       spiega:"−18 + 273 = 255 (attenzione al segno). Per l'aula si fa al contrario: 293 − 273 = 20 °C."}]},
+    {titolo:"Come viaggia il calore?", nota:"Conduzione: per contatto. Convezione: correnti nei liquidi e nei gas. Irraggiamento: con la luce, anche nel vuoto.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"il manico della padella diventa caldo", opzioni:VIAGGIO, giusta:0},
+      {tipo:"scelta", chip:true, d:"ti scaldi al sole in spiaggia", opzioni:VIAGGIO, giusta:2},
+      {tipo:"scelta", chip:true, d:"l'acqua nella pentola sale e scende", opzioni:VIAGGIO, giusta:1},
+      {tipo:"scelta", chip:true, d:"il termosifone scalda tutta la stanza", opzioni:VIAGGIO, giusta:1, spiega:"L'aria calda sale e quella fredda scende: si forma una corrente."},
+      {tipo:"scelta", chip:true, d:"appoggi la mano sul calorifero", opzioni:VIAGGIO, giusta:0, spiega:"Con la mano appoggiata il calore passa per contatto."}]},
+    {titolo:"Il ghiaccio sul fornello", testo:"In laboratorio una classe scalda del ghiaccio tritato e misura la temperatura ogni minuto.",
+     figura:tabella(["Minuto", "0", "1", "2", "3", "4", "5", "6", "7", "8"], [["°C", "−10", "−4", "0", "0", "0", "0", "15", "32", "48"]]),
+     domande:[
+      {tipo:"numeri", d:"a. Tra quali minuti la temperatura resta ferma?", etichette:["dal minuto", "al minuto"], giuste:[2, 5]},
+      {tipo:"scelta", chip:true, d:"b. Che cosa sta succedendo al ghiaccio in quei minuti?", opzioni:["fonde", "bolle", "si solidifica"], giusta:0},
+      {tipo:"scelta", chip:true, d:"c. Come si chiama questo fenomeno?", opzioni:["sosta termica", "dilatazione", "convezione"], giusta:0},
+      {tipo:"aperta", d:"Dove va a finire il calore del fornello?", soluzione:"Serve a cambiare stato: fa fondere il ghiaccio. Per questo la temperatura resta ferma, ma il fornello continua a scaldare."}]},
+    {titolo:"Le domande a scelta multipla",
+     domande:[
+      {tipo:"scelta", d:"a. In una giornata di agosto, a mezzogiorno, la sabbia scotta e il mare è fresco. Perché?",
+       opzioni:["L'acqua del mare si scalda più lentamente: ha un calore specifico alto", "La sabbia riceve più sole del mare", "L'acqua del mare è sempre fredda", "Il mare riflette tutta la luce"], giusta:0},
+      {tipo:"scelta", d:"b. Per una corsa al sole di luglio conviene la maglietta:",
+       opzioni:["nera, perché assorbe il calore", "bianca, perché riflette la luce", "di lana, perché isola", "di qualsiasi colore: è uguale"], giusta:1}]},
+    {titolo:"I binari del treno",
+     domande:[
+      {tipo:"aperta", d:"a. Perché tra un binario e l'altro si lascia uno spazio vuoto?", soluzione:"D'estate il ferro si dilata e si allunga: senza spazio i binari si deformerebbero."},
+      {tipo:"scelta", chip:true, d:"b. In inverno quello spazio diventa…", opzioni:["più grande", "più piccolo"], giusta:0},
+      {tipo:"aperta", d:"Perché?", soluzione:"Al freddo il ferro si restringe, quindi lo spazio tra i binari aumenta."}]}
+   ]},
+
+  {id:"potenziamento", nome:"Potenziamento", descr:"Sfida: la pentola della pasta, i gradi Fahrenheit, vero o falso, acqua contro olio, la gelata.",
+   esercizi:[
+    {titolo:"La pentola della pasta (tre fenomeni in uno)", testo:"Metti sul fuoco una pentola d'acqua con il coperchio e un mestolo di metallo appoggiato dentro.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"a. Come arriva il calore dalla fiamma al fondo della pentola?", opzioni:VIAGGIO, giusta:0},
+      {tipo:"scelta", chip:true, d:"b. Come si scalda tutta l'acqua, anche quella in alto?", opzioni:VIAGGIO, giusta:1},
+      {tipo:"aperta", d:"Descrivi il movimento dell'acqua.", soluzione:"L'acqua calda sul fondo sale, quella fredda in alto scende: si formano correnti."},
+      {tipo:"scelta", chip:true, d:"c. Dopo qualche minuto il manico del mestolo scotta. Per…", opzioni:VIAGGIO, giusta:0, spiega:"Conduzione lungo il metallo."},
+      {tipo:"scelta", d:"d. Sollevi il coperchio: sotto è pieno di goccioline. Quali due passaggi di stato sono avvenuti?",
+       opzioni:["vaporizzazione e poi condensazione", "fusione e poi solidificazione", "sublimazione e poi brinamento"], giusta:0,
+       spiega:"L'acqua diventa vapore, poi il vapore sul coperchio più freddo torna liquido."}]},
+    {titolo:"Gradi americani", nota:"Negli Stati Uniti si usano i gradi Fahrenheit. Per passare da °C a °F: °F = °C × 1,8 + 32.",
+     domande:[
+      {tipo:"tabella", colonne:["°C", "0", "100", "37", "20", "−10"],
+       righe:[["°F", {n:32}, {n:212}, {n:98.6}, {n:68}, {n:14}]],
+       spiega:"37 × 1,8 + 32 = 66,6 + 32 = 98,6 · −10 × 1,8 + 32 = −18 + 32 = 14."},
+      {tipo:"numero", d:"a. A New York le previsioni dicono 50 °F. Fai il calcolo all'indietro: quanti °C sono?", giusta:10, unita:"°C", spiega:"(50 − 32) : 1,8 = 18 : 1,8 = 10 °C"},
+      {tipo:"scelta", chip:true, d:"Ti metti il cappotto o la maglietta?", opzioni:["il cappotto (o un giubbotto)", "la maglietta"], giusta:0},
+      {tipo:"numero", d:"b. Prova con −40: −40 °C quanti °F sono?", giusta:-40, unita:"°F", spiega:"−40 × 1,8 + 32 = −72 + 32 = −40"},
+      {tipo:"vf", d:"Esiste una temperatura che è uguale in °C e in °F.", giusta:true}]},
+    {titolo:"Vero o falso, con giustificazione", testo:"Scegli V o F, poi spiega perché oppure porta un controesempio.",
+     domande:[
+      {tipo:"vf", d:"Una coperta di lana produce calore.", giusta:false, spiega:"La lana isola: trattiene il calore del corpo, non lo produce."},
+      {tipo:"vf", d:"Mentre l'acqua bolle, la sua temperatura continua a salire.", giusta:false, spiega:"Durante l'ebollizione resta a 100 °C: è la sosta termica."},
+      {tipo:"vf", d:"Due corpi a contatto alla fine hanno la stessa temperatura.", giusta:true, spiega:"È l'equilibrio termico."},
+      {tipo:"vf", d:"Il freddo passa dal ghiaccio alla bibita.", giusta:false, spiega:"È il calore che passa dalla bibita al ghiaccio."},
+      {tipo:"aperta", d:"Scrivi le tue giustificazioni.", soluzione:"La lana isola · durante l'ebollizione la temperatura resta ferma · equilibrio termico · passa il calore, dalla bibita al ghiaccio."}]},
+    {titolo:"Acqua contro olio", testo:"Due pentolini uguali, uno con 200 g d'acqua e uno con 200 g d'olio, sono sullo stesso fornello. Ogni minuto si misura la temperatura.",
+     figura:tabella(["Minuto", "0", "1", "2", "3", "4"], [["acqua (°C)", "20", "28", "36", "44", "52"], ["olio (°C)", "20", "36", "52", "68", "84"]]),
+     domande:[
+      {tipo:"numero", d:"a. Di quanti gradi al minuto si scalda l'acqua?", giusta:8, unita:"°C al minuto"},
+      {tipo:"numero", d:"E l'olio?", giusta:16, unita:"°C al minuto"},
+      {tipo:"scelta", chip:true, d:"b. Quale dei due ha il calore specifico più alto?", opzioni:["l'acqua", "l'olio"], giusta:0},
+      {tipo:"aperta", d:"Spiega.", soluzione:"L'acqua: con lo stesso calore si scalda la metà dell'olio, quindi le serve più calore per salire di 1 °C."},
+      {tipo:"numero", d:"c. Prevedi la temperatura dell'acqua al minuto 6, se non bolle prima.", giusta:68, unita:"°C", spiega:"52 + 8 + 8 = 68 °C"}]},
+    {titolo:"Il contadino e la gelata", testo:"In primavera, nelle notti di gelo, alcuni contadini bagnano le piante da frutto con spruzzi d'acqua. Sulle gemme si forma uno strato di ghiaccio, ma le gemme si salvano.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"a. Quale passaggio di stato avviene sulle gemme?", opzioni:["solidificazione", "fusione", "condensazione"], giusta:0},
+      {tipo:"scelta", chip:true, d:"b. In quel passaggio l'acqua…", opzioni:["assorbe calore", "cede calore"], giusta:1},
+      {tipo:"aperta", d:"Perché questo aiuta la gemma?", soluzione:"L'acqua che ghiaccia cede calore alla gemma, che resta intorno a 0 °C e non gela."},
+      {tipo:"aperta", d:"Sfida: con lo stesso ragionamento spiega perché, uscendo dal mare con il vento, sentiamo freddo.", soluzione:"L'acqua sulla pelle evapora e per evaporare prende calore dal nostro corpo."}]}
+   ]},
+
+  {id:"guidata", nome:"Versione guidata", guidata:true, descr:"Un passo alla volta, con gli aiuti sempre visibili. Se sbagli puoi riprovare.",
+   esercizi:[
+    {titolo:"Caldo e freddo", nota:"Il termometro misura la temperatura: dice se una cosa è calda o fredda.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Per sapere se una cosa è calda o fredda uso il…", opzioni:["termometro", "righello"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il forno è…", opzioni:["caldo", "freddo"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il gelato è…", opzioni:["caldo", "freddo"], giusta:1}]},
+    {titolo:"Il calore fa gonfiare", nota:"Al caldo le cose diventano più grandi. Al freddo diventano più piccole.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Al caldo le cose diventano più…", opzioni:["grandi", "colorate"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Al freddo le cose diventano più…", opzioni:["piccole", "grandi"], giusta:0},
+      {tipo:"vf", d:"Il palloncino nel congelatore si sgonfia.", giusta:true}]},
+    {titolo:"Il calore passa", nota:"Il calore passa dalla cosa calda alla cosa fredda. Il tè caldo scalda le mani.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Il calore passa dalla cosa calda alla cosa…", opzioni:["fredda", "bagnata"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il calore va dal caldo al…", opzioni:["freddo", "caldo"], giusta:0},
+      {tipo:"vf", d:"Il ghiaccio prende calore dalla mano.", giusta:true}]},
+    {titolo:"Metallo e legno", nota:"Il metallo si scalda in fretta e scotta. Il legno e la plastica non scottano.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Si scalda in fretta e scotta il…", opzioni:["metallo", "ghiaccio"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il cucchiaio di metallo nel tè…", opzioni:["scotta", "non scotta"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il mestolo di legno nel tè…", opzioni:["scotta", "non scotta"], giusta:1}]},
+    {titolo:"Il sole scalda", nota:"Il sole scalda la Terra. La maglietta nera si scalda di più.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Chi scalda la Terra?", opzioni:["il sole", "la luna"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Al sole scotta di più la maglietta…", opzioni:["nera", "bianca"], giusta:0},
+      {tipo:"vf", d:"Il sole scalda la Terra.", giusta:true}]},
+    {titolo:"Ghiaccio e acqua", nota:"Se scaldo il ghiaccio diventa acqua: fonde. Se metto l'acqua nel freezer diventa ghiaccio.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Se scaldo il ghiaccio, diventa…", opzioni:["acqua", "vapore"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Se metto l'acqua nel… diventa ghiaccio.", opzioni:["freezer", "sole"], giusta:0},
+      {tipo:"vf", d:"Il ghiaccio al sole fonde.", giusta:true}]},
+    {titolo:"Acqua e vapore", nota:"Se l'acqua bolle diventa vapore. Il vapore sul vetro freddo torna acqua.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"L'acqua che bolle diventa…", opzioni:["vapore", "ghiaccio"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il vapore sul vetro freddo torna…", opzioni:["acqua", "ghiaccio"], giusta:0},
+      {tipo:"vf", d:"I panni stesi asciugano al sole.", giusta:true}]}
+   ]}
+  ]
+};
+</script>
+<script src="esercitazione.js?v=715a367f"></script>
+</body>
+</html>
