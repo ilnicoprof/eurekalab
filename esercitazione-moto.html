@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esercitazione per livelli: Il moto e le forze</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Esercitazione interattiva su «Il moto e le forze» (scienze, 2ª media) in tre livelli (recupero, consolidamento e potenziamento) più una versione guidata, con correzione e spiegazioni.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="esercitazione"></main>
+<script>
+/* figure */
+const tabella = (testa, righe) => `<div class="tab"><table><thead><tr>${testa.map(t => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${righe.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+/* l'altalena: il papà a 1 m dal fulcro, la figlia a ? m */
+const ALTALENA = `<svg viewBox="0 0 340 150" width="340" role="img" aria-label="Altalena a bilico: il papà da 800 newton a 1 metro dal fulcro, la figlia da 200 newton a una distanza da trovare">
+  <path d="M20 86H320" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+  <path d="M120 90l-16 36h32z" fill="var(--accent)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="58" y="44" width="34" height="38" rx="8" fill="var(--card, #fff)" stroke="currentColor" stroke-width="2.5"/><text x="75" y="68" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">800 N</text>
+  <rect x="282" y="54" width="30" height="28" rx="7" fill="var(--card, #fff)" stroke="currentColor" stroke-width="2.5"/><text x="297" y="73" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">200 N</text>
+  <path d="M75 108H120M120 108H297" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="97" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">1 m</text>
+  <text x="208" y="104" text-anchor="middle" font-size="15" font-weight="800" fill="var(--accent)">? m</text>
+  <text x="120" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">fulcro</text></svg>`;
+const PRINCIPI = ["1° principio", "2° principio", "3° principio"];
+const FORZA = ["fa partire", "ferma", "deforma"];
+
+const ESERCITAZIONE = {
+  id:"moto", titolo:"Il moto e le forze", classe:"2ª", materia:"Scienze",
+  aiuto:"Per i numeri con la virgola usa la virgola: 1,2. Per le frenate scrivi il meno: −2 oppure -2. Quando serve, arrotonda a un decimale.",
+  livelli:[
+  {id:"recupero", nome:"Recupero", descr:"Fermo o in moto, la velocità, da m/s a km/h, che cosa fa una forza, massa e peso.",
+   esercizi:[
+    {titolo:"Fermo o in moto?", testo:"Luca è seduto sul treno che corre verso Milano. Rispetto a ogni riferimento, Luca è fermo o in moto?",
+     domande:[
+      {tipo:"scelta", chip:true, d:"rispetto al suo sedile", opzioni:["fermo", "in moto"], giusta:0},
+      {tipo:"scelta", chip:true, d:"rispetto alla stazione", opzioni:["fermo", "in moto"], giusta:1},
+      {tipo:"scelta", chip:true, d:"rispetto al controllore che cammina nel corridoio", opzioni:["fermo", "in moto"], giusta:1},
+      {tipo:"scelta", chip:true, d:"rispetto a un albero fuori dal finestrino", opzioni:["fermo", "in moto"], giusta:1}]},
+    {titolo:"Calcola la velocità", nota:"Velocità = spazio : tempo.",
+     domande:[
+      {tipo:"tabella", colonne:["Chi", "Spazio", "Tempo", "Velocità (m/s)"],
+       righe:[["Giulia in bici", "300 m", "60 s", {n:5}], ["un pedone", "120 m", "100 s", {n:1.2}], ["un'auto in città", "500 m", "50 s", {n:10}]]},
+      {tipo:"scelta", chip:true, d:"a. Chi è il più veloce?", opzioni:["Giulia in bici", "il pedone", "l'auto"], giusta:2}]},
+    {titolo:"Da m/s a km/h", nota:"Da m/s a km/h si moltiplica per 3,6. Da km/h a m/s si divide per 3,6.",
+     domande:[
+      {tipo:"tabella", righe:[["5 m/s", "=", {n:18}, "km/h"], ["10 m/s", "=", {n:36}, "km/h"], ["36 km/h", "=", {n:10}, "m/s"], ["72 km/h", "=", {n:20}, "m/s"]],
+       spiega:"5 × 3,6 = 18 · 10 × 3,6 = 36 · 36 : 3,6 = 10 · 72 : 3,6 = 20. Attenzione: da m/s a km/h il numero diventa più grande."}]},
+    {titolo:"Che cosa fa la forza?", testo:"Per ogni situazione scegli se la forza fa partire, ferma o deforma l'oggetto.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"il portiere para il pallone", opzioni:FORZA, giusta:1},
+      {tipo:"scelta", chip:true, d:"schiacci una lattina vuota", opzioni:FORZA, giusta:2},
+      {tipo:"scelta", chip:true, d:"dai una spinta all'altalena", opzioni:FORZA, giusta:0},
+      {tipo:"scelta", chip:true, d:"tiri una molla", opzioni:FORZA, giusta:2}]},
+    {titolo:"Il quesito",
+     domande:[
+      {tipo:"scelta", d:"Un astronauta ha una massa di 80 kg. Va sulla Luna. Che cosa cambia?",
+       opzioni:["Cambiano la massa e il peso", "Cambia solo la massa", "Cambia solo il peso", "Non cambia niente"], giusta:2,
+       spiega:"La massa resta 80 kg (è la quantità di materia); il peso diventa più piccolo perché la Luna attira meno."},
+      {tipo:"scelta", chip:true, d:"b. In che unità di misura si misura il peso?", opzioni:["in newton (N)", "in chilogrammi (kg)", "in metri (m)"], giusta:0}]}
+   ]},
+
+  {id:"consolidamento", nome:"Consolidamento", descr:"Velocità media, moto uniforme, accelerazione, sommare le forze, i tre principi, massa e peso.",
+   esercizi:[
+    {titolo:"La velocità media",
+     domande:[
+      {tipo:"numero", d:"a. In gita il pullman percorre 90 km in 1,5 ore. Qual è la velocità media?", giusta:60, unita:"km/h", spiega:"90 : 1,5 = 60 km/h"},
+      {tipo:"numeri", d:"b. Sara corre i primi 100 m in 20 s e i secondi 100 m in 30 s. Calcola sui 200 m.", etichette:["spazio totale (m)", "tempo totale (s)", "velocità media (m/s)", "velocità media (km/h)"], giuste:[200, 50, 4, 14.4],
+       spiega:"200 m : 50 s = 4 m/s; 4 × 3,6 = 14,4 km/h. Non si fa la media delle due velocità!"},
+      {tipo:"scelta", chip:true, d:"c. Il tachimetro del pullman a un certo punto segna 100 km/h. È la velocità…", opzioni:["media", "istantanea"], giusta:1}]},
+    {titolo:"Il tapis roulant", testo:"Sul tapis roulant dell'aeroporto ti muovi a velocità costante di 1,5 m/s. Completa la tabella.",
+     domande:[
+      {tipo:"tabella", colonne:["Tempo (s)", "0", "2", "4", "6", "10"], righe:[["Spazio (m)", "0", {n:3}, {n:6}, {n:9}, {n:15}]], spiega:"spazio = velocità × tempo: 1,5 × 2 = 3 m, e così via."},
+      {tipo:"scelta", chip:true, d:"a. Che tipo di moto è?", opzioni:["rettilineo uniforme", "uniformemente accelerato", "circolare"], giusta:0},
+      {tipo:"scelta", chip:true, d:"b. Nel grafico spazio–tempo, che forma ha la linea?", opzioni:["una retta", "una curva"], giusta:0}]},
+    {titolo:"L'accelerazione", nota:"Accelerazione = (velocità finale − velocità iniziale) : tempo.",
+     domande:[
+      {tipo:"tabella", colonne:["Chi", "v iniziale", "v finale", "Tempo", "Accelerazione (m/s²)"],
+       righe:[["monopattino", "0 m/s", "10 m/s", "5 s", {n:2}], ["bici", "8 m/s", "2 m/s", "3 s", {n:-2}], ["auto", "0 m/s", "27 m/s", "9 s", {n:3}]],
+       spiega:"(2 − 8) : 3 = −2 m/s²: il segno meno vuol dire che la bici frena."},
+      {tipo:"scelta", chip:true, d:"Il monopattino…", opzioni:["accelera", "frena"], giusta:0},
+      {tipo:"scelta", chip:true, d:"La bici…", opzioni:["accelera", "frena"], giusta:1},
+      {tipo:"scelta", chip:true, d:"L'auto…", opzioni:["accelera", "frena"], giusta:0}]},
+    {titolo:"Sommare le forze",
+     domande:[
+      {tipo:"numero", d:"a. Due amici spingono un armadio nello stesso verso con 120 N e 80 N. Risultante:", giusta:200, unita:"N"},
+      {tipo:"numero", d:"b. Nel tiro alla fune la squadra rossa tira con 450 N, la blu con 380 N. Risultante:", giusta:70, unita:"N"},
+      {tipo:"scelta", chip:true, d:"verso la squadra…", opzioni:["rossa", "blu"], giusta:0},
+      {tipo:"scelta", chip:true, d:"c. Se tutte e due tirano con 400 N, la corda…", opzioni:["si sposta", "resta ferma"], giusta:1},
+      {tipo:"scelta", chip:true, d:"Si dice che c'è…", opzioni:["equilibrio", "attrito", "inerzia"], giusta:0}]},
+    {titolo:"Quale principio?", testo:"Scegli il principio della dinamica che spiega ogni situazione.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"in autobus che frena cadi in avanti", opzioni:PRINCIPI, giusta:0},
+      {tipo:"scelta", chip:true, d:"per spingere un camion serve più forza che per una bici", opzioni:PRINCIPI, giusta:1},
+      {tipo:"scelta", chip:true, d:"quando salti dal canotto, il canotto si allontana", opzioni:PRINCIPI, giusta:2},
+      {tipo:"scelta", chip:true, d:"lo skate continua a rotolare anche se smetti di spingere", opzioni:PRINCIPI, giusta:0}]},
+    {titolo:"Massa e peso", nota:"Peso = massa × g. Sulla Terra g = 9,8 m/s², sulla Luna g = 1,6 m/s².",
+     domande:[
+      {tipo:"tabella", colonne:["Massa", "Peso sulla Terra (N)", "Peso sulla Luna (N)"], righe:[["40 kg", {n:392}, {n:64}], ["10 kg", {n:98}, {n:16}]],
+       spiega:"40 × 9,8 = 392 · 40 × 1,6 = 64 · 10 × 9,8 = 98 · 10 × 1,6 = 16"}]}
+   ]},
+
+  {id:"potenziamento", nome:"Potenziamento", descr:"Sfida: caduta libera, spazio di frenata, l'altalena in equilibrio, la pressione, vero o falso.",
+   esercizi:[
+    {titolo:"La caduta libera", testo:"Una mela cade da un albero molto alto. Trascura l'aria: la sua velocità aumenta di 9,8 m/s ogni secondo. Per i km/h arrotonda a un decimale.",
+     domande:[
+      {tipo:"tabella", colonne:["Tempo (s)", "0", "1", "2", "3", "4"], righe:[["Velocità (m/s)", "0", {n:9.8}, {n:19.6}, {n:29.4}, {n:39.2}], ["Velocità (km/h)", "0", {n:35.3}, {n:70.6}, {n:105.8}, {n:141.1}]],
+       spiega:"m/s × 3,6: 9,8 × 3,6 = 35,28 ≈ 35,3 km/h."},
+      {tipo:"scelta", chip:true, d:"a. Che tipo di moto è?", opzioni:["uniformemente accelerato", "rettilineo uniforme"], giusta:0},
+      {tipo:"numero", d:"b. Sulla Luna g = 1,6 m/s². Dopo 3 secondi la mela andrebbe a", giusta:4.8, unita:"m/s"},
+      {tipo:"aperta", d:"Perché così piano?", soluzione:"La Luna attira con meno forza: la sua accelerazione di gravità è più piccola."}]},
+    {titolo:"Lo spazio di frenata", testo:"Lo spazio che serve a un'auto per fermarsi dopo che il guidatore ha premuto il freno, su strada asciutta:",
+     figura:tabella(["Velocità (km/h)", "30", "60", "90"], [["Spazio di frenata (m)", "6", "24", "54"]]),
+     domande:[
+      {tipo:"numero", d:"a. Quando la velocità raddoppia (da 30 a 60), lo spazio di frenata diventa più grande di", giusta:4, unita:"volte"},
+      {tipo:"numero", d:"b. Quando la velocità triplica (da 30 a 90), lo spazio diventa più grande di", giusta:9, unita:"volte"},
+      {tipo:"numero", d:"c. Prevedi lo spazio di frenata a 120 km/h:", giusta:96, unita:"m", spiega:"La velocità è 4 volte 30 km/h: lo spazio è 4 × 4 = 16 volte 6 m = 96 m."},
+      {tipo:"scelta", d:"Sfida: un bambino attraversa all'improvviso a 15 m dall'auto. A quali velocità della tabella l'auto riesce a fermarsi in tempo?",
+       opzioni:["solo a 30 km/h", "a 30 e a 60 km/h", "a tutte e tre"], giusta:0, spiega:"A 30 km/h servono 6 m; a 60 km/h ne servono già 24."}]},
+    {titolo:"L'altalena in equilibrio", nota:"Una leva è in equilibrio quando: forza motrice × suo braccio = forza resistente × suo braccio.", figura:ALTALENA,
+     domande:[
+      {tipo:"numero", d:"a. Il papà pesa 800 N e si siede a 1 m dal fulcro. La figlia pesa 200 N. A che distanza dal fulcro deve sedersi?", giusta:4, unita:"m", spiega:"800 × 1 = 200 × b → b = 800 : 200 = 4 m"},
+      {tipo:"scelta", chip:true, d:"b. Lo schiaccianoci è una leva di genere…", opzioni:["1°", "2°", "3°"], giusta:1},
+      {tipo:"aperta", d:"Perché?", soluzione:"La resistenza (la noce) sta tra il fulcro e la forza motrice (la mano)."}]},
+    {titolo:"Scarpe o sci?", nota:"Pressione = forza : superficie. Marta pesa 600 N.",
+     domande:[
+      {tipo:"tabella", colonne:["Marta appoggia", "Superficie", "Pressione (Pa)"], righe:[["le scarpe", "0,04 m²", {n:15000}], ["gli sci", "0,3 m²", {n:2000}]],
+       spiega:"600 : 0,04 = 15 000 Pa · 600 : 0,3 = 2 000 Pa"},
+      {tipo:"numero", d:"a. Quante volte è più grande la pressione con le scarpe?", giusta:7.5, unita:"volte"},
+      {tipo:"aperta", d:"b. Perché con gli sci Marta non affonda nella neve?", soluzione:"La stessa forza (il peso) si distribuisce su una superficie più grande: la pressione è più piccola."}]},
+    {titolo:"Vero o falso, con giustificazione", testo:"Scegli V o F, poi spiega perché oppure porta un controesempio.",
+     domande:[
+      {tipo:"vf", d:"Se un oggetto si muove, c'è sempre una forza che lo spinge.", giusta:false, spiega:"Per il 1° principio un corpo continua a muoversi anche senza forze (per esempio nello spazio)."},
+      {tipo:"vf", d:"Nello spazio il razzo non può muoversi perché non c'è aria da spingere.", giusta:false, spiega:"Il razzo spinge i gas e i gas spingono il razzo (3° principio): l'aria non serve."},
+      {tipo:"vf", d:"Un camion e un'auto, per avere la stessa accelerazione, hanno bisogno della stessa forza.", giusta:false, spiega:"Il camion ha più massa: serve più forza (F = m × a)."},
+      {tipo:"vf", d:"Nel mare si galleggia meglio che in piscina.", giusta:true, spiega:"L'acqua salata è più densa e la spinta di Archimede è maggiore."},
+      {tipo:"aperta", d:"Scrivi le tue giustificazioni.", soluzione:"1° principio · 3° principio · F = m × a · spinta di Archimede."}]}
+   ]},
+
+  {id:"guidata", nome:"Versione guidata", guidata:true, descr:"Un passo alla volta, con gli aiuti sempre visibili. Se sbagli puoi riprovare.",
+   esercizi:[
+    {titolo:"Fermo o in moto?", nota:"In autobus sono fermo rispetto al sedile, ma in moto rispetto alla strada.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"In autobus, rispetto al sedile sono…", opzioni:["fermo", "in moto"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il banco della classe è…", opzioni:["fermo", "in moto"], giusta:0},
+      {tipo:"scelta", chip:true, d:"L'auto che corre in strada è…", opzioni:["ferma", "in moto"], giusta:1}]},
+    {titolo:"Veloce o lento", nota:"La velocità dice quanto spazio faccio in un certo tempo.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"È più veloce…", opzioni:["il treno", "la bici"], giusta:0},
+      {tipo:"scelta", chip:true, d:"La lumaca è…", opzioni:["veloce", "lenta"], giusta:1},
+      {tipo:"scelta", chip:true, d:"L'aereo è…", opzioni:["veloce", "lento"], giusta:0}]},
+    {titolo:"Accelera e frena", nota:"Se vado sempre più forte accelero. Se rallento freno.",
+     domande:[
+      {tipo:"vf", d:"Il bus che arriva alla fermata frena.", giusta:true},
+      {tipo:"scelta", chip:true, d:"La bici in discesa…", opzioni:["accelera", "frena"], giusta:0},
+      {tipo:"scelta", chip:true, d:"L'auto allo stop…", opzioni:["accelera", "frena"], giusta:1}]},
+    {titolo:"La forza", nota:"Con una forza posso spingere, fermare o schiacciare un oggetto.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Schiaccio la spugna con una…", opzioni:["forza", "matita"], giusta:0},
+      {tipo:"vf", d:"Con una spinta la palla parte.", giusta:true},
+      {tipo:"scelta", chip:true, d:"Con una forza posso spingere, fermare o…", opzioni:["schiacciare", "colorare"], giusta:0}]},
+    {titolo:"Misurare la forza", nota:"La forza si misura con il dinamometro. L'unità di misura è il newton.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"La forza si misura con il…", opzioni:["dinamometro", "litro"], giusta:0},
+      {tipo:"scelta", chip:true, d:"La forza si misura in…", opzioni:["newton", "litri"], giusta:0},
+      {tipo:"vf", d:"Il dinamometro misura le forze.", giusta:true}]},
+    {titolo:"L'attrito", nota:"L'attrito frena le cose che strisciano. Sul ghiaccio c'è poco attrito e si scivola.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Frena le cose che strisciano l'…", opzioni:["attrito", "aria calda"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Sul ghiaccio si…", opzioni:["scivola", "vola"], giusta:0}]},
+    {titolo:"Massa e peso", nota:"Sulla Luna il mio peso è più piccolo. La mia massa non cambia.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Sulla Luna il mio peso è…", opzioni:["più piccolo", "più grande"], giusta:0},
+      {tipo:"vf", d:"Sulla Luna sono più leggero.", giusta:true}]},
+    {titolo:"La leva", nota:"Con una leva faccio meno fatica. Le forbici sono una leva. L'altalena ha un fulcro in mezzo.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Con una leva faccio…", opzioni:["meno fatica", "più fatica"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Le forbici sono una leva?", opzioni:["sì", "no"], giusta:0},
+      {tipo:"scelta", chip:true, d:"La carriola è una leva?", opzioni:["sì", "no"], giusta:0}]},
+    {titolo:"Galleggia", nota:"La nave galleggia perché l'acqua la spinge in alto.",
+     domande:[
+      {tipo:"scelta", chip:true, d:"Il tappo di sughero nell'acqua…", opzioni:["galleggia", "affonda"], giusta:0},
+      {tipo:"scelta", chip:true, d:"Il sasso nell'acqua…", opzioni:["galleggia", "affonda"], giusta:1},
+      {tipo:"scelta", chip:true, d:"La nave galleggia perché l'acqua la spinge in…", opzioni:["alto", "basso"], giusta:0}]}
+   ]}
+  ]
+};
+</script>
+<script src="esercitazione.js?v=715a367f"></script>
+</body>
+</html>

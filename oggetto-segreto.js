@@ -5,12 +5,12 @@
    Richiede trofei.js. */
 const OggettoSegreto = (() => {
   const OGGETTI = ["diario", "barattolo", "scatola", "mappamondo"];
-  /* ogni escape room ha il suo oggetto, legato alla sua storia (la gelateria usa il barattolo delle codette); gli altri restano per le escape room nuove */
+  /* ogni escape room ha il suo oggetto, legato alla sua storia (la gelateria usa il barattolo delle codette, il luna park la scatola del giostraio); gli altri restano per le escape room nuove */
   const PER_STANZA = {insiemi:"astuccio", naturali:"grattaevinci", relativi:"pacco", materia:"provetta", letterale:"attrezzi",
-                      elementi:"pergamena", misure:"orologio", segmenti:"biglietto", stati:"ghiaccio", trasforma:"torta", cerchio:"palloncino", nervoso:"cardio", poliedri:"sarcofago", genetica:"baccello", riproduttore:"carillon", calore:"barattolo"};
+                      elementi:"pergamena", misure:"orologio", segmenti:"biglietto", stati:"ghiaccio", trasforma:"torta", cerchio:"palloncino", nervoso:"cardio", poliedri:"sarcofago", genetica:"baccello", riproduttore:"carillon", calore:"barattolo", moto:"scatola"};
   let scelto = OGGETTI[Math.floor(Math.random() * OGGETTI.length)];
   /* se la pagina non dice quale oggetto usare (per esempio una pagina vecchia rimasta in memoria nel browser), lo ricavo dal nome del file */
-  const DA_PAGINA = {insiemi:"insiemi", numeri:"naturali", relativi:"relativi", chimica:"materia", letterale:"letterale", elementi:"elementi", misure:"misure", segmenti:"segmenti", stati:"stati", trasforma:"trasforma", cerchio:"cerchio", nervoso:"nervoso", poliedri:"poliedri", genetica:"genetica", riproduttore:"riproduttore", calore:"calore"};
+  const DA_PAGINA = {insiemi:"insiemi", numeri:"naturali", relativi:"relativi", chimica:"materia", letterale:"letterale", elementi:"elementi", misure:"misure", segmenti:"segmenti", stati:"stati", trasforma:"trasforma", cerchio:"cerchio", nervoso:"nervoso", poliedri:"poliedri", genetica:"genetica", riproduttore:"riproduttore", calore:"calore", moto:"moto"};
   const daPagina = () => { const m = /^escape-([a-z]+)\.html$/.exec(location.pathname.split("/").pop()); return m ? DA_PAGINA[m[1]] : null; };
   const scegli = id => { const k = (id && PER_STANZA[id]) ? id : daPagina(); if(k && PER_STANZA[k]) scelto = PER_STANZA[k]; };
   let codice = null, trovato = false, idTrofeo = null;

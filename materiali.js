@@ -794,6 +794,63 @@ const CAPITOLI = [
  },
  {
   "materia": "scienze",
+  "classe": "2ª",
+  "titolo": "Il moto e le forze",
+  "file": [
+   {
+    "nome": "Appunti",
+    "formato": "PDF",
+    "kb": 1307,
+    "link": "materiali/SCIENZE/2 - Il moto e le forze/Il moto e le forze - Appunti.pdf"
+   },
+   {
+    "nome": "Mappa concettuale",
+    "formato": "PDF",
+    "kb": 222,
+    "link": "materiali/SCIENZE/2 - Il moto e le forze/Il moto e le forze - Mappa concettuale.pdf"
+   },
+   {
+    "nome": "Slide",
+    "formato": "PDF",
+    "kb": 4737,
+    "link": "materiali/SCIENZE/2 - Il moto e le forze/Il moto e le forze - Slides.pdf"
+   }
+  ],
+  "inclusione": [
+   {
+    "nome": "Scheda PEI",
+    "formato": "PDF",
+    "kb": 1210,
+    "link": "materiali/SCIENZE/2 - Il moto e le forze/Il moto e le forze - Scheda PEI.pdf"
+   },
+   {
+    "nome": "Scheda PEI semplificata",
+    "formato": "PDF",
+    "kb": 535,
+    "link": "materiali/SCIENZE/2 - Il moto e le forze/Il moto e le forze - Scheda PEI semplificata.pdf"
+   },
+   {
+    "nome": "Scheda visuale",
+    "formato": "PDF",
+    "kb": 982,
+    "link": "materiali/SCIENZE/2 - Il moto e le forze/Il moto e le forze - Scheda visuale.pdf"
+   },
+   {
+    "nome": "Esercizi PEI",
+    "formato": "PDF",
+    "kb": 1027,
+    "link": "materiali/SCIENZE/2 - Il moto e le forze/Il moto e le forze - Esercizi PEI.pdf"
+   },
+   {
+    "nome": "Esercizi PEI semplificati",
+    "formato": "PDF",
+    "kb": 481,
+    "link": "materiali/SCIENZE/2 - Il moto e le forze/Il moto e le forze - Esercizi PEI semplificata.pdf"
+   }
+  ]
+ },
+ {
+  "materia": "scienze",
   "classe": "3ª",
   "titolo": "Genetica e DNA",
   "file": [

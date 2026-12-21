@@ -12,6 +12,7 @@ const TROFEI = [
   {id:"segmenti", nome:"La Locomotiva di Cristallo", gioco:"Il plastico ferroviario", link:"escape-segmenti.html", argomento:"I segmenti"},
   {id:"stati", nome:"La Goccia di Ghiaccio Eterno", gioco:"Il rifugio nella bufera", link:"escape-stati.html", argomento:"Gli stati di aggregazione della materia"},
   {id:"calore", nome:"La Fiamma che non Brucia", gioco:"La gelateria sotto il sole", link:"escape-calore.html", argomento:"La materia e il calore"},
+  {id:"moto", nome:"La Leva di Archimede", gioco:"L'officina del luna park", link:"escape-moto.html", argomento:"Il moto e le forze"},
   {id:"elementi", nome:"La Bussola delle Stelle", gioco:"La casetta del guardiaparco", link:"escape-elementi.html", argomento:"I primi elementi della geometria"},
   {id:"trasforma", nome:"L'Uovo della Fenice", gioco:"Il laboratorio della pasticceria", link:"escape-trasforma.html", argomento:"Le reazioni chimiche"},
   {id:"cerchio", nome:"L'Anello dell'Uroboro", gioco:"Il luna park dopo la chiusura", link:"escape-cerchio.html", argomento:"Circonferenza e cerchio"},
@@ -94,6 +95,7 @@ const COLORI_TROFEO = {
   segmenti: {oro:"#BFF0E6", oroScuro:"#2FB59B", linea:"#1E2A44", base:"#5A6A7A", extra:"#FFE066"},
   stati:    {oro:"#CDEFFF", oroScuro:"#5BB8F0", linea:"#1E2A44", base:"#7FA8C9", extra:"#FFFFFF"},
   calore:   {oro:"#FFD27A", oroScuro:"#F0703C", linea:"#1E2A44", base:"#8A5A3A", extra:"#7FD3FF"},
+  moto:     {oro:"#FFE38A", oroScuro:"#E2574C", linea:"#1E2A44", base:"#3B5B8A", extra:"#7FD3FF"},
   trasforma:{oro:"#FFB36B", oroScuro:"#E5534B", linea:"#1E2A44", base:"#8A4A3A", extra:"#FFE066"},
   cerchio:  {oro:"#9BE3C0", oroScuro:"#2F9E5B", linea:"#1E2A44", base:"#4A6A5A", extra:"#FFE066"},
   nervoso:  {oro:"#FFC7E0", oroScuro:"#D6457F", linea:"#1E2A44", base:"#6A3A5A", extra:"#7FE0E8"},
@@ -175,6 +177,12 @@ function svgTrofeo(id, colori, stelle){
                <path d="M50 26c8 9 13 16 13 25a13 13 0 0 1-26 0c0-6 3-10 6-13 0 4 2 6 4 5 1-7 0-11 3-17z" fill="${oroScuro}" stroke="${linea}" stroke-width="2.5" stroke-linejoin="round"/>
                <path d="M50 44c4 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="${extra}" stroke="${linea}" stroke-width="2" stroke-linejoin="round"/>
                ${scintilla(16, 26, 6)}${scintilla(84, 44, 5)}<path d="M50 72v2" stroke="${linea}" stroke-width="4"/>`,
+    /* la leva di Archimede: un'asta d'oro sul fulcro che solleva il mondo */
+    moto:     `<path d="M36 70h28l-14-22z" fill="${oroScuro}" stroke="${linea}" stroke-width="3" stroke-linejoin="round"/>
+               <path d="M10 56L90 32" stroke="${linea}" stroke-width="10" stroke-linecap="round"/><path d="M10 56L90 32" stroke="${oro}" stroke-width="5" stroke-linecap="round"/>
+               <circle cx="76" cy="22" r="12" fill="${extra}" stroke="${linea}" stroke-width="3"/><path d="M68 18c4 2 8-2 12 1M70 27c3-2 6 1 9-1" fill="none" stroke="${linea}" stroke-width="1.8" stroke-linecap="round"/>
+               <path d="M18 34v14M12 42l6 7 6-7" fill="none" stroke="${oroScuro}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+               ${scintilla(30, 18, 6)}${scintilla(86, 62, 5)}<path d="M50 72v2" stroke="${linea}" stroke-width="4"/>`,
     /* l'uovo della fenice: si trasforma nel fuoco e rinasce */
     trasforma:`<path d="M30 66c-10-10-6-22 2-26-2 8 4 10 6 6 0-10 6-16 12-20-2 8 4 12 8 8 2-6 8-8 10-4-4 4 2 10 6 8 6 6 8 18-4 28z" fill="${oroScuro}" stroke="${linea}" stroke-width="2.5" stroke-linejoin="round"/>
                <ellipse cx="50" cy="44" rx="17" ry="22" fill="${oro}" stroke="${linea}" stroke-width="3"/>

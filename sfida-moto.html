@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: il moto e le forze</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su moto, forze, principi della dinamica, leve e pressione (2ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Il moto e le forze (2ª media) =====
+   Domande prese dagli appunti e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+
+/* dinamometro: scala da 0 a 10 N, l'indice arriva a 6 N */
+const DINAMO = foglio(300, 340, "Dinamometro con la scala da 0 a 10 newton: l'indice è sul 6",
+  `<rect x="90" y="20" width="130" height="250" rx="12" fill="#F4F8FF" stroke="${INK}" stroke-width="3"/>
+   ${Array.from({length:11}, (_, i) => { const y = 40 + i * 21; return `<path d="M150 ${y}H${i % 2 ? 166 : 176}" stroke="${INK}" stroke-width="2.5"/>` + (i % 2 ? "" : scritta(194, y, i, 20)); }).join("")}
+   <path d="M122 30v6 ${Array.from({length:9}, (_, i) => `l14 7 l-14 7`).join(" ")}" fill="none" stroke="${INK}" stroke-width="2.5"/>
+   <path d="M122 166H162" stroke="${ROSSO}" stroke-width="5" stroke-linecap="round"/>
+   <path d="M122 162V290" stroke="${INK}" stroke-width="3"/>
+   <path d="M98 290h48l-8 34h-32z" fill="#FFD27A" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+   ${scritta(60, 40, "N", 22)}`);
+
+/* tiro alla fune: rossa 650 N a sinistra, blu 600 N a destra */
+const FUNE = foglio(440, 220, "Tiro alla fune: la squadra rossa tira verso sinistra con 650 newton, la squadra blu verso destra con 600 newton",
+  `<path d="M60 110H380" stroke="#8A5A3A" stroke-width="8" stroke-linecap="round"/>
+   <path d="M220 92V128" stroke="${INK}" stroke-width="3" stroke-dasharray="5 4"/>
+   <path d="M180 60H40" stroke="${ROSSO}" stroke-width="8" stroke-linecap="round"/><path d="M28 60l22-16v32z" fill="${ROSSO}"/>
+   <path d="M260 60H392" stroke="${BLU}" stroke-width="8" stroke-linecap="round"/><path d="M412 60l-22-16v32z" fill="${BLU}"/>
+   ${scritta(110, 160, "rossa", 24, ROSSO)}${scritta(110, 192, "650 N", 26)}
+   ${scritta(330, 160, "blu", 24, BLU)}${scritta(330, 192, "600 N", 26)}`);
+
+/* altalena: 600 N a 1 m dal fulcro, ? a 2 m */
+const ALTALENA = foglio(440, 230, "Altalena a bilico: a sinistra 600 newton a 1 metro dal fulcro, a destra un peso da trovare a 2 metri",
+  `<path d="M40 110H400" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+   <path d="M220 116l-22 46h44z" fill="#FFD27A" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+   <rect x="106" y="54" width="72" height="50" rx="10" fill="#FCE3E1" stroke="${INK}" stroke-width="3"/>${scritta(142, 79, "600 N", 22)}
+   <rect x="346" y="54" width="60" height="50" rx="10" fill="#E3EEFC" stroke="${INK}" stroke-width="3"/>${scritta(376, 79, "?", 28, BLU)}
+   <path d="M142 186H220M220 186H376" stroke="${INK}" stroke-width="2" stroke-dasharray="6 4"/>
+   <path d="M142 176v20M220 176v20M376 176v20" stroke="${INK}" stroke-width="2.5"/>
+   ${scritta(181, 208, "1 m", 22)}${scritta(298, 208, "2 m", 22)}${scritta(282, 146, "fulcro", 18)}`);
+
+/* grafico spazio–tempo di un moto uniforme: 10 m in 5 s */
+const GRAFICO = foglio(420, 330, "Grafico spazio–tempo: una retta che parte da zero e arriva a 10 metri dopo 5 secondi",
+  `${[0, 1, 2, 3, 4, 5].map(t => `<path d="M${70 + t * 60} 250v8" stroke="${INK}" stroke-width="2.5"/>` + scritta(70 + t * 60, 276, t, 20)).join("")}
+   ${[0, 2, 4, 6, 8, 10].map(s => `<path d="M62 ${250 - s * 21}H70" stroke="${INK}" stroke-width="2.5"/><path d="M70 ${250 - s * 21}H370" stroke="#DCE3EE" stroke-width="1.5"/>` + scritta(42, 250 - s * 21, s, 20)).join("")}
+   <path d="M70 34V250H382" fill="none" stroke="${INK}" stroke-width="3"/>
+   <path d="M70 250L370 40" stroke="${ROSSO}" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="370" cy="40" r="7" fill="${ROSSO}"/>
+   ${scritta(330, 306, "tempo (s)", 20)}${scritta(112, 22, "spazio (m)", 20)}`);
+
+const SFIDA = {
+  id:"moto", titolo:"Il moto e le forze", classe:"2ª", materia:"Scienze",
+  domande:[
+    /* il moto */
+    {d:"Sei seduto in treno: rispetto al sedile sei fermo o in moto? E rispetto alla stazione?", r:"Fermo rispetto al sedile, in moto rispetto alla stazione: dipende dal riferimento."},
+    {d:"Come si chiama la linea che un corpo disegna muovendosi?", r:"La traiettoria.", scelte:["traiettoria", "velocità", "riferimento"]},
+    {d:"Che tipo di traiettoria ha la giostra? E il nuotatore in corsia?", r:"Circolare la giostra, rettilinea il nuotatore."},
+    {d:"Qual è la formula della velocità?", r:"Velocità = spazio diviso tempo (v = s : t).", scelte:["spazio × tempo", "spazio : tempo", "tempo : spazio"]},
+    {d:"Giulia in bici fa 300 m in 60 s. A che velocità va?", r:"5 m/s.", scelte:["5 m/s", "18 m/s", "360 m/s"]},
+    {d:"Quanti km/h sono 10 m/s?", r:"36 km/h: da m/s a km/h si moltiplica per 3,6.", scelte:["3,6 km/h", "36 km/h", "100 km/h"]},
+    {d:"Quanti m/s sono 72 km/h?", r:"20 m/s: da km/h a m/s si divide per 3,6."},
+    {d:"Un treno fa 300 km in 2 ore. Qual è la sua velocità media?", r:"150 km/h."},
+    {d:"Il tachimetro segna la velocità media o quella istantanea?", r:"Quella istantanea: la velocità in un preciso istante.", scelte:["media", "istantanea"]},
+    {d:"Guarda il grafico: a che velocità si muove il corpo?", r:"2 m/s: fa 10 m in 5 s. È un moto rettilineo uniforme.", fig:GRAFICO, scelte:["2 m/s", "5 m/s", "10 m/s"]},
+    {d:"Nel moto rettilineo uniforme, che forma ha il grafico spazio–tempo?", r:"Una retta.", scelte:["una retta", "una curva", "un cerchio"]},
+    {d:"Che cos'è l'accelerazione?", r:"Di quanto cambia la velocità ogni secondo. Si misura in m/s²."},
+    {d:"Un'auto va da 0 a 20 m/s in 10 s. Quanto vale la sua accelerazione?", r:"2 m/s².", scelte:["2 m/s²", "10 m/s²", "200 m/s²"]},
+    {d:"Quando una bici frena, la sua accelerazione è…?", r:"Negativa.", scelte:["positiva", "zero", "negativa"]},
+    {d:"Quanto vale l'accelerazione di gravità sulla Terra?", r:"9,8 m/s².", scelte:["1,6 m/s²", "9,8 m/s²", "100 m/s²"]},
+    {d:"Sulla Luna un astronauta lascia cadere un martello e una piuma. Quale arriva prima?", r:"Arrivano insieme: senza aria tutti i corpi cadono con la stessa accelerazione."},
+    {d:"Se raddoppi la velocità, lo spazio di frenata diventa…?", r:"Circa 4 volte più lungo.", scelte:["uguale", "il doppio", "4 volte"]},
+    /* le forze */
+    {d:"Che cosa può fare una forza a un corpo?", r:"Cambiarne il moto (farlo partire, fermare, curvare) o la forma."},
+    {d:"Quali sono le quattro informazioni di un vettore?", r:"Punto di applicazione, direzione, verso, intensità."},
+    {d:"In che unità di misura si misurano le forze?", r:"In newton (N).", scelte:["chilogrammi", "newton", "pascal"]},
+    {d:"Guarda il dinamometro: quanta forza segna?", r:"6 N.", fig:DINAMO, scelte:["3 N", "6 N", "8 N"]},
+    {d:"Come funziona il dinamometro?", r:"Ha una molla: più forza, più allungamento. Si legge il valore sulla scala."},
+    {d:"Guarda il tiro alla fune: quanto vale la risultante e chi vince?", r:"50 N verso la squadra rossa: 650 − 600.", fig:FUNE, scelte:["1250 N", "50 N verso la rossa", "50 N verso la blu"]},
+    {d:"Due amici spingono un armadio nello stesso verso con 120 N e 80 N. Risultante?", r:"200 N."},
+    {d:"Quando la risultante delle forze è zero, si dice che c'è…?", r:"Equilibrio.", scelte:["inerzia", "equilibrio", "attrito"]},
+    {d:"Dite un caso in cui l'attrito è utile e uno in cui è dannoso.", r:"Utile: camminare, frenare in bici. Dannoso: consuma scarpe e motori, scalda le superfici."},
+    /* i principi */
+    {d:"In autobus che frena cadi in avanti. Quale principio lo spiega?", r:"Il 1° principio, l'inerzia.", scelte:["1° principio", "2° principio", "3° principio"]},
+    {d:"Che cosa dice il 2° principio della dinamica?", r:"F = m × a: più massa, più forza per accelerare."},
+    {d:"Il razzo spinge i gas in basso e vola verso l'alto. Quale principio?", r:"Il 3° principio: azione e reazione.", scelte:["1° principio", "2° principio", "3° principio"]},
+    {d:"Lo skate continua a rotolare anche se smetti di spingere. Perché?", r:"Per inerzia (1° principio). Si ferma solo per l'attrito."},
+    {d:"Sulla Luna la tua massa cambia?", r:"No: cambia il peso, la massa resta uguale."},
+    {d:"Quanto pesa sulla Terra una massa di 10 kg?", r:"98 N: 10 × 9,8.", scelte:["10 N", "98 N", "16 N"]},
+    {d:"La bilancia di casa misura la massa o il peso?", r:"Misura il peso, ma la scala è tarata in kg e mostra la massa."},
+    /* leve, pressione, Archimede */
+    {d:"Come si chiama il punto fisso su cui ruota una leva?", r:"Il fulcro.", scelte:["fulcro", "vettore", "braccio"]},
+    {d:"Guarda l'altalena: quanto deve pesare chi sta a destra per l'equilibrio?", r:"300 N: 600 × 1 = 300 × 2.", fig:ALTALENA, scelte:["300 N", "600 N", "1200 N"]},
+    {d:"Forbici, carriola, pinzette: quale è una leva di 2° genere?", r:"La carriola: la resistenza sta tra il fulcro e la forza.", scelte:["forbici", "carriola", "pinzette"]},
+    {d:"Perché la maniglia della porta è lontana dalle cerniere?", r:"Braccio lungo, meno forza: la porta si apre con meno fatica."},
+    {d:"Qual è la formula della pressione? In che unità si misura?", r:"Pressione = forza : superficie. Si misura in pascal (Pa)."},
+    {d:"Perché con le racchette da neve non sprofondi?", r:"Il peso si distribuisce su una superficie più grande: la pressione è più piccola."},
+    {d:"Perché una nave di ferro galleggia?", r:"Sposta tanta acqua: la spinta di Archimede verso l'alto è più grande del suo peso."},
+    {d:"Dove si galleggia meglio: in piscina o nel mare?", r:"Nel mare: l'acqua salata è più densa e spinge di più.", scelte:["in piscina", "nel mare", "uguale"]}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
