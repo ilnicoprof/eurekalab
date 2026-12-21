@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: i numeri relativi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM sui numeri relativi (3ª media): segno, retta orientata, valore assoluto, confronto e insiemi numerici: bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · I numeri relativi (3ª media) =====
+   Domande prese dagli appunti e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const segno = n => n > 0 ? "+" + n : n < 0 ? "−" + (-n) : "0";
+
+/* retta orientata da −5 a +5 con i punti A, B, C, D */
+const RETTA = foglio(480, 190, "Retta orientata da meno 5 a più 5: il punto A è su meno 4, B su meno 1, C su più 2, D su più 5",
+  `<path d="M20 100H452" stroke="${INK}" stroke-width="3"/><path d="M464 100l-16-9v18z" fill="${INK}"/>
+   ${[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(n => { const x = 236 + n * 40; return `<path d="M${x} ${n === 0 ? 86 : 90}v${n === 0 ? 28 : 20}" stroke="${INK}" stroke-width="${n === 0 ? 3.5 : 2.5}"/>` + scritta(x, 136, segno(n), 20); }).join("")}
+   ${[["A", -4], ["B", -1], ["C", 2], ["D", 5]].map(([l, n]) => { const x = 236 + n * 40; return `<circle cx="${x}" cy="100" r="8" fill="${n < 0 ? BLU : ROSSO}" stroke="${INK}" stroke-width="2"/>` + scritta(x, 64, l, 26, n < 0 ? BLU : ROSSO); }).join("")}
+   ${scritta(236, 170, "O", 20)}`);
+
+/* termometro con −6 °C */
+const TERMO = foglio(300, 340, "Termometro con la scala da meno 10 a più 10 gradi: il liquido arriva a meno 6",
+  `<rect x="105" y="22" width="34" height="262" rx="17" fill="#F4F8FF" stroke="${INK}" stroke-width="3"/>
+   ${[10, 8, 6, 4, 2, 0, -2, -4, -6, -8, -10].map((t, i) => { const y = 40 + i * 22; return `<path d="M139 ${y}H${t % 4 === 0 ? 160 : 152}" stroke="${INK}" stroke-width="${t === 0 ? 3.5 : 2.5}"/>` + (t % 4 === 0 ? scritta(196, y, segno(t), 20) : ""); }).join("")}
+   <rect x="114" y="${40 + 8 * 22}" width="16" height="${284 - (40 + 8 * 22)}" fill="${ROSSO}"/>
+   <circle cx="122" cy="296" r="24" fill="${ROSSO}" stroke="${INK}" stroke-width="3"/>
+   ${scritta(60, 40, "°C", 22)}`);
+
+/* pulsantiera dell'ascensore */
+const ASCENSORE = foglio(300, 330, "Pulsantiera dell'ascensore con i piani da più 4 a meno 3: T è il piano terra; il pulsante acceso è il più 2",
+  `<rect x="90" y="16" width="120" height="298" rx="14" fill="#D5DCE6" stroke="${INK}" stroke-width="3"/>
+   ${[4, 3, 2, 1, 0, -1, -2, -3].map((p, i) => { const y = 46 + i * 34; return `<circle cx="150" cy="${y}" r="15" fill="${p === 2 ? "#FFD43B" : "#FFFFFF"}" stroke="${INK}" stroke-width="2.5"/>` + scritta(150, y, p === 0 ? "T" : segno(p), 18); }).join("")}
+   ${scritta(52, 80, "su", 20)}${scritta(52, 250, "giù", 20)}`);
+
+/* gli insiemi numerici uno dentro l'altro */
+const INSIEMI = foglio(460, 300, "Gli insiemi numerici uno dentro l'altro: N dentro Z, Z dentro Q, Q dentro R; nella zona di R fuori da Q c'è pi greco",
+  `<rect x="16" y="16" width="428" height="268" rx="20" fill="#F4F0FF" stroke="${INK}" stroke-width="2.5"/>${scritta(44, 42, "ℝ", 28)}
+   <rect x="62" y="56" width="300" height="214" rx="18" fill="#E3F4FF" stroke="${INK}" stroke-width="2.5"/>${scritta(88, 80, "ℚ", 28)}
+   <rect x="104" y="96" width="206" height="160" rx="16" fill="#D7F5E5" stroke="${INK}" stroke-width="2.5"/>${scritta(130, 120, "ℤ", 28)}
+   <rect x="150" y="140" width="116" height="100" rx="14" fill="#FFF3C4" stroke="${INK}" stroke-width="2.5"/>${scritta(176, 162, "ℕ", 28)}
+   ${scritta(212, 206, "7", 24)}${scritta(127, 200, "−3", 24)}${scritta(336, 168, "−¼", 24)}${scritta(404, 170, "π", 30)}`);
+
+const SFIDA = {
+  id:"relativi", titolo:"I numeri relativi", classe:"3ª", materia:"Algebra",
+  domande:[
+    /* numeri con il segno */
+    {d:"Che cos'è una grandezza orientata? Fate un esempio.", r:"Una grandezza che varia in due sensi rispetto a uno zero: la temperatura, la latitudine, il conto in banca."},
+    {d:"Che cosa sono i numeri relativi?", r:"Lo zero e i numeri con il segno + o −."},
+    {d:"Lo zero è positivo o negativo?", r:"Né l'uno né l'altro: lo zero non ha segno.", scelte:["positivo", "negativo", "non ha segno"]},
+    {d:"Guardate il termometro: che temperatura segna?", r:"−6 °C: sei gradi sotto zero.", fig:TERMO, scelte:["+6 °C", "−4 °C", "−6 °C"]},
+    {d:"Traducete in numero: il Mar Morto è 417 m sotto il livello del mare.", r:"−417 m."},
+    {d:"Traducete in numero: Marco ha un debito di 250 €.", r:"−250 €."},
+    {d:"Giulio Cesare morì nel 44 a.C. Come si scrive con il segno?", r:"−44: prima della nascita di Cristo si usa il segno meno."},
+    {d:"Il garage è al 3° piano interrato. Con quale numero lo indicate?", r:"−3."},
+    {d:"Si può andare sotto zero con l'altezza di una persona?", r:"No: l'altezza non è una grandezza orientata.", scelte:["sì", "no"]},
+    {d:"Guardate la pulsantiera: siete al piano acceso e scendete di 4 piani. Dove arrivate?", r:"Al piano −2.", fig:ASCENSORE, scelte:["+6", "−2", "−4"]},
+    {d:"Il segno + si può anche non scrivere? +6 è uguale a 6?", r:"Sì: +6 = 6."},
+    /* insiemi numerici */
+    {d:"Come si chiama l'insieme ℤ?", r:"L'insieme dei numeri interi relativi: …−2, −1, 0, +1, +2…", scelte:["naturali", "interi relativi", "razionali"]},
+    {d:"Che cosa contiene ℚ?", r:"I numeri razionali: tutti quelli che si scrivono come frazione."},
+    {d:"Guardate la figura: −3 sta in ℕ?", r:"No: −3 sta in ℤ (e quindi anche in ℚ e ℝ), ma non in ℕ.", fig:INSIEMI, scelte:["sì", "no"]},
+    {d:"Guardate la figura: perché π sta in ℝ ma fuori da ℚ?", r:"Perché è irrazionale: ha infinite cifre senza periodo e non si scrive come frazione.", fig:INSIEMI},
+    {d:"Vero o falso: ogni numero naturale è anche un numero intero.", r:"Vero: ℕ ⊂ ℤ.", scelte:["vero", "falso"]},
+    {d:"−1/4 è un numero intero o razionale?", r:"Razionale (negativo): sta in ℚ ma non in ℤ.", scelte:["intero", "razionale"]},
+    {d:"√2 è razionale o irrazionale?", r:"Irrazionale."},
+    {d:"Mettete in ordine dal più piccolo: ℚ, ℕ, ℝ, ℤ.", r:"ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ."},
+    /* retta orientata */
+    {d:"Sulla retta orientata, dove stanno i numeri positivi?", r:"A destra dello zero (l'origine).", scelte:["a sinistra", "a destra"]},
+    {d:"Come si chiama il punto della retta che corrisponde allo zero?", r:"L'origine (O).", scelte:["origine", "ascissa", "unità"]},
+    {d:"Guardate la retta: qual è l'ascissa del punto A?", r:"−4.", fig:RETTA, scelte:["+4", "−4", "−3"]},
+    {d:"Guardate la retta: i punti B e C sono concordi o discordi?", r:"Discordi: B è −1 e C è +2, hanno segno diverso.", fig:RETTA, scelte:["concordi", "discordi", "opposti"]},
+    {d:"Guardate la retta: quale punto è più lontano dallo zero, A o C?", r:"A: |−4| = 4, mentre |+2| = 2.", fig:RETTA, scelte:["A", "C", "uguali"]},
+    {d:"Che cos'è l'unità di misura sulla retta?", r:"La distanza tra due tacche vicine."},
+    /* concordi, discordi, opposti, valore assoluto */
+    {d:"+1 e +4 sono concordi, discordi o opposti?", r:"Concordi: hanno lo stesso segno.", scelte:["concordi", "discordi", "opposti"]},
+    {d:"−5 e +9 sono concordi, discordi o opposti?", r:"Discordi: hanno segno diverso.", scelte:["concordi", "discordi", "opposti"]},
+    {d:"−9 e +9 come si chiamano?", r:"Opposti: stesso valore assoluto e segno diverso.", scelte:["concordi", "discordi", "opposti"]},
+    {d:"Qual è l'opposto di −0,8?", r:"+0,8."},
+    {d:"Quanto vale |−11|?", r:"11.", scelte:["−11", "11", "0"]},
+    {d:"Quanto vale |0|?", r:"0."},
+    {d:"Che cosa vuol dire valore assoluto?", r:"Il numero senza segno, cioè la sua distanza dallo zero."},
+    {d:"Ieri c'erano −4 °C. Oggi la temperatura è l'opposto del triplo di quella di ieri. Quanti gradi oggi?", r:"+12 °C: il triplo è −12, l'opposto è +12."},
+    /* confronto */
+    {d:"Chi è maggiore: 0 °C o −8 °C?", r:"0 °C: lo zero è maggiore di ogni negativo.", scelte:["0 °C", "−8 °C"]},
+    {d:"Chi è maggiore: −3 o −7?", r:"−3: tra due negativi vince quello più vicino allo zero.", scelte:["−3", "−7"]},
+    {d:"Chi è maggiore: +1 o −100?", r:"+1: il positivo vince sempre.", scelte:["+1", "−100"]},
+    {d:"Mettete in ordine crescente: +3, −5, 0, −2.", r:"−5 < −2 < 0 < +3."},
+    {d:"Mettete il simbolo giusto: −12 … −15", r:"−12 > −15."},
+    {d:"Vero o falso: −8 è più grande di −3 perché 8 è più grande di 3.", r:"Falso: −8 < −3, perché −3 è più vicino allo zero.", scelte:["vero", "falso"]},
+    {d:"Sulla retta, quale numero è maggiore?", r:"Quello che sta più a destra."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
