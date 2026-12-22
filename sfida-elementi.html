@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: i primi elementi della geometria</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su punto, linea, retta, piano, assiomi e piano cartesiano (1ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · I primi elementi della geometria (1ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8", VERDE = "#2E8B57";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const punto = (x, y, c = INK) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}" stroke="${INK}" stroke-width="2"/>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+
+/* quattro linee: aperta semplice, chiusa semplice, aperta intrecciata, chiusa intrecciata */
+const LINEE = foglio(440, 280, "Quattro linee numerate: 1 una linea ondulata con due estremi, 2 un ovale, 3 una linea con un cappio e due estremi, 4 una linea a forma di otto",
+  `<path d="M220 14V266M14 140H426" stroke="${INK}" stroke-width="1.5" stroke-dasharray="5 6" opacity=".5"/>
+   <g fill="none" stroke="${BLU}" stroke-width="5" stroke-linecap="round">
+   <path d="M64 88c22-60 48-56 62-14s36 44 62-22"/>
+   <ellipse cx="336" cy="76" rx="62" ry="38"/>
+   <path d="M60 236C120 230 160 210 150 184S104 170 108 200S150 240 194 222"/>
+   <path d="M336 206C310 172 268 176 268 206S310 240 336 206S404 176 404 206S362 240 336 206Z"/></g>
+   ${numero(32, 32, 1)}${numero(244, 32, 2)}${numero(32, 160, 3)}${numero(244, 160, 4)}`);
+
+/* tre linee: retta, semiretta, curva aperta */
+const RETTE = foglio(440, 250, "Tre linee numerate: 1 una linea dritta che continua da tutte e due le parti, 2 una linea dritta che parte dal punto O e continua da una parte sola, 3 una linea curva con due estremi",
+  `<g stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"><path d="M112 50H372"/><path d="M72 50h28M384 50h28" stroke-dasharray="2 10"/>
+   <path d="M90 128H372"/><path d="M384 128h28" stroke-dasharray="2 10"/>
+   <path d="M90 208c60-50 110 40 170 0s90-10 120-20"/></g>
+   ${punto(90, 128, ROSSO)}${scritta(90, 102, "O", 24, ROSSO)}${punto(90, 208)}${punto(380, 188)}
+   ${numero(34, 50, 1)}${numero(34, 128, 2)}${numero(34, 208, 3)}`);
+
+/* punti allineati e no: M, N, P sulla retta s, Q fuori */
+const ALLINEATI = foglio(440, 220, "Una retta s con i punti M, N e P sopra la retta; il punto Q è fuori dalla retta",
+  `<path d="M24 176L416 60" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>${scritta(404, 90, "s", 26)}
+   ${[["M", 90], ["N", 200], ["P", 320]].map(([l, x]) => { const y = 176 - (x - 24) * 116 / 392; return punto(x, y, BLU) + scritta(x - 6, y - 26, l, 26, BLU); }).join("")}
+   ${punto(290, 172, ROSSO)}${scritta(318, 172, "Q", 26, ROSSO)}`);
+
+/* piano cartesiano con A (6; 3), B (3; 6), C (0; 4) */
+const CARTESIANO = (() => { const X = n => 50 + n * 36, Y = n => 296 - n * 36; let s = "";
+  for(let n = 1; n <= 7; n++) s += `<path d="M${X(n)} ${Y(0)}V${Y(7)}M${X(0)} ${Y(n)}H${X(7)}" stroke="#C9D5E6" stroke-width="1.5"/>`;
+  s += `<path d="M${X(0)} ${Y(0)}H${X(7) + 22}M${X(0)} ${Y(0)}V${Y(7) - 12}" stroke="${INK}" stroke-width="3.5" fill="none"/><path d="M${X(7) + 34} ${Y(0)}l-14-8v16zM${X(0)} ${Y(7) - 24}l-8 14h16z" fill="${INK}"/>`;
+  for(let n = 1; n <= 7; n++) s += scritta(X(n), Y(0) + 22, n, 20) + scritta(X(0) - 20, Y(n), n, 20);
+  s += scritta(X(0) - 18, Y(0) + 22, "O", 22) + scritta(X(7) + 28, Y(0) - 24, "x", 24) + scritta(X(0) + 22, Y(7) - 14, "y", 24);
+  for(const [l, a, b, c] of [["A", 6, 3, BLU], ["B", 3, 6, ROSSO], ["C", 0, 4, VERDE]]) s += punto(X(a), Y(b), c) + scritta(X(a) + 18, Y(b) - 17, l, 26, c);
+  return foglio(350, 340, "Piano cartesiano con gli assi x e y numerati da 1 a 7 e tre punti A, B e C; C è sull'asse y", s); })();
+
+const SFIDA = {
+  id:"elementi", titolo:"I primi elementi della geometria", classe:"1ª", materia:"Geometria",
+  domande:[
+    /* realtà e modello, piano e solido */
+    {d:"Che cosa studia la geometria?", r:"La forma e l'estensione degli oggetti. La parola vuol dire «misura della terra»."},
+    {d:"La lavagna è il modello di quale figura geometrica?", r:"Del rettangolo.", scelte:["quadrato", "rettangolo", "cerchio"]},
+    {d:"Quante dimensioni ha una figura piana? E una figura solida?", r:"Piana 2 (lunghezza e larghezza), solida 3 (c'è anche l'altezza)."},
+    {d:"Un dado è il modello di una figura piana o solida?", r:"Solida: è un cubo.", scelte:["piana", "solida"]},
+    {d:"Tra queste figure, qual è quella solida?", r:"La sfera.", scelte:["cerchio", "triangolo", "sfera"]},
+    {d:"Di un astuccio quale di queste è una proprietà geometrica?", r:"Ha 6 facce: il colore e il peso non sono proprietà geometriche.", scelte:["è rosso", "ha 6 facce", "pesa 150 g"]},
+    /* punto */
+    {d:"Quante dimensioni ha il punto?", r:"Nessuna: né lunghezza, né larghezza, né altezza.", scelte:["nessuna", "una", "due"]},
+    {d:"Fate un esempio di punto nella realtà.", r:"Una città sulla mappa, una stella nel cielo, un granello di sabbia…"},
+    {d:"Vero o falso: il punto è lungo un millimetro.", r:"Falso: il punto non ha dimensioni.", scelte:["vero", "falso"]},
+    {d:"Come si dà il nome a un punto? E a una retta?", r:"Al punto con una lettera maiuscola (A), alla retta con una minuscola (r)."},
+    {d:"Che cosa vuol dire P ≡ Q?", r:"Che i punti P e Q coincidono: sono nello stesso posto."},
+    /* linea */
+    {d:"Quante dimensioni ha la linea? Quale?", r:"Una sola: la lunghezza."},
+    {d:"Guardate le linee: com'è la numero 1?", r:"Aperta e semplice: ha due estremi e non si incrocia.", fig:LINEE, scelte:["aperta e semplice", "chiusa e semplice", "aperta e intrecciata"]},
+    {d:"Guardate le linee: quali sono intrecciate?", r:"La 3 e la 4: si incrociano.", fig:LINEE, scelte:["1 e 2", "2 e 4", "3 e 4"]},
+    {d:"Guardate le linee: quali sono chiuse?", r:"La 2 e la 4: non hanno estremi.", fig:LINEE, scelte:["1 e 3", "2 e 4", "3 e 4"]},
+    {d:"Il bordo di una moneta è una linea aperta o chiusa?", r:"Chiusa (e semplice).", scelte:["aperta", "chiusa"]},
+    {d:"Il letto di un fiume è una linea aperta o chiusa?", r:"Aperta: ha due estremi.", scelte:["aperta", "chiusa"]},
+    /* retta, semiretta, piano */
+    {d:"Che cos'è una retta?", r:"Una linea dritta senza inizio e senza fine: è illimitata nei due versi."},
+    {d:"Guardate la figura: quale numero indica la semiretta?", r:"Il 2: ha un'origine (O) ma non ha fine.", fig:RETTE, scelte:["1", "2", "3"]},
+    {d:"Guardate la figura: quale numero indica la retta?", r:"L'1: continua da tutte e due le parti.", fig:RETTE, scelte:["1", "2", "3"]},
+    {d:"Un raggio di sole a che cosa assomiglia: retta o semiretta?", r:"Semiretta: parte dal sole e non finisce.", scelte:["retta", "semiretta"]},
+    {d:"Quante dimensioni ha il piano? Ha dei bordi?", r:"Due dimensioni (lunghezza e larghezza) e nessun bordo: è illimitato."},
+    {d:"Con quali lettere si dà il nome ai piani?", r:"Con le lettere greche: α (alfa), β (beta), γ (gamma).", scelte:["maiuscole", "minuscole", "greche"]},
+    {d:"Una retta divide il piano in due parti. Come si chiamano?", r:"Semipiani.", scelte:["semirette", "semipiani", "metà"]},
+    /* assiomi */
+    {d:"Che cos'è un assioma?", r:"Una regola che si accetta come vera senza dimostrarla, come le regole di un gioco."},
+    {d:"Chi ha scritto gli assiomi della geometria, in Grecia, circa 300 anni prima di Cristo?", r:"Euclide.", scelte:["Euclide", "Cartesio", "Pitagora"]},
+    {d:"Quante rette passano per un punto?", r:"Infinite: formano un fascio di rette.", scelte:["una", "due", "infinite"]},
+    {d:"Quante rette passano per due punti distinti?", r:"Una sola.", scelte:["una sola", "due", "infinite"]},
+    {d:"Perché uno sgabello a tre gambe non traballa mai?", r:"Perché tre punti non allineati individuano un solo piano."},
+    {d:"Guardate la figura: M, N e P sono allineati? Perché?", r:"Sì: stanno sulla stessa retta s.", fig:ALLINEATI, scelte:["sì", "no"]},
+    {d:"Guardate la figura: M, N e Q sono allineati? Perché?", r:"No: Q è fuori dalla retta che passa per M e N.", fig:ALLINEATI, scelte:["sì", "no"]},
+    /* piano cartesiano */
+    {d:"Come si chiama l'asse orizzontale del piano cartesiano? E quello verticale?", r:"Orizzontale: asse x (delle ascisse). Verticale: asse y (delle ordinate)."},
+    {d:"Quali sono le coordinate dell'origine O?", r:"(0; 0).", scelte:["(0; 0)", "(1; 1)", "(0; 1)"]},
+    {d:"Guardate il piano cartesiano: quali sono le coordinate di A?", r:"(6; 3): prima la x, poi la y.", fig:CARTESIANO, scelte:["(3; 6)", "(6; 3)", "(6; 6)"]},
+    {d:"Guardate il piano cartesiano: quale punto ha coordinate (3; 6)?", r:"Il punto B.", fig:CARTESIANO, scelte:["A", "B", "C"]},
+    {d:"Guardate il piano cartesiano: quali sono le coordinate di C?", r:"(0; 4): è sull'asse y, quindi la x è 0.", fig:CARTESIANO, scelte:["(4; 0)", "(0; 4)", "(4; 4)"]},
+    {d:"(2; 5) e (5; 2) indicano lo stesso punto?", r:"No: l'ordine conta, prima la x e poi la y.", scelte:["sì", "no"]},
+    {d:"Quanti numeri servono per trovare un punto sul piano? Fate un esempio.", r:"Due, come nella battaglia navale (B5) o al cinema (fila F, posto 12)."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
