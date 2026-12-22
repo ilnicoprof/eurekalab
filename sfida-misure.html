@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: metodo, grandezze e misure</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su metodo scientifico, grandezze, equivalenze, strumenti, massa, volume e densità (1ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Metodo, grandezze e misure (1ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+
+/* le sei tappe, la quarta da scoprire */
+const TAPPE = foglio(440, 250, "Le sei tappe del metodo scientifico in ordine: 1 osservo, 2 mi chiedo, 3 mi informo, 4 da scoprire, 5 provo, 6 comunico",
+  [["osservo", 0, 0], ["mi chiedo", 1, 0], ["mi informo", 2, 0], ["?", 0, 1], ["provo", 1, 1], ["comunico", 2, 1]].map(([t, c, r], i) => { const x = 18 + c * 138, y = 34 + r * 106, q = t === "?";
+    return `<rect x="${x}" y="${y}" width="126" height="78" rx="12" fill="${q ? "#FFF3C4" : "#E3F4FF"}" stroke="${INK}" stroke-width="2.5"${q ? ' stroke-dasharray="7 5"' : ""}/>` + scritta(x + 63, y + 22, i + 1, 20, BLU) + scritta(x + 63, y + 52, t, q ? 32 : 21, q ? ROSSO : INK); }).join(""));
+
+/* la scala delle lunghezze, in discesa da km a mm */
+const SCALA = foglio(470, 260, "Una scala che scende con sette gradini: km, hm, dam, m, dm, cm, mm; scendendo di un gradino si moltiplica per 10",
+  ["km", "hm", "dam", "m", "dm", "cm", "mm"].map((u, i) => { const x = 18 + i * 62, y = 42 + i * 26; return `<rect x="${x}" y="${y}" width="62" height="${240 - y}" fill="${u === "m" ? "#FFD43B" : "#D7F5E5"}" stroke="${INK}" stroke-width="2.5"/>` + scritta(x + 31, y + 19, u, 22); }).join("")
+  + scritta(356, 40, "scendo: × 10", 24, BLU) + `<path d="M290 64L398 110" stroke="${BLU}" stroke-width="4"/><path d="M410 115l-17-0 7-15z" fill="${BLU}"/>`);
+
+/* bicchiere con due liquidi: sopra il giallo, sotto l'azzurro */
+const LIQUIDI = foglio(360, 270, "Un bicchiere con due liquidi che non si mescolano: l'olio sta sopra, l'acqua sta sotto",
+  `<path d="M66 92H214V218Q214 236 196 236H84Q66 236 66 218Z" fill="#8CC8F2"/><rect x="66" y="92" width="148" height="56" fill="#FFD43B"/>
+   <path d="M66 148H214" stroke="${INK}" stroke-width="2"/><path d="M66 36V218Q66 236 84 236H196Q214 236 214 218V36" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M66 92H214" stroke="${INK}" stroke-width="2"/>
+   <path d="M222 120h30M222 192h30" stroke="${INK}" stroke-width="2.5"/>${scritta(286, 120, "olio", 26)}${scritta(296, 192, "acqua", 26)}`);
+
+/* bilancia vuota che segna già 1 kg */
+const BILANCIA = foglio(360, 250, "Una bilancia da cucina con il piatto vuoto: il display segna 1 chilogrammo",
+  `<path d="M70 62H290L268 92H92Z" fill="#D5DCE6" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="166" y="92" width="28" height="20" fill="#A9B4C6" stroke="${INK}" stroke-width="2.5"/>
+   <path d="M84 112H276L300 214H60Z" fill="#F1F5FB" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+   <rect x="118" y="136" width="124" height="52" rx="8" fill="#CFEFD9" stroke="${INK}" stroke-width="2.5"/>${scritta(180, 163, "1,0 kg", 30)}${scritta(180, 38, "vuota", 22)}`);
+
+const SFIDA = {
+  id:"misure", titolo:"Metodo, grandezze e misure", classe:"1ª", materia:"Scienze",
+  domande:[
+    /* metodo scientifico */
+    {d:"Chi è considerato il padre del metodo scientifico?", r:"Galileo Galilei.", scelte:["Galileo Galilei", "Isaac Newton", "Archimede"]},
+    {d:"A che cosa serve il metodo scientifico?", r:"A rispondere alle domande sulla natura, seguendo una serie di tappe."},
+    {d:"Guardate le tappe del metodo: quale manca al numero 4?", r:"L'ipotesi: una possibile risposta.", fig:TAPPE, scelte:["ipotesi", "misura", "equivalenza"]},
+    {d:"Che cos'è un'ipotesi?", r:"Una possibile risposta, da mettere alla prova con un esperimento."},
+    {d:"Se l'esperimento dice che l'ipotesi è sbagliata, che cosa si fa?", r:"Si fa un'altra ipotesi e si riprova.", scelte:["si rinuncia", "si fa un'altra ipotesi", "si cambia domanda"]},
+    {d:"Qual è l'ultima tappa del metodo scientifico?", r:"Comunicare i risultati agli altri.", scelte:["osservare", "provare", "comunicare"]},
+    {d:"Il caffè sale nella zolletta di zucchero. Come si chiama questo fenomeno?", r:"Capillarità: i liquidi salgono negli spazi stretti.", scelte:["capillarità", "densità", "portata"]},
+    {d:"Quale scienza studia gli esseri viventi?", r:"La biologia.", scelte:["la chimica", "la biologia", "l'astronomia"]},
+    {d:"Che cosa vuol dire classificare?", r:"Dividere in gruppi secondo un criterio, per esempio i mattoncini per colore."},
+    /* grandezze */
+    {d:"Che cos'è una grandezza fisica?", r:"Una caratteristica che si può misurare."},
+    {d:"Quale di queste cose si può misurare?", r:"La durata della ricreazione: simpatia e bellezza non sono grandezze fisiche.", scelte:["la simpatia", "la durata della ricreazione", "la bellezza di un film"]},
+    {d:"Da che cosa è formata una misura? Fate un esempio.", r:"Da un numero e un'unità di misura: per esempio 1,4 kg."},
+    {d:"Taglio a metà una pizza: la sua massa cambia? È una grandezza estensiva o intensiva?", r:"Sì, si dimezza: la massa è estensiva.", scelte:["estensiva", "intensiva"]},
+    {d:"Verso metà tè caldo in un'altra tazza: la temperatura in quel momento si dimezza? È estensiva o intensiva?", r:"No: la temperatura non dipende dalla quantità, è intensiva.", scelte:["estensiva", "intensiva"]},
+    {d:"Misurate il banco a spanne in due e trovate numeri diversi. Perché?", r:"Perché le mani sono diverse: serve un'unità uguale per tutti."},
+    {d:"Qual è l'unità della lunghezza nel Sistema Internazionale? E quella della massa?", r:"Il metro (m) e il chilogrammo (kg)."},
+    {d:"Quale unità di misura si usa per il tempo nel Sistema Internazionale?", r:"Il secondo (s).", scelte:["il minuto", "l'ora", "il secondo"]},
+    /* equivalenze */
+    {d:"Nella scala delle misure scendo di un gradino, per esempio da m a dm. Moltiplico o divido per 10?", r:"Moltiplico per 10.", scelte:["moltiplico", "divido"]},
+    {d:"Guardate la scala: 5 km quanti metri sono?", r:"5000 m: scendo 3 gradini, × 1000.", fig:SCALA, scelte:["50 m", "500 m", "5000 m"]},
+    {d:"Guardate la scala: 450 cm quanti metri sono?", r:"4,5 m: salgo 2 gradini, : 100.", fig:SCALA, scelte:["45 m", "4,5 m", "0,45 m"]},
+    {d:"3000 mg quanti grammi sono?", r:"3 g."},
+    /* strumenti ed errori */
+    {d:"Che cos'è la portata di uno strumento?", r:"La misura più grande che sa leggere.", scelte:["la misura più grande", "la misura più piccola"]},
+    {d:"Che cos'è la sensibilità di uno strumento?", r:"La misura più piccola che sa leggere.", scelte:["la misura più grande", "la misura più piccola"]},
+    {d:"Un righello arriva a 30 cm e ha le tacche ogni millimetro. Qual è la portata e qual è la sensibilità?", r:"Portata 30 cm, sensibilità 1 mm."},
+    {d:"Guardate la bilancia vuota: che tipo di errore farà?", r:"Sistematico: sbaglia sempre nello stesso modo, 1 kg in più.", fig:BILANCIA, scelte:["sistematico", "accidentale"]},
+    {d:"Guardate la bilancia vuota: ci metto sopra 3 kg di mele. Quanto segna?", r:"4 kg: aggiunge sempre 1 kg.", fig:BILANCIA, scelte:["2 kg", "3 kg", "4 kg"]},
+    {d:"Come si riducono gli errori accidentali?", r:"Si ripete la misura più volte e si fa la media."},
+    {d:"Tre misure di tempo: 12 s, 13 s e 14 s. Qual è la media?", r:"13 s: (12 + 13 + 14) : 3 = 39 : 3."},
+    /* spazio, materia, tempo */
+    {d:"Con quale unità si misura la superficie? E il volume?", r:"La superficie in metri quadrati (m²), il volume in metri cubi (m³)."},
+    {d:"3 m² quanti dm² sono?", r:"300 dm²: con le superfici ogni gradino vale × 100.", scelte:["30", "300", "3000"]},
+    {d:"1 litro a quale volume corrisponde?", r:"A 1 dm³.", scelte:["1 cm³", "1 dm³", "1 m³"]},
+    {d:"Che differenza c'è tra massa e peso?", r:"La massa è la quantità di materia, il peso è la forza con cui il pianeta la attira."},
+    {d:"Un astronauta va sulla Luna: che cosa cambia, la massa o il peso?", r:"Il peso: diventa 1/6. La massa resta uguale.", scelte:["la massa", "il peso", "tutti e due"]},
+    {d:"Come si calcola la densità?", r:"Massa diviso volume: d = m : V.", scelte:["massa × volume", "massa : volume", "volume : massa"]},
+    {d:"Guardate il bicchiere: quale liquido è meno denso?", r:"L'olio: per questo galleggia sull'acqua.", fig:LIQUIDI, scelte:["l'olio", "l'acqua"]},
+    {d:"Un oggetto ha la massa di 20 g e il volume di 10 cm³. Qual è la sua densità?", r:"2 g/cm³: 20 : 10. È più denso dell'acqua (1 g/cm³)."},
+    {d:"Quanti secondi ci sono in un'ora?", r:"3600: 60 minuti × 60 secondi.", scelte:["60", "600", "3600"]},
+    {d:"Vero o falso: per passare dalle ore ai minuti si moltiplica per 10.", r:"Falso: con il tempo si moltiplica per 60.", scelte:["vero", "falso"]}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
