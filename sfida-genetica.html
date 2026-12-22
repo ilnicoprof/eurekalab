@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: genetica e DNA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su Mendel, geni e alleli, quadrato di Punnett e DNA (3ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Genetica e DNA (3ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo («Perché ti assomiglio?»). Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", GIALLO = "#FFD43B", VERDE = "#7BC86C";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const pisello = (x, y, col, r = 22) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${INK}" stroke-width="2.5"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 5}" fill="#FFFFFF" opacity=".6"/>`;
+
+/* quadrato di Punnett Gg × Gg con una casella da scoprire */
+const PUNNETT = foglio(340, 320, "Quadrato di Punnett: sopra i gameti G e g di un genitore, a lato G e g dell'altro; le caselle sono GG, Gg, Gg e una casella con il punto di domanda in basso a destra",
+  `${scritta(170, 30, "Gg × Gg", 26)}
+   ${[["G", 175], ["g", 265]].map(([a, x]) => `<rect x="${x - 40}" y="54" width="80" height="44" rx="8" fill="#FFF3C4" stroke="${INK}" stroke-width="2.5"/>` + scritta(x, 76, a, 28)).join("")}
+   ${[["G", 145], ["g", 235]].map(([a, y]) => `<rect x="40" y="${y - 40}" width="80" height="80" rx="8" fill="#FFF3C4" stroke="${INK}" stroke-width="2.5"/>` + scritta(80, y, a, 28)).join("")}
+   ${[["GG", 175, 145], ["Gg", 265, 145], ["Gg", 175, 235], ["?", 265, 235]].map(([t, x, y]) => `<rect x="${x - 40}" y="${y - 40}" width="80" height="80" rx="8" fill="${t === "?" ? "#E3F4FF" : "#FFFFFF"}" stroke="${INK}" stroke-width="2.5"/>` + scritta(x, y, t, 30)).join("")}`);
+
+/* la F2 di Mendel: 3 gialli e 1 verde */
+const PISELLI = foglio(440, 250, "Incrocio tra due piselli ibridi gialli: nella F2 nascono 3 piselli gialli e 1 verde",
+  `${pisello(150, 56, GIALLO)}${scritta(220, 56, "×", 30)}${pisello(290, 56, GIALLO)}
+   ${scritta(220, 104, "ibrido × ibrido", 20)}
+   <path d="M220 122v22" stroke="${INK}" stroke-width="3"/><path d="M220 154l-8-12h16z" fill="${INK}"/>
+   ${[GIALLO, GIALLO, GIALLO, VERDE].map((c, i) => pisello(100 + i * 80, 196, c)).join("")}
+   ${scritta(40, 196, "F2", 22)}`);
+
+/* un tratto di DNA: le basi di sotto vanno completate */
+const BASI = foglio(460, 230, "Un tratto di DNA: sopra le basi A, T, C, G, G; sotto le basi complementari da trovare, tutte con il punto di domanda",
+  `<path d="M40 70H420M40 170H420" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+   ${["A", "T", "C", "G", "G"].map((b, i) => { const x = 80 + i * 75, col = {A:"#E2574C", T:"#3B7DD8", C:"#7BC86C", G:"#FFD43B"}[b];
+     return `<path d="M${x} 74v32" stroke="${INK}" stroke-width="3"/><rect x="${x - 22}" y="86" width="44" height="30" rx="6" fill="${col}" stroke="${INK}" stroke-width="2"/>` + scritta(x, 101, b, 22)
+       + `<path d="M${x} 134v32" stroke="${INK}" stroke-width="3"/><rect x="${x - 22}" y="124" width="44" height="30" rx="6" fill="#FFFFFF" stroke="${INK}" stroke-width="2" stroke-dasharray="5 3"/>` + scritta(x, 139, "?", 22); }).join("")}
+   ${scritta(230, 30, "filamento 1", 20)}${scritta(230, 204, "filamento 2", 20)}`);
+
+/* la famiglia di Leo e Nina */
+const FAMIGLIA = foglio(440, 290, "Una famiglia: la mamma ha gli occhi azzurri e i capelli lisci, il papà ha gli occhi scuri, i capelli ricci e le lentiggini; il figlio Leo e la figlia Nina",
+  `${[["mamma", 110, 70, "#3B7DD8", false, false], ["papà", 330, 70, "#6B4226", true, true], ["Leo", 150, 214, "#3B7DD8", true, false], ["Nina", 290, 214, "#6B4226", false, true]].map(([n, x, y, occhi, ricci, lentiggini]) =>
+     `<circle cx="${x}" cy="${y}" r="34" fill="#F2C29B" stroke="${INK}" stroke-width="2.5"/>`
+     + (ricci ? [-24, -12, 0, 12, 24].map(d => `<circle cx="${x + d}" cy="${y - 32}" r="9" fill="#8A5A3A" stroke="${INK}" stroke-width="1.5"/>`).join("") : `<path d="M${x - 34} ${y - 4}q2-34 34-34t34 34q-10-18-34-18t-34 18z" fill="#E8C070" stroke="${INK}" stroke-width="1.5"/>`)
+     + `<circle cx="${x - 12}" cy="${y + 2}" r="5" fill="${occhi}"/><circle cx="${x + 12}" cy="${y + 2}" r="5" fill="${occhi}"/><path d="M${x - 10} ${y + 18}q10 8 20 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`
+     + (lentiggini ? [[-18, 12], [-12, 15], [12, 15], [18, 12]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="1.8" fill="#A0522D"/>`).join("") : "")
+     + scritta(x, y + 52, n, 20)).join("")}
+   <path d="M150 70H290" stroke="${INK}" stroke-width="2.5"/><path d="M220 70v82H150v14M220 152h70v14" fill="none" stroke="${INK}" stroke-width="2.5"/>`);
+
+const SFIDA = {
+  id:"genetica", titolo:"Genetica e DNA", classe:"3ª", materia:"Scienze",
+  domande:[
+    /* ereditarietà e cromosomi */
+    {d:"Che cos'è l'ereditarietà?", r:"Il passaggio dei caratteri dai genitori ai figli. La scienza che la studia è la genetica."},
+    {d:"Guardate la famiglia: da chi ha preso Leo gli occhi azzurri? E i capelli ricci?", r:"Gli occhi azzurri dalla mamma, i capelli ricci dal papà: metà dei caratteri arriva da ciascun genitore.", fig:FAMIGLIA},
+    {d:"Quanti cromosomi ci sono in ogni cellula del nostro corpo?", r:"46, in 23 coppie.", scelte:["23", "46", "92"]},
+    {d:"Quanti cromosomi arrivano dalla mamma e quanti dal papà?", r:"23 dalla mamma (con l'ovocita) e 23 dal papà (con lo spermatozoo)."},
+    {d:"Che cos'è la meiosi?", r:"La divisione che da 1 cellula forma 4 gameti, ognuno con metà cromosomi e un mix diverso."},
+    {d:"Quanti cromosomi ha uno spermatozoo?", r:"23: la metà.", scelte:["23", "46", "4"]},
+    {d:"Perché due fratelli non sono mai uguali (se non sono gemelli identici)?", r:"Con la meiosi ogni gamete ha un mix diverso di cromosomi: è come mescolare le carte."},
+    /* Mendel */
+    {d:"Chi era Gregor Mendel?", r:"Il monaco che scoprì le leggi dell'ereditarietà contando migliaia di piante di pisello."},
+    {d:"Perché Mendel usò proprio i piselli? Dite almeno un motivo.", r:"Hanno caratteri con due forme ben distinte, crescono in fretta e si incrociano a mano."},
+    {d:"Che cos'è una linea pura?", r:"Piante che, incrociate tra loro, fanno figli sempre uguali."},
+    {d:"Linea pura gialla × linea pura verde: di che colore sono i figli (F1)?", r:"Tutti gialli: è la prima legge, la dominanza.", scelte:["tutti gialli", "tutti verdi", "metà e metà"]},
+    {d:"Come si chiama il carattere che si vede nei figli ibridi?", r:"Dominante.", scelte:["dominante", "recessivo"]},
+    {d:"Come si chiama il carattere che resta nascosto?", r:"Recessivo.", scelte:["dominante", "recessivo"]},
+    {d:"Guardate la figura: quale legge di Mendel mostra?", r:"La seconda legge (segregazione): dagli ibridi torna il recessivo, 3 gialli e 1 verde.", fig:PISELLI, scelte:["prima", "seconda", "terza"]},
+    {d:"Nella F2, che percentuale di figli mostra il carattere recessivo?", r:"Il 25%, cioè 1 su 4.", scelte:["25%", "50%", "75%"]},
+    {d:"Che cosa vogliono dire F1 e F2?", r:"F1 = i figli dell'incrocio; F2 = i figli dei figli (i nipoti)."},
+    {d:"Che cosa dice la terza legge di Mendel?", r:"Ogni carattere si eredita per conto suo (indipendenza): possono nascere semi gialli e rugosi."},
+    {d:"Mendel contò 6022 semi gialli e 2001 verdi. Che rapporto è, più o meno?", r:"Circa 3 a 1."},
+    /* geni e alleli */
+    {d:"Che cos'è un gene?", r:"Un tratto di DNA con le istruzioni per un carattere."},
+    {d:"Che cosa sono gli alleli?", r:"Le versioni diverse di uno stesso gene, per esempio G (giallo) e g (verde)."},
+    {d:"Perché si scrive G maiuscola e g minuscola?", r:"La maiuscola indica l'allele dominante, la minuscola il recessivo."},
+    {d:"GG è omozigote o eterozigote?", r:"Omozigote: due alleli uguali.", scelte:["omozigote", "eterozigote"]},
+    {d:"Gg è omozigote o eterozigote? Di che colore è il seme?", r:"Eterozigote; il seme è giallo, perché G è dominante."},
+    {d:"Che differenza c'è tra genotipo e fenotipo?", r:"Il genotipo sono gli alleli che hai (la ricetta), il fenotipo è il carattere che si vede (la torta)."},
+    {d:"Un seme verde: qual è il suo genotipo?", r:"gg: il recessivo si vede solo con due alleli recessivi.", scelte:["GG", "Gg", "gg"]},
+    {d:"Guardate il quadrato di Punnett: che cosa va nella casella con il punto di domanda?", r:"gg: un seme verde.", fig:PUNNETT, scelte:["GG", "Gg", "gg"]},
+    {d:"Guardate il quadrato di Punnett: quanti figli su 4 hanno il seme giallo?", r:"3 su 4: GG, Gg e Gg.", fig:PUNNETT, scelte:["1", "2", "3"]},
+    {d:"Che cos'è la codominanza? Fate un esempio.", r:"Si vedono tutti e due gli alleli insieme, come nel gruppo sanguigno AB."},
+    {d:"L'altezza dipende da un solo gene?", r:"No: è un'eredità poligenica, decisa da tanti geni (e anche dall'ambiente).", scelte:["sì", "no"]},
+    /* DNA */
+    {d:"Dove si trova il DNA nelle nostre cellule?", r:"Nel nucleo."},
+    {d:"Da che cosa è formato un nucleotide?", r:"Fosfato + zucchero + base azotata."},
+    {d:"Quali sono le 4 basi azotate del DNA?", r:"A, T, C, G (adenina, timina, citosina, guanina)."},
+    {d:"Con quale base si appaia sempre la A? E la C?", r:"A con T, C con G."},
+    {d:"Guardate il DNA: quali basi vanno nel secondo filamento?", r:"T A G C C.", fig:BASI},
+    {d:"Perché il DNA si chiama doppia elica?", r:"Sono due filamenti attorcigliati, come una scala a chiocciola."},
+    {d:"Quale coppia di cromosomi decide se si è maschio o femmina?", r:"La 23ª: XX femmina, XY maschio.", scelte:["XX femmina, XY maschio", "XY femmina, XX maschio"]},
+    {d:"Che differenze ci sono tra RNA e DNA?", r:"L'RNA ha un solo filamento e ha la U al posto della T."},
+    {d:"Che cosa succede nella trascrizione? E nella traduzione?", r:"Trascrizione: il DNA viene copiato in mRNA nel nucleo. Traduzione: il ribosoma legge l'mRNA e monta la proteina."},
+    {d:"Che cos'è un codone?", r:"Un gruppo di 3 basi che corrisponde a 1 amminoacido. AUG = inizio, UAA = stop.", scelte:["1 base", "3 basi", "23 basi"]},
+    {d:"Che cos'è una mutazione? Fate un esempio.", r:"Un cambiamento nel DNA, per esempio una base sostituita, come nell'anemia falciforme."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
