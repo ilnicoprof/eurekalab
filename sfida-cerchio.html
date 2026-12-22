@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: circonferenza e cerchio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su raggio, diametro, pi greco, lunghezza, area, archi, settori e corona (3ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Circonferenza e cerchio (3ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8", VERDE = "#2F8F5B", GIALLO = "#FFD43B";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+const P = (cx, cy, r, gradi) => (cx + r * Math.cos(gradi * Math.PI / 180)).toFixed(1) + " " + (cy + r * Math.sin(gradi * Math.PI / 180)).toFixed(1);
+const cerchio = (cx, cy, r, c = "none") => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="3"/>`;
+const centro = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="5" fill="${INK}"/>`;
+
+/* 1 raggio, 2 diametro, 3 corda, 4 arco */
+const ELEMENTI = foglio(390, 300, "Una circonferenza di centro O con quattro elementi numerati: 1 un segmento dal centro al bordo, 2 un segmento da bordo a bordo che passa per O, 3 un segmento da bordo a bordo che non passa per O, 4 un pezzo del bordo",
+  cerchio(190, 150, 116) + `<path d="M${P(190, 150, 116, 200)}L${P(190, 150, 116, 20)}" stroke="${BLU}" stroke-width="5"/><path d="M190 150L${P(190, 150, 116, 285)}" stroke="${ROSSO}" stroke-width="5"/><path d="M${P(190, 150, 116, 75)}L${P(190, 150, 116, 160)}" stroke="${VERDE}" stroke-width="5"/><path d="M${P(190, 150, 116, 310)}A116 116 0 0 1 ${P(190, 150, 116, 365)}" fill="none" stroke="#F08A24" stroke-width="9" stroke-linecap="round"/>`
+  + centro(190, 150) + scritta(200, 176, "O", 24) + numero(180, 82, 1) + numero(126, 100, 2) + numero(172, 210, 3) + numero(326, 96, 4));
+
+/* 1 corona, 2 settore, 3 segmento circolare */
+const PARTI = foglio(450, 200, "Tre cerchi con una parte colorata: 1 la zona tra due circonferenze con lo stesso centro, 2 la zona tra due raggi, 3 la zona tra un arco e la sua corda",
+  cerchio(82, 80, 56, GIALLO) + cerchio(82, 80, 28, "#FFFFFF") + centro(82, 80)
+  + cerchio(225, 80, 56, "#FFFFFF") + `<path d="M225 80L${P(225, 80, 56, 280)}A56 56 0 0 1 ${P(225, 80, 56, 350)}Z" fill="${GIALLO}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` + centro(225, 80)
+  + cerchio(368, 80, 56, "#FFFFFF") + `<path d="M${P(368, 80, 56, 20)}A56 56 0 0 1 ${P(368, 80, 56, 160)}Z" fill="${GIALLO}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` + centro(368, 80)
+  + numero(82, 168, 1) + numero(225, 168, 2) + numero(368, 168, 3));
+
+/* arco di 90° su una circonferenza di 40π cm */
+const ARCO = foglio(420, 280, "Una circonferenza lunga 40 pi greco centimetri con un angolo al centro di 90 gradi; l'arco che apre è segnato con la lettera l",
+  cerchio(150, 142, 108, "#F1F5FB") + `<path d="M150 34V142H258" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M150 114h28v28" fill="none" stroke="${INK}" stroke-width="3"/><path d="M150 34A108 108 0 0 1 258 142" fill="none" stroke="${ROSSO}" stroke-width="9" stroke-linecap="round"/>`
+  + centro(150, 142) + scritta(203, 100, "90°", 24) + scritta(246, 54, "l", 34, ROSSO) + scritta(334, 206, "C = 40π cm", 26));
+
+/* corona circolare R = 13, r = 5 (in scala) */
+const CORONA = foglio(400, 280, "Una corona circolare: il raggio grande misura 13 cm e il raggio piccolo 5 cm",
+  cerchio(140, 140, 117, GIALLO) + cerchio(140, 140, 45, "#FFFFFF") + `<path d="M140 140L${P(140, 140, 117, 315)}" stroke="${ROSSO}" stroke-width="5"/><path d="M140 140L${P(140, 140, 45, 180)}" stroke="${BLU}" stroke-width="5"/>` + centro(140, 140)
+  + scritta(322, 92, "R = 13 cm", 26, "#B3261E") + scritta(322, 190, "r = 5 cm", 26, "#2457A6"));
+
+const SFIDA = {
+  id:"cerchio", titolo:"Circonferenza e cerchio", classe:"3ª", materia:"Geometria",
+  domande:[
+    /* elementi */
+    {d:"Che differenza c'è tra circonferenza e cerchio?", r:"La circonferenza è la linea del bordo, il cerchio è la superficie dentro."},
+    {d:"Con quale unità si misura la lunghezza della circonferenza? E l'area del cerchio?", r:"La circonferenza in cm, l'area in cm²."},
+    {d:"Guardate la figura: quale numero indica il raggio?", r:"L'1: va dal centro alla circonferenza.", fig:ELEMENTI, scelte:["1", "2", "3"]},
+    {d:"Guardate la figura: come si chiama il segmento 2?", r:"Diametro: è la corda che passa per il centro.", fig:ELEMENTI, scelte:["raggio", "diametro", "arco"]},
+    {d:"Guardate la figura: come si chiama il segmento 3?", r:"Corda: unisce due punti della circonferenza.", fig:ELEMENTI, scelte:["corda", "raggio", "arco"]},
+    {d:"Guardate la figura: il numero 4 indica un segmento?", r:"No: è un arco, un pezzo di linea curva.", fig:ELEMENTI, scelte:["sì, una corda", "no, è un arco"]},
+    {d:"Qual è la corda più lunga di una circonferenza?", r:"Il diametro."},
+    {d:"Il raggio misura 5 cm. Quanto misura il diametro?", r:"10 cm: il diametro è il doppio del raggio.", scelte:["2,5 cm", "10 cm", "25 cm"]},
+    {d:"Il diametro misura 9 cm. Quanto misura il raggio?", r:"4,5 cm."},
+    /* pi greco */
+    {d:"Che cosa si ottiene dividendo una circonferenza per il suo diametro?", r:"π, circa 3,14.", scelte:["il raggio", "π", "l'area"]},
+    {d:"Misurate un barattolo e una moneta: C : d cambia?", r:"No: è sempre circa 3,14, in ogni circonferenza.", scelte:["sì", "no"]},
+    {d:"Perché π è un numero irrazionale?", r:"Perché le sue cifre decimali non finiscono e non si ripetono."},
+    /* lunghezza */
+    {d:"Quale formula dà la lunghezza della circonferenza?", r:"C = 2πr (oppure C = π · d).", scelte:["2πr", "πr²", "π : r"]},
+    {d:"Il raggio misura 12 cm. Quanto è lunga la circonferenza, lasciando π?", r:"24π cm.", scelte:["12π cm", "24π cm", "144π cm"]},
+    {d:"Il diametro misura 26 cm. Quanto è lunga la circonferenza, lasciando π?", r:"26π cm."},
+    {d:"C = 40π cm. Quanto misurano il diametro e il raggio?", r:"d = 40 cm, r = 20 cm."},
+    {d:"C = 22π cm. Quanto misura il raggio?", r:"11 cm: 22 : 2.", scelte:["11 cm", "22 cm", "44 cm"]},
+    {d:"Una ruota ha il diametro di 60 cm. In un giro fa meno di 1 metro, tra 1 e 2 metri o più di 2 metri?", r:"Tra 1 e 2 metri: circa 188 cm, poco più di 3 volte il diametro.", scelte:["meno di 1 metro", "tra 1 e 2 metri", "più di 2 metri"]},
+    {d:"In un giro una ruota fa circa 2 m. Quanta strada fa in 50 giri?", r:"Circa 100 m."},
+    /* area */
+    {d:"Quale formula dà l'area del cerchio?", r:"A = πr².", scelte:["2πr", "πr²", "π · d"]},
+    {d:"Il raggio misura 7 cm. Quanto vale l'area, lasciando π?", r:"49π cm².", scelte:["14π cm²", "49π cm²", "7π cm²"]},
+    {d:"Il diametro misura 10 cm. Quanto vale l'area, lasciando π?", r:"25π cm²: prima trovo il raggio, 5 cm.", scelte:["10π cm²", "25π cm²", "100π cm²"]},
+    {d:"L'area è 36π cm². Quanto misura il raggio?", r:"6 cm: √36.", scelte:["6 cm", "18 cm", "36 cm"]},
+    {d:"Taglio il cerchio a spicchi e li metto in fila, uno in su e uno in giù. Quale figura ottengo?", r:"Quasi un parallelogramma, con base metà circonferenza e altezza r."},
+    {d:"Se il raggio raddoppia, quante volte diventa più grande l'area?", r:"4 volte.", scelte:["2", "3", "4"]},
+    {d:"Se il raggio raddoppia, che cosa succede alla lunghezza della circonferenza?", r:"Raddoppia.", scelte:["resta uguale", "raddoppia", "diventa 4 volte"]},
+    {d:"C'è più pizza in una da 40 cm o in due da 28 cm?", r:"In quella da 40 cm: 400π contro 2 × 196π = 392π cm².", scelte:["una da 40 cm", "due da 28 cm"]},
+    /* parti del cerchio */
+    {d:"Guardate i tre cerchi: quale mostra un settore circolare?", r:"Il 2: è la parte tra due raggi, come una fetta di pizza.", fig:PARTI, scelte:["1", "2", "3"]},
+    {d:"Guardate i tre cerchi: come si chiama la parte colorata nel cerchio 1?", r:"Corona circolare, come un salvagente.", fig:PARTI, scelte:["corona circolare", "settore circolare", "segmento circolare"]},
+    {d:"Guardate i tre cerchi: come si chiama la parte colorata nel cerchio 3?", r:"Segmento circolare: sta tra un arco e la sua corda.", fig:PARTI, scelte:["corona circolare", "settore circolare", "segmento circolare"]},
+    {d:"Dove ha il vertice un angolo al centro?", r:"Nel centro della circonferenza; i suoi lati sono due raggi."},
+    {d:"Un angolo al centro di 180° quale parte del cerchio apre?", r:"Mezzo cerchio.", scelte:["un quarto", "metà", "tutto"]},
+    {d:"Guardate la figura: quanto è lungo l'arco l?", r:"10π cm: 90° è un quarto di giro, 40π : 4.", fig:ARCO, scelte:["4π cm", "10π cm", "20π cm"]},
+    {d:"Una pizza è divisa in 8 fette uguali. Quanto misura l'angolo di ogni fetta?", r:"45°: 360° : 8.", scelte:["30°", "45°", "60°"]},
+    {d:"Un tappeto rotondo è diviso in 3 settori uguali. Quanto misura ogni angolo al centro?", r:"120°: 360° : 3."},
+    {d:"Un settore di 40° sta in un cerchio di area 81π cm². Quanto vale la sua area?", r:"9π cm²: 40° è un nono di 360°."},
+    {d:"Come si calcola l'area della corona circolare?", r:"Area del cerchio grande meno area del piccolo: π(R² − r²)."},
+    {d:"Guardate la figura: quanto vale l'area della corona, lasciando π?", r:"144π cm²: 169π − 25π.", fig:CORONA, scelte:["8π cm²", "64π cm²", "144π cm²"]}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
