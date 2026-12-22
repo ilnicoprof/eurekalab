@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: gli stati di aggregazione della materia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su materia, atomi e molecole, miscugli e soluzioni, solidi, liquidi, aeriformi e acqua (1ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Gli stati di aggregazione della materia (1ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+const pallina = (x, y, r = 9, c = BLU) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="2"/>`;
+
+/* particelle nei tre stati, in ordine mescolato: 1 liquido, 2 aeriforme, 3 solido */
+const STATI = foglio(450, 220, "Tre contenitori chiusi con le particelle: 1 particelle vicine ma in disordine sul fondo, 2 poche particelle lontane sparse ovunque, 3 particelle strette e in file ordinate",
+  [0, 1, 2].map(i => `<path d="M${24 + i * 142} 28V164H${142 + i * 142}V28Z" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>` + numero(83 + i * 142, 192, i + 1)).join("")
+  + [[37, 152], [59, 151], [82, 153], [105, 151], [129, 152], [47, 132], [71, 133], [94, 134], [118, 132], [36, 113], [60, 113], [84, 114], [107, 113], [130, 113]].map(([x, y]) => pallina(x, y)).join("")
+  + [[188, 46], [240, 62], [264, 44], [206, 96], [262, 108], [184, 142], [232, 146]].map(([x, y]) => pallina(x, y)).join("")
+  + [0, 1, 2, 3].flatMap(r => [0, 1, 2, 3].map(c => pallina(337 + c * 20, 152 - r * 20))).join(""));
+
+/* molecola d'acqua */
+const ACQUA = foglio(320, 220, "Una molecola formata da un atomo grande con la lettera O e due atomi piccoli con la lettera H",
+  `<path d="M160 92L86 150M160 92L234 150" stroke="${INK}" stroke-width="9"/>${pallina(160, 88, 50, ROSSO)}${pallina(82, 152, 33, "#D7E8FF")}${pallina(238, 152, 33, "#D7E8FF")}${scritta(160, 90, "O", 42, "#FFFFFF")}${scritta(82, 154, "H", 30)}${scritta(238, 154, "H", 30)}`);
+
+/* vasi comunicanti: il secondo è coperto, B è alla stessa altezza dell'acqua nel primo */
+const VASI = foglio(420, 270, "Due vasi collegati in basso da un tubo. Nel primo si vede l'acqua ferma; il secondo è coperto da un cartone, con tre altezze segnate A, B e C dall'alto in basso",
+  `<path d="M42 134H132V214H240V240H42Z" fill="#8CC8F2"/><path d="M42 134H132" stroke="${INK}" stroke-width="2"/>
+   <path d="M42 40V240H240M132 40V214H240" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+   <rect x="212" y="34" width="140" height="214" rx="8" fill="#E9D3AE" stroke="${INK}" stroke-width="3"/>${scritta(282, 142, "?", 60, ROSSO)}
+   ${[["A", 84], ["B", 134], ["C", 184]].map(([l, y]) => `<path d="M352 ${y}h18" stroke="${INK}" stroke-width="3"/>` + scritta(388, y + 1, l, 26)).join("")}`);
+
+/* 1 concentrata, 2 satura con il fondo, 3 diluita */
+const SOLUZIONI = foglio(450, 230, "Tre bicchieri con acqua e soluto: 1 tanti puntini di soluto sciolti, 2 tanti puntini sciolti e un mucchietto sul fondo, 3 pochi puntini sciolti",
+  [0, 1, 2].map(i => { const x = 26 + i * 142; return `<rect x="${x}" y="58" width="112" height="116" fill="#CFE8FA"/><path d="M${x} 58h112" stroke="${INK}" stroke-width="2"/>`
+    + (i === 1 ? `<path d="M${x + 10} 174Q${x + 56} 134 ${x + 102} 174Z" fill="#F7B733" stroke="${INK}" stroke-width="2"/>` : "")
+    + (i === 2 ? [[24, 84], [82, 104], [44, 142], [92, 156]] : [[16, 74], [40, 78], [66, 72], [94, 78], [24, 98], [52, 102], [80, 98], [100, 112], [14, 124], [38, 124], [66, 122], [90, 134], ...(i ? [] : [[20, 150], [46, 148], [72, 146], [98, 158], [32, 164], [60, 165]])]).map(([a, b]) => `<circle cx="${x + a}" cy="${b}" r="5" fill="#F7B733" stroke="${INK}" stroke-width="1.5"/>`).join("")
+    + `<path d="M${x} 28V174H${x + 112}V28" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>` + numero(x + 56, 201, i + 1); }).join(""));
+
+const SFIDA = {
+  id:"stati", titolo:"Gli stati di aggregazione della materia", classe:"1ª", materia:"Scienze",
+  domande:[
+    /* materia, atomi, sostanze */
+    {d:"Quali sono le tre caratteristiche della materia?", r:"Ha una massa, occupa un volume ed è impenetrabile."},
+    {d:"L'aria è materia? Come si può dimostrare?", r:"Sì: un palloncino gonfio pesa di più di uno sgonfio, quindi l'aria ha una massa.", scelte:["sì", "no"]},
+    {d:"Che cosa vuol dire che la materia è impenetrabile?", r:"Che due cose non possono stare nello stesso posto nello stesso momento."},
+    {d:"Quale di queste NON è materia?", r:"L'ombra: non ha massa e non occupa un volume.", scelte:["la nebbia", "l'ombra", "il profumo"]},
+    {d:"Come si chiamano le particelle piccolissime che formano la materia?", r:"Atomi.", scelte:["atomi", "miscugli", "soluti"]},
+    {d:"Quanti tipi di atomi esistono in natura?", r:"92.", scelte:["12", "92", "un milione"]},
+    {d:"Che cos'è una molecola?", r:"Due o più atomi legati insieme."},
+    {d:"Guardate la molecola: di quale sostanza è? Come si scrive la formula?", r:"È acqua: H₂O.", fig:ACQUA, scelte:["H₂O", "CO₂", "O₂"]},
+    {d:"Guardate la molecola: la sostanza è un elemento o un composto? Perché?", r:"Un composto: ha atomi di elementi diversi, idrogeno e ossigeno.", fig:ACQUA, scelte:["elemento", "composto"]},
+    {d:"Il rame (Cu) è un elemento o un composto?", r:"Un elemento: è fatto di un solo tipo di atomo.", scelte:["elemento", "composto"]},
+    {d:"Quanti atomi ci sono in una molecola di anidride carbonica, CO₂?", r:"3: uno di carbonio e due di ossigeno.", scelte:["1", "2", "3"]},
+    /* miscugli e soluzioni */
+    {d:"Che cos'è un miscuglio?", r:"Un insieme di sostanze diverse mescolate."},
+    {d:"Acqua e olio: miscuglio omogeneo o eterogeneo?", r:"Eterogeneo: i componenti si vedono.", scelte:["omogeneo", "eterogeneo"]},
+    {d:"Acqua e sale ben sciolto: miscuglio omogeneo o eterogeneo?", r:"Omogeneo: i componenti non si distinguono. È una soluzione.", scelte:["omogeneo", "eterogeneo"]},
+    {d:"In una soluzione qual è il solvente e qual è il soluto?", r:"Il solvente è quello che c'è di più, il soluto quello che c'è di meno."},
+    {d:"Nell'aria quale gas è il solvente?", r:"L'azoto: è il più abbondante.", scelte:["l'ossigeno", "l'azoto", "l'elio"]},
+    {d:"Guardate i bicchieri: quale soluzione è satura? Da che cosa si capisce?", r:"La 2: il soluto in più non si scioglie e resta sul fondo.", fig:SOLUZIONI, scelte:["1", "2", "3"]},
+    {d:"Guardate i bicchieri: quale soluzione è diluita?", r:"La 3: c'è poco soluto.", fig:SOLUZIONI, scelte:["1", "2", "3"]},
+    {d:"Riso e acqua mescolati: come li separate?", r:"Con un filtro (o un colino): il riso resta sopra, l'acqua scende.", scelte:["con un filtro", "con la calamita"]},
+    /* i tre stati */
+    {d:"Quali sono i tre stati di aggregazione della materia?", r:"Solido, liquido e aeriforme."},
+    {d:"Come si chiamano le forze che tengono unite le particelle?", r:"Forze di coesione.", scelte:["forze di coesione", "forze di gravità", "forze magnetiche"]},
+    {d:"Guardate le particelle: quale contenitore mostra un solido?", r:"Il 3: le particelle sono strette e in ordine, possono solo vibrare.", fig:STATI, scelte:["1", "2", "3"]},
+    {d:"Guardate le particelle: quale contenitore mostra un aeriforme?", r:"Il 2: le particelle sono libere e occupano tutto lo spazio.", fig:STATI, scelte:["1", "2", "3"]},
+    {d:"Quale stato ha un volume proprio ma prende la forma del contenitore?", r:"Il liquido.", scelte:["solido", "liquido", "aeriforme"]},
+    {d:"Quale stato ha forma propria e volume proprio?", r:"Il solido, per esempio un sasso o una moneta.", scelte:["solido", "liquido", "aeriforme"]},
+    {d:"Tappate una siringa piena d'aria e spingete lo stantuffo: scende? E se è piena d'acqua?", r:"Con l'aria scende, perché è comprimibile. Con l'acqua no: i liquidi non si comprimono."},
+    {d:"Quali stati della materia sono fluidi?", r:"I liquidi e gli aeriformi: scorrono e prendono la forma del contenitore.", scelte:["solidi e liquidi", "liquidi e aeriformi", "solo i liquidi"]},
+    {d:"Guardate i vasi collegati: nel secondo l'acqua a quale altezza arriva?", r:"A B: nei vasi comunicanti l'acqua trova sempre lo stesso livello.", fig:VASI, scelte:["A", "B", "C"]},
+    {d:"Che differenza c'è tra gas e vapore? Fate un esempio per ognuno.", r:"Il gas è già aeriforme nelle condizioni di tutti i giorni (l'elio); il vapore torna facilmente liquido (il vapore acqueo)."},
+    {d:"Perché il metano viaggia in nave allo stato liquido?", r:"Perché da liquido occupa centinaia di volte meno spazio."},
+    /* l'acqua */
+    {d:"Che cos'è il legame a idrogeno nell'acqua?", r:"L'attrazione tra il polo + di una molecola e il polo − di un'altra."},
+    {d:"Il gerride cammina sull'acqua senza affondare. Grazie a che cosa?", r:"Alla tensione superficiale: la superficie è come una pellicola elastica.", scelte:["tensione superficiale", "osmosi", "capillarità"]},
+    {d:"Una graffetta sta sulla superficie dell'acqua. Che cosa succede se aggiungo del sapone?", r:"Affonda: il sapone rompe la «pelle» dell'acqua.", scelte:["resta a galla", "affonda", "si scioglie"]},
+    {d:"L'acqua risale da sola in una striscia di carta. Come si chiama questo fenomeno?", r:"Capillarità.", scelte:["capillarità", "osmosi", "tensione superficiale"]},
+    {d:"Perché il ghiaccio galleggia sull'acqua?", r:"Perché è meno denso: congelando, l'acqua aumenta di volume."},
+    {d:"Perché una bottiglia di vetro piena d'acqua può scoppiare nel freezer?", r:"Perché il ghiaccio occupa più volume dell'acqua."},
+    {d:"Quale sostanza NON si scioglie nell'acqua?", r:"L'olio: è una sostanza apolare.", scelte:["lo zucchero", "il sale", "l'olio"]},
+    {d:"Le melanzane sotto sale perdono acqua. Come si chiama il fenomeno? Verso dove va l'acqua?", r:"Osmosi: l'acqua passa la membrana verso la soluzione più concentrata."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
