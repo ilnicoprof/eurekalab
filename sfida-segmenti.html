@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: i segmenti</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su segmenti, spezzate, confronto, somma e differenza, multipli e problemi (1ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · I segmenti (1ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const punto = (x, y, c = INK) => `<circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="${INK}" stroke-width="2"/>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+
+/* righello: A sta sull'1 e B sul 6 (la trappola: il segmento è lungo 5 cm, non 6) */
+const RIGHELLO = foglio(460, 190, "Un righello da 0 a 8 centimetri; sopra c'è il segmento AB: il punto A è sull'1 e il punto B è sul 6",
+  `<rect x="24" y="92" width="412" height="74" rx="8" fill="#FFE9A8" stroke="${INK}" stroke-width="2.5"/>
+   ${Array.from({length:81}, (_, i) => `<path d="M${38 + i * 4.8} 92v${i % 10 === 0 ? 24 : i % 5 === 0 ? 16 : 9}" stroke="${INK}" stroke-width="${i % 10 === 0 ? 2.5 : 1}"/>`).join("")}
+   ${Array.from({length:9}, (_, n) => scritta(38 + n * 48, 138, n, 22)).join("")}
+   <path d="M86 70H326" stroke="${ROSSO}" stroke-width="6"/>${punto(86, 70, ROSSO)}${punto(326, 70, ROSSO)}${scritta(86, 38, "A", 26, ROSSO)}${scritta(326, 38, "B", 26, ROSSO)}`);
+
+/* 1 consecutivi, 2 adiacenti, 3 staccati */
+const COPPIE = foglio(440, 280, "Tre coppie di segmenti: 1 due segmenti che si toccano in un estremo formando un angolo, 2 due segmenti in fila sulla stessa retta che si toccano in un estremo, 3 due segmenti che non si toccano",
+  `<path d="M24 118H416M24 194H416" stroke="${INK}" stroke-width="1.5" stroke-dasharray="5 6" opacity=".5"/>
+   <g stroke-width="6" stroke-linecap="round"><path d="M110 92L220 34" stroke="${BLU}"/><path d="M220 34L370 88" stroke="${ROSSO}"/>
+   <path d="M100 158H230" stroke="${BLU}"/><path d="M230 158H390" stroke="${ROSSO}"/>
+   <path d="M100 246L220 222" stroke="${BLU}"/><path d="M270 224L390 246" stroke="${ROSSO}"/></g>
+   ${[[110, 92], [220, 34], [370, 88], [100, 158], [230, 158], [390, 158], [100, 246], [220, 222], [270, 224], [390, 246]].map(([x, y]) => punto(x, y)).join("")}
+   ${numero(40, 60, 1)}${numero(40, 158, 2)}${numero(40, 236, 3)}`);
+
+/* spezzata aperta con 4 lati e 5 vertici */
+const SPEZZATA = foglio(440, 240, "Una linea spezzata aperta che passa per i punti A, B, C, D ed E",
+  `<path d="M56 178L136 62L226 160L306 70L392 172" fill="none" stroke="${BLU}" stroke-width="6" stroke-linejoin="round"/>
+   ${[["A", 56, 178, 56, 208], ["B", 136, 62, 136, 34], ["C", 226, 160, 226, 192], ["D", 306, 70, 306, 42], ["E", 392, 172, 392, 204]].map(([l, x, y, a, b]) => punto(x, y) + scritta(a, b, l, 26)).join("")}`);
+
+/* problema: CD è il triplo di AB, somma 40 cm */
+const PARTI = foglio(420, 230, "Due segmenti uno sotto l'altro: AB è formato da una parte, CD da tre parti uguali; in tutto 40 cm",
+  `${[["A", "B", 62, 1, ROSSO], ["C", "D", 138, 3, BLU]].map(([a, b, y, n, c]) => `<path d="M60 ${y}H${60 + n * 100}" stroke="${c}" stroke-width="6"/>` + Array.from({length:n + 1}, (_, k) => `<path d="M${60 + k * 100} ${y - 10}v20" stroke="${INK}" stroke-width="3"/>`).join("") + scritta(60, y - 28, a, 24) + scritta(60 + n * 100, y - 28, b, 24)).join("")}
+   ${scritta(210, 192, "AB + CD = 40 cm", 26)}`);
+
+const SFIDA = {
+  id:"segmenti", titolo:"I segmenti", classe:"1ª", materia:"Geometria",
+  domande:[
+    /* segmento e misura */
+    {d:"Che cos'è un segmento?", r:"La parte di retta compresa tra due punti, gli estremi."},
+    {d:"Come si chiamano i due punti dove il segmento inizia e finisce?", r:"Estremi.", scelte:["vertici", "estremi", "lati"]},
+    {d:"Fate un esempio di segmento nella realtà.", r:"Una corda tesa tra due alberi, il bordo del banco, un lato del quaderno…"},
+    {d:"Qual è la linea più breve che unisce due punti? Come si chiama la sua lunghezza?", r:"Il segmento; la sua lunghezza si chiama distanza."},
+    {d:"Per misurare, che cosa del righello si mette sull'estremo A?", r:"Lo 0, non il bordo del righello.", scelte:["il bordo", "lo 0", "l'1"]},
+    {d:"Guardate bene il righello: quanto è lungo AB?", r:"5 cm: A è sull'1 e B sul 6, quindi 6 − 1 = 5.", fig:RIGHELLO, scelte:["5 cm", "6 cm", "7 cm"]},
+    {d:"AB = 5 cm. Quanti millimetri sono?", r:"50 mm: 1 cm = 10 mm.", scelte:["5 mm", "50 mm", "500 mm"]},
+    /* consecutivi, adiacenti, spezzata */
+    {d:"Quando due segmenti sono consecutivi?", r:"Quando hanno un estremo in comune."},
+    {d:"Quando due segmenti sono adiacenti?", r:"Quando sono consecutivi e stanno anche sulla stessa retta."},
+    {d:"Guardate la figura: in quale caso i segmenti sono adiacenti?", r:"Nel 2: si toccano e stanno sulla stessa retta.", fig:COPPIE, scelte:["1", "2", "3"]},
+    {d:"Guardate la figura: in quale caso i segmenti sono consecutivi ma non adiacenti?", r:"Nell'1: hanno un estremo in comune, ma non sono sulla stessa retta.", fig:COPPIE, scelte:["1", "2", "3"]},
+    {d:"Vero o falso: due segmenti adiacenti sono anche consecutivi.", r:"Vero: hanno sempre un estremo in comune.", scelte:["vero", "falso"]},
+    {d:"Che cos'è una spezzata?", r:"Una linea fatta di segmenti consecutivi, per esempio il percorso casa-scuola sulla mappa."},
+    {d:"Guardate la spezzata: quanti lati e quanti vertici ha?", r:"4 lati e 5 vertici.", fig:SPEZZATA, scelte:["4 lati e 4 vertici", "4 lati e 5 vertici", "5 lati e 4 vertici"]},
+    {d:"Guardate la spezzata: è aperta o chiusa? Perché?", r:"Aperta: l'ultimo estremo (E) non torna al primo (A).", fig:SPEZZATA, scelte:["aperta", "chiusa"]},
+    /* confronto */
+    {d:"Che cosa vuol dire che due segmenti sono congruenti? Con quale simbolo si scrive?", r:"Che hanno la stessa lunghezza: sovrapposti, coincidono. Il simbolo è ≡."},
+    {d:"Quale strumento serve per confrontare due segmenti senza misurarli?", r:"Il compasso (oppure una striscia di carta).", scelte:["il compasso", "il goniometro", "la bilancia"]},
+    {d:"Sovrappongo AB a CD: A coincide con C, ma B cade fuori da CD. Quale segmento è maggiore?", r:"AB: AB > CD.", scelte:["AB", "CD", "sono congruenti"]},
+    {d:"Se AB ≡ CD e CD ≡ EF, che cosa sapete di AB e EF?", r:"Che sono congruenti: AB ≡ EF."},
+    {d:"Se AB > CD e CD > EF, quale segmento è il più corto?", r:"EF.", scelte:["AB", "CD", "EF"]},
+    /* somma e differenza */
+    {d:"Come si mettono due segmenti per fare la somma?", r:"In fila, uno dopo l'altro (adiacenti).", scelte:["in fila", "sovrapposti"]},
+    {d:"E per fare la differenza?", r:"Si sovrappone il minore al maggiore: la differenza è il pezzo che avanza."},
+    {d:"AB = 23 cm e CD = 9 cm. Quanto misura la loro somma?", r:"32 cm."},
+    {d:"AB = 23 cm e CD = 9 cm. Quanto misura la loro differenza?", r:"14 cm."},
+    {d:"4 cm + 20 mm = quanti centimetri?", r:"6 cm: 20 mm = 2 cm, poi 4 + 2.", scelte:["24 cm", "6 cm", "4,2 cm"]},
+    /* multipli, sottomultipli, punto medio */
+    {d:"AB = 14 cm. Quanto misura il triplo di AB?", r:"42 cm: 14 × 3."},
+    {d:"Quante volte si ripete il segmento per avere il quadruplo?", r:"4 volte.", scelte:["2", "3", "4"]},
+    {d:"AB = 28 cm. Quanto misura 1/4 di AB?", r:"7 cm: 28 : 4."},
+    {d:"Che cos'è il punto medio di un segmento?", r:"Il punto che lo divide in due parti congruenti."},
+    {d:"M è il punto medio di AB e AM = 6 cm. Quanto è lungo AB?", r:"12 cm: AB è il doppio di AM.", scelte:["3 cm", "6 cm", "12 cm"]},
+    {d:"Come si trova il punto medio senza righello, con il segmento disegnato su un foglio?", r:"Si piega il foglio facendo combaciare A con B: il punto medio è sulla piega."},
+    {d:"A (2; 5) e B (8; 1): quali sono le coordinate del punto medio?", r:"(5; 3): (2 + 8) : 2 = 5 e (5 + 1) : 2 = 3.", scelte:["(5; 3)", "(10; 6)", "(6; 4)"]},
+    /* problemi */
+    {d:"Quali sono i 4 passi per risolvere un problema con i segmenti?", r:"Dati, domanda, disegno, risoluzione. E alla fine la verifica."},
+    {d:"AB misura 40 cm e CD è i 3/4 di AB. Quanto misura CD?", r:"30 cm: 1 parte = 40 : 4 = 10; 10 × 3 = 30."},
+    {d:"Guardate il disegno: quante parti uguali ci sono in tutto?", r:"4: una di AB e tre di CD.", fig:PARTI, scelte:["3", "4", "40"]},
+    {d:"Guardate il disegno: quanto misurano AB e CD?", r:"AB = 10 cm e CD = 30 cm: 1 parte = 40 : 4 = 10 cm.", fig:PARTI, scelte:["AB 10, CD 30", "AB 20, CD 20", "AB 13, CD 27"]},
+    {d:"CD è il triplo di AB e la differenza è 24 cm. Quante sono le parti in più? Quanto misura AB?", r:"2 parti in più; AB = 24 : 2 = 12 cm."},
+    {d:"La somma di due segmenti è 50 cm e la differenza è 10 cm. Quanto misurano?", r:"20 cm e 30 cm: (50 − 10) : 2 = 20; 20 + 10 = 30."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
