@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: l'atomo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su atomo, numero atomico e di massa, isotopi, tavola periodica e legami chimici (2ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · L'atomo (2ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+const particella = (x, y, c, segno, r = 15) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, segno, 22, c === ROSSO || c === BLU ? "#FFFFFF" : INK);
+const sulCerchio = (cx, cy, r, gradi) => [cx + r * Math.cos(gradi * Math.PI / 180), cy + r * Math.sin(gradi * Math.PI / 180)];
+
+/* atomo di litio: 3 protoni, 4 neutroni, 3 elettroni */
+const ATOMO = foglio(380, 300, "Un atomo: al centro particelle con il segno + e con lo 0, intorno particelle con il segno −",
+  `<circle cx="190" cy="150" r="84" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="6 6"/><circle cx="190" cy="150" r="124" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="6 6"/>`
+  + particella(190, 150, "#D5DCE6", "0") + [0, 1, 2, 3, 4, 5].map(i => { const [x, y] = sulCerchio(190, 150, 30, i * 60 - 90); return i % 2 ? particella(x, y, "#D5DCE6", "0") : particella(x, y, ROSSO, "+"); }).join("")
+  + [[84, 200], [84, 20], [124, 312]].map(([r, g]) => particella(...sulCerchio(190, 150, r, g), BLU, "−")).join(""));
+
+/* simbolo del sodio con A e Z */
+const SIMBOLO = foglio(340, 220, "Il simbolo Na con due numeri a sinistra: 23 in alto e 11 in basso",
+  scritta(212, 112, "Na", 120) + scritta(98, 66, "23", 46, ROSSO) + scritta(98, 160, "11", 46, BLU));
+
+/* gusci del sodio: 2, 8, 1 */
+const GUSCI = foglio(380, 320, "Un atomo di sodio con i suoi elettroni disposti su tre gusci intorno al nucleo",
+  [58, 98, 138].map(r => `<circle cx="190" cy="160" r="${r}" fill="none" stroke="${INK}" stroke-width="2"/>`).join("") + `<circle cx="190" cy="160" r="32" fill="#FFD43B" stroke="${INK}" stroke-width="2.5"/>` + scritta(190, 161, "Na", 28)
+  + [[58, 0], [58, 180], ...[0, 45, 90, 135, 180, 225, 270, 315].map(g => [98, g + 22]), [138, 330]].map(([r, g]) => { const [x, y] = sulCerchio(190, 160, r, g); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${BLU}" stroke="${INK}" stroke-width="2"/>`; }).join(""));
+
+/* scrittura di Lewis: 1 cloro (7), 2 neon (8), 3 sodio (1) */
+const LEWIS = foglio(450, 200, "Tre simboli con i puntini di Lewis: 1 il cloro, 2 il neon, 3 il sodio",
+  [["Cl", 7], ["Ne", 8], ["Na", 1]].map(([s, n], i) => { const x = 82 + i * 143, y = 84;
+    const posti = [[44, -11], [-44, -11], [-11, -40], [-11, 40], [-44, 11], [11, -40], [11, 40], [44, 11]];
+    return scritta(x, y + 2, s, 44) + posti.slice(0, n).map(([a, b]) => `<circle cx="${x + a}" cy="${y + (n === 1 ? 0 : b)}" r="6" fill="${ROSSO}" stroke="${INK}" stroke-width="1.5"/>`).join("") + numero(x, 168, i + 1); }).join(""));
+
+const SFIDA = {
+  id:"atomo", titolo:"L'atomo", classe:"2ª", materia:"Scienze",
+  domande:[
+    /* com'è fatto l'atomo */
+    {d:"Che cos'è un atomo?", r:"La parte più piccola di un elemento: un nucleo al centro e gli elettroni intorno."},
+    {d:"Quali sono le tre particelle subatomiche? Che carica hanno?", r:"Protone (+), neutrone (nessuna carica), elettrone (−)."},
+    {d:"Quali particelle si trovano nel nucleo?", r:"Protoni e neutroni.", scelte:["protoni e neutroni", "protoni ed elettroni", "solo neutroni"]},
+    {d:"Quale particella non ha carica?", r:"Il neutrone.", scelte:["il protone", "il neutrone", "l'elettrone"]},
+    {d:"Dove si trova quasi tutta la massa dell'atomo?", r:"Nel nucleo: gli elettroni sono leggerissimi.", scelte:["nel nucleo", "negli elettroni", "nello spazio vuoto"]},
+    {d:"Se l'atomo fosse grande come uno stadio, quanto sarebbe grande il nucleo?", r:"Come un chicco di riso: l'atomo è quasi tutto vuoto.", scelte:["un pallone da calcio", "una pallina da ping pong", "un chicco di riso"]},
+    {d:"Che cosa vuol dire in greco la parola «atomo»?", r:"«Che non si può tagliare»."},
+    {d:"Quale scienziato immaginava l'atomo come un panettone, con gli elettroni al posto dei canditi?", r:"Thomson.", scelte:["Thomson", "Rutherford", "Chadwick"]},
+    {d:"A che cosa somiglia l'atomo nel modello di Rutherford?", r:"Al sistema solare: il nucleo al centro e gli elettroni intorno, come i pianeti."},
+    {d:"Oggi come si chiamano le zone dove si muovono gli elettroni?", r:"Orbitali.", scelte:["orbitali", "isotopi", "periodi"]},
+    /* numeri dell'atomo */
+    {d:"Che cosa indica il numero atomico Z?", r:"Il numero di protoni: decide di quale elemento si tratta.", scelte:["il numero di protoni", "il numero di neutroni", "la massa"]},
+    {d:"Guardate l'atomo: qual è il suo numero atomico Z?", r:"3: ci sono 3 protoni (+). È il litio.", fig:ATOMO, scelte:["3", "4", "7"]},
+    {d:"Guardate l'atomo: qual è il suo numero di massa A?", r:"7: 3 protoni + 4 neutroni.", fig:ATOMO, scelte:["3", "7", "10"]},
+    {d:"Come si calcola il numero di massa A?", r:"Protoni + neutroni: A = Z + N."},
+    {d:"Guardate il simbolo del sodio: quanti protoni ha?", r:"11: è il numero in basso, Z.", fig:SIMBOLO, scelte:["11", "12", "23"]},
+    {d:"Guardate il simbolo del sodio: quanti neutroni ha?", r:"12: N = A − Z = 23 − 11.", fig:SIMBOLO, scelte:["11", "12", "34"]},
+    {d:"Un atomo neutro di rame ha Z = 29. Quanti elettroni ha?", r:"29: in un atomo neutro gli elettroni sono tanti quanti i protoni."},
+    {d:"Il carbonio ha Z = 6. Quanti neutroni ha il carbonio-14?", r:"8: 14 − 6.", scelte:["6", "8", "14"]},
+    {d:"Che cosa sono gli isotopi?", r:"Atomi dello stesso elemento con un numero diverso di neutroni."},
+    {d:"A che cosa serve il carbonio-14?", r:"A scoprire l'età di fossili e mummie."},
+    {d:"Vero o falso: due isotopi dello stesso elemento hanno un numero diverso di protoni.", r:"Falso: i protoni sono uguali, cambiano i neutroni.", scelte:["vero", "falso"]},
+    /* tavola periodica */
+    {d:"In quale ordine sono messi gli elementi nella tavola periodica?", r:"In ordine di numero atomico Z.", scelte:["alfabetico", "di numero atomico", "di scoperta"]},
+    {d:"Nella tavola periodica che cos'è un gruppo? E un periodo?", r:"Il gruppo è una colonna, il periodo è una riga."},
+    {d:"Quali elementi hanno proprietà simili?", r:"Quelli dello stesso gruppo.", scelte:["dello stesso gruppo", "dello stesso periodo"]},
+    {d:"Che cosa sono gli elettroni di valenza?", r:"Quelli del guscio più esterno: decidono come reagisce l'atomo."},
+    {d:"Guardate l'atomo di sodio: quanti elettroni di valenza ha?", r:"1: è l'unico sul guscio esterno (2 · 8 · 1).", fig:GUSCI, scelte:["1", "8", "11"]},
+    {d:"Guardate l'atomo di sodio: per completare il guscio esterno gli conviene cedere o prendere elettroni?", r:"Cederne 1: così resta con 8 elettroni fuori.", fig:GUSCI, scelte:["cederne 1", "prenderne 1"]},
+    {d:"Che cosa dice la regola dell'ottetto?", r:"Gli atomi cedono, prendono o condividono elettroni per averne 8 nel guscio esterno."},
+    {d:"Perché i gas nobili, come il neon, non reagiscono?", r:"Perché hanno già il guscio esterno completo."},
+    /* legami */
+    {d:"Nella scrittura di Lewis che cosa rappresentano i puntini?", r:"Gli elettroni di valenza.", scelte:["i protoni", "i neutroni", "gli elettroni di valenza"]},
+    {d:"Guardate i simboli di Lewis: quale atomo ha il guscio esterno completo?", r:"Il 2, il neon: ha 8 puntini.", fig:LEWIS, scelte:["1", "2", "3"]},
+    {d:"Guardate i simboli di Lewis: a quale atomo manca un solo elettrone per arrivare a 8?", r:"All'1, il cloro: ha 7 puntini.", fig:LEWIS, scelte:["1", "2", "3"]},
+    {d:"Che cosa succede agli elettroni nel legame ionico?", r:"Un atomo li cede e l'altro li prende; poi i due ioni si attraggono."},
+    {d:"Come si chiama un atomo che ha ceduto elettroni? Che carica ha?", r:"Catione: ha carica positiva.", scelte:["catione", "anione", "isotopo"]},
+    {d:"Sodio e cloro si legano: che cosa si forma?", r:"Il sale da cucina, NaCl."},
+    {d:"In quale legame due atomi uguali mettono in comune gli elettroni?", r:"Nel legame covalente puro, per esempio Cl — Cl.", scelte:["ionico", "covalente puro", "metallico"]},
+    {d:"Che tipo di legame c'è tra ossigeno e idrogeno nella molecola d'acqua?", r:"Covalente polare: gli elettroni sono in comune, ma spostati verso l'ossigeno.", scelte:["ionico", "covalente polare", "metallico"]},
+    {d:"Perché il rame conduce bene l'elettricità?", r:"Perché nel legame metallico gli elettroni sono liberi di muoversi."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
