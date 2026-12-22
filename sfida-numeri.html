@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: numeri naturali e decimali</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su numeri naturali e decimali, valore posizionale, confronto e arrotondamento (1ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Numeri naturali e decimali (1ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8", GIALLO = "#FFD43B";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+
+/* semiretta graduata da 0 a 10 con A su 3 e B su 7 */
+const SEMIRETTA = foglio(480, 180, "Semiretta graduata da 0 a 10: O è sullo 0, poi ci sono i punti A e B da leggere",
+  `<path d="M34 96H452" stroke="${INK}" stroke-width="3"/><path d="M464 96l-16-9v18z" fill="${INK}"/>
+   ${Array.from({length:11}, (_, n) => { const x = 34 + n * 40; return `<path d="M${x} 86v20" stroke="${INK}" stroke-width="2.5"/>` + (n < 3 || n === 10 ? scritta(x, 130, n, 22) : ""); }).join("")}
+   <circle cx="34" cy="96" r="7" fill="${INK}"/>${scritta(34, 60, "O", 24)}
+   ${[["A", 3, BLU], ["B", 7, ROSSO]].map(([l, n, c]) => `<circle cx="${34 + n * 40}" cy="96" r="9" fill="${c}" stroke="${INK}" stroke-width="2"/>` + scritta(34 + n * 40, 60, l, 28, c)).join("")}`);
+
+/* semiretta da 1 a 2 divisa in decimi, freccia su 1,6 */
+const DECIMI = foglio(480, 180, "Semiretta tra 1 e 2 divisa in 10 parti uguali: la freccia indica la sesta tacca dopo l'1",
+  `<path d="M30 106H450" stroke="${INK}" stroke-width="3"/>
+   ${Array.from({length:11}, (_, n) => { const x = 40 + n * 40, g = n === 0 || n === 10; return `<path d="M${x} ${g ? 88 : 96}v${g ? 36 : 20}" stroke="${INK}" stroke-width="${g ? 4 : 2.5}"/>`; }).join("")}
+   ${scritta(40, 146, "1", 28)}${scritta(440, 146, "2", 28)}
+   <path d="M280 56v26" stroke="${ROSSO}" stroke-width="5"/><path d="M280 94l-11-16h22z" fill="${ROSSO}"/>${scritta(280, 38, "?", 30, ROSSO)}`);
+
+/* abaco con 3 migliaia, 0 centinaia, 5 decine, 2 unità */
+const ABACO = foglio(400, 260, "Abaco con quattro aste: 3 palline sulle migliaia, nessuna sulle centinaia, 5 sulle decine, 2 sulle unità",
+  `<rect x="30" y="196" width="340" height="16" rx="6" fill="#C98B4E" stroke="${INK}" stroke-width="2.5"/>
+   ${[["k", 3, ROSSO], ["h", 0, "#7BC86C"], ["da", 5, BLU], ["u", 2, GIALLO]].map(([l, n, c], i) => { const x = 74 + i * 84;
+     return `<path d="M${x} 24V196" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` + Array.from({length:n}, (_, k) => `<ellipse cx="${x}" cy="${182 - k * 28}" rx="26" ry="13" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`).join("") + scritta(x, 234, l, 26); }).join("")}`);
+
+/* pizza in 10 fette, 3 colorate */
+const PIZZA = foglio(280, 280, "Un cerchio diviso in 10 fette uguali: 3 sono colorate",
+  Array.from({length:10}, (_, i) => { const a = k => (k * 36 - 90) * Math.PI / 180, p = k => `${(140 + 115 * Math.cos(a(k))).toFixed(1)} ${(140 + 115 * Math.sin(a(k))).toFixed(1)}`;
+    return `<path d="M140 140L${p(i)}A115 115 0 0 1 ${p(i + 1)}Z" fill="${i < 3 ? "#F59F4C" : "#FFF6E0"}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`; }).join(""));
+
+const SFIDA = {
+  id:"numeri", titolo:"Numeri naturali e decimali", classe:"1ª", materia:"Aritmetica",
+  domande:[
+    /* naturali e semiretta */
+    {d:"A che cosa servono i numeri naturali? Da quale numero iniziano?", r:"Servono per contare e iniziano da 0: ℕ = {0, 1, 2, 3, …}."},
+    {d:"Esiste il numero naturale più grande di tutti?", r:"No: sono infiniti, puoi sempre aggiungere 1.", scelte:["sì", "no"]},
+    {d:"Quale numero naturale non ha il precedente?", r:"Lo 0: è il più piccolo.", scelte:["0", "1", "10"]},
+    {d:"Qual è il precedente di 760? E il successivo?", r:"Precedente 759, successivo 761."},
+    {d:"Qual è il successivo di 2599?", r:"2600.", scelte:["2590", "2598", "2600"]},
+    {d:"Guardate la semiretta: qual è l'ascissa del punto A?", r:"3.", fig:SEMIRETTA, scelte:["2", "3", "4"]},
+    {d:"Guardate la semiretta: qual è l'ascissa del punto B?", r:"7.", fig:SEMIRETTA, scelte:["6", "7", "8"]},
+    {d:"Sulla semiretta, come si chiama il punto dove c'è lo 0?", r:"L'origine (O).", scelte:["origine", "ascissa", "unità"]},
+    {d:"«Sono arrivato 3°»: il numero è cardinale o ordinale?", r:"Ordinale: dice in che posto.", scelte:["cardinale", "ordinale"]},
+    {d:"«In classe siamo 24»: il numero è cardinale o ordinale?", r:"Cardinale: dice quanti.", scelte:["cardinale", "ordinale"]},
+    /* ordini, classi, valore posizionale */
+    {d:"10 decine quante centinaia sono? E 10 centinaia?", r:"10 decine = 1 centinaio; 10 centinaia = 1 migliaio."},
+    {d:"Nel numero 5838 la cifra 8 compare due volte: quanto vale ogni volta?", r:"Il primo 8 vale 800, il secondo vale 8: conta il posto."},
+    {d:"Quanto vale la cifra 4 in 40.218?", r:"40.000.", scelte:["4", "4000", "40.000"]},
+    {d:"Guardate l'abaco: che numero è?", r:"3052. Lo 0 tiene il posto delle centinaia.", fig:ABACO, scelte:["352", "3052", "3520"]},
+    {d:"Scrivete in cifre: 5 migliaia, 6 centinaia e 9 unità.", r:"5609: le decine mancano, quindi si scrive 0.", scelte:["569", "5609", "5690"]},
+    {d:"Leggete questo numero: 384.400. È la distanza in km tra la Terra e la Luna.", r:"Trecentottantaquattromilaquattrocento."},
+    {d:"Scrivete in cifre: settemilacentoquattro.", r:"7104."},
+    {d:"Indovinello: sono il precedente del più piccolo numero di 5 cifre. Chi sono?", r:"9999: il più piccolo numero di 5 cifre è 10.000."},
+    /* confronto tra naturali */
+    {d:"Quale simbolo ci va? 1084 … 896", r:"1084 > 896: ha più cifre.", scelte:["<", "=", ">"]},
+    {d:"Che cosa indica la punta del simbolo < o > ?", r:"Il numero più piccolo.", scelte:["il più piccolo", "il più grande"]},
+    {d:"Luca ha risparmiato 3761 €, Sara 3716 €. Chi ha di più?", r:"Luca: migliaia e centinaia sono uguali, ma 6 decine > 1 decina.", scelte:["Luca", "Sara"]},
+    {d:"Mettete in ordine crescente: 315, 64, 130, 103.", r:"64 < 103 < 130 < 315."},
+    /* decimali */
+    {d:"Guardate la pizza: quale numero decimale indica la parte colorata?", r:"0,3: sono 3 decimi.", fig:PIZZA, scelte:["0,3", "0,03", "3,0"]},
+    {d:"Quanti decimi formano 1 unità?", r:"10 decimi.", scelte:["1", "10", "100"]},
+    {d:"In 48,36 qual è la parte intera e qual è la parte decimale?", r:"Parte intera 48, parte decimale 36 centesimi: le separa la virgola."},
+    {d:"1 cm quanti metri è?", r:"0,01 m: un centesimo di metro.", scelte:["0,1 m", "0,01 m", "0,001 m"]},
+    {d:"Guardate la semiretta: quale numero indica la freccia?", r:"1,6: ogni tacca vale 0,1.", fig:DECIMI, scelte:["1,06", "1,6", "6,1"]},
+    {d:"Vero o falso: 3,5 è uguale a 3,500.", r:"Vero: gli zeri in fondo, dopo la virgola, non cambiano il numero.", scelte:["vero", "falso"]},
+    {d:"Quale numero è maggiore: 0,8 o 0,75?", r:"0,8: pareggio le cifre, 0,80 > 0,75. Più cifre non vuol dire più grande.", scelte:["0,8", "0,75"]},
+    {d:"Quale numero è maggiore: 12,1 o 9,87?", r:"12,1: si guarda prima la parte intera, 12 > 9.", scelte:["12,1", "9,87"]},
+    {d:"Quale numero è maggiore: 1,5 o 1,432?", r:"1,5: pareggiando, 1,500 > 1,432.", scelte:["1,5", "1,432"]},
+    /* scomporre e arrotondare */
+    {d:"Scrivete 4627 in forma polinomiale.", r:"(4 × 1000) + (6 × 100) + (2 × 10) + 7."},
+    {d:"Che numero è (7 × 100) + 8?", r:"708: nessuna decina, quindi si scrive 0.", scelte:["78", "708", "780"]},
+    {d:"Che numero è 5 + (3 × 0,1) + (2 × 0,01)?", r:"5,32."},
+    {d:"Che cosa vuol dire il simbolo ≈ ?", r:"Circa uguale: si usa quando si arrotonda.", scelte:["diverso", "uguale", "circa uguale"]},
+    {d:"Arrotondate 4,99 € agli euro.", r:"≈ 5 €."},
+    {d:"Arrotondate 36,258 ai centesimi.", r:"≈ 36,26: la cifra a destra è 8, quindi si aumenta di 1 (per eccesso).", scelte:["36,25", "36,26", "36,3"]},
+    {d:"Arrotondate 2.547.380 alle migliaia.", r:"≈ 2.547.000: la cifra a destra è 3, quindi resta uguale (per difetto)."},
+    {d:"Quando si arrotonda per eccesso?", r:"Quando la cifra a destra è 5, 6, 7, 8 o 9: la cifra aumenta di 1."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
