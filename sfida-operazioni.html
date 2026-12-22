@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: le operazioni con i numeri relativi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su addizione, sottrazione, regola dei segni, espressioni, potenze e radici con i numeri relativi (3ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Le operazioni con i numeri relativi (3ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+const segno = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0";
+
+/* sulla retta: parto da +4 e mi sposto di 9 a sinistra */
+const RETTA = foglio(470, 190, "Una retta dei numeri da −6 a +6. Un punto è sul +4 e da lì parte una freccia verso sinistra che arriva sul −5",
+  `<path d="M14 128H452" stroke="${INK}" stroke-width="3"/><path d="M460 128l-14-7v14z" fill="${INK}"/>`
+  + Array.from({length:13}, (_, i) => { const x = 28 + i * 34; return `<path d="M${x} 120v16" stroke="${INK}" stroke-width="2.5"/>` + scritta(x, 156, segno(i - 6), 20, i === 6 ? ROSSO : INK); }).join("")
+  + `<path d="M368 118C330 30 110 30 68 104" fill="none" stroke="${BLU}" stroke-width="4"/><path d="M62 118l1-19 14 8z" fill="${BLU}"/><circle cx="368" cy="128" r="8" fill="${ROSSO}" stroke="${INK}" stroke-width="2"/>`);
+
+/* pedine: 2 positive e 5 negative */
+const PEDINE = foglio(400, 190, "Pedine su due file: due pedine con il segno + e cinque pedine con il segno −",
+  [...Array.from({length:2}, (_, i) => [i, 58, BLU, "+"]), ...Array.from({length:5}, (_, i) => [i, 130, ROSSO, "−"])].map(([i, y, c, s]) => `<circle cx="${60 + i * 70}" cy="${y}" r="27" fill="${c}" stroke="${INK}" stroke-width="2.5"/>` + scritta(60 + i * 70, y + 1, s, 40, "#FFFFFF")).join(""));
+
+/* tabella dei segni con una casella da scoprire */
+const SEGNI = foglio(320, 270, "La tabella dei segni della moltiplicazione: più per più fa più, più per meno fa meno, meno per più fa meno, meno per meno è da scoprire",
+  [["·", "+", "−"], ["+", "+", "−"], ["−", "−", "?"]].flatMap((riga, r) => riga.map((s, c) => { const testa = r === 0 || c === 0, q = s === "?";
+    return `<rect x="${40 + c * 80}" y="${20 + r * 77}" width="80" height="77" fill="${q ? "#FFF3C4" : testa ? "#D7E8FF" : "#FFFFFF"}" stroke="${INK}" stroke-width="2.5"/>` + scritta(80 + c * 80, 59 + r * 77, s, 44, q ? ROSSO : INK); })).join(""));
+
+/* espressione svolta male: l'errore è nel passaggio 1 */
+const ERRORE = foglio(400, 210, "Un'espressione svolta in due passaggi. Inizio: 18 più, meno 12 per meno 2. Passaggio 1: uguale più 6 per meno 2. Passaggio 2: uguale meno 12",
+  scritta(215, 44, "18 + (−12) · (−2) =", 32) + scritta(215, 106, "= (+6) · (−2) =", 32) + scritta(215, 168, "= −12", 32) + numero(40, 106, 1) + numero(40, 168, 2));
+
+const SFIDA = {
+  id:"operazioni", titolo:"Le operazioni con i numeri relativi", classe:"3ª", materia:"Algebra",
+  domande:[
+    /* addizione */
+    {d:"Come si sommano due numeri concordi?", r:"Si sommano i valori assoluti e si tiene lo stesso segno."},
+    {d:"Come si sommano due numeri discordi?", r:"Si sottraggono i valori assoluti e si mette il segno del numero con valore assoluto più grande."},
+    {d:"(−8) + (−3) = ?", r:"−11: concordi, 8 + 3 e tengo il meno.", scelte:["−11", "−5", "+11"]},
+    {d:"Guardate la retta: quale addizione mostra la freccia?", r:"(+4) + (−9) = −5: parto da +4 e vado di 9 verso sinistra.", fig:RETTA, scelte:["(+4) + (−9) = −5", "(+4) + (+9) = +13", "(−5) + (−9) = −14"]},
+    {d:"Guardate le pedine: una coppia + e − vale zero. Quale numero resta?", r:"−3: si cancellano due coppie e restano 3 pedine −.", fig:PEDINE, scelte:["−3", "+3", "−7"]},
+    {d:"Guardate le pedine: quale addizione rappresentano?", r:"(+2) + (−5).", fig:PEDINE, scelte:["(+2) + (−5)", "(−2) + (+5)", "(+2) + (+5)"]},
+    {d:"(+6) + (−6) = ? Come si chiamano questi due numeri?", r:"0: sono numeri opposti."},
+    {d:"Antonella parcheggia al piano −4 e sale di 24 piani. Dove arriva?", r:"Al piano 20: −4 + 24.", scelte:["18", "20", "28"]},
+    {d:"In classe ci sono +18 °C, fuori 20 gradi in meno. Quanti gradi ci sono fuori?", r:"−2 °C: 18 − 20."},
+    {d:"Scrivete in forma semplificata: (+12) + (−3) + (−14).", r:"12 − 3 − 14 (e fa −5)."},
+    {d:"−12 + 5 + 8 − 5 = ? C'è un trucco per fare prima!", r:"−4: tolgo gli opposti +5 e −5, resta −12 + 8."},
+    {d:"Un'azienda ha 6500 € di crediti e 7000 € di debiti. Qual è il bilancio?", r:"−500 €: è in passivo."},
+    /* sottrazione e parentesi */
+    {d:"Come si trasforma una sottrazione in un'addizione?", r:"Il primo numero resta, il secondo cambia segno: a − b = a + (opposto di b)."},
+    {d:"Massima +9 °C, minima −5 °C. Di quanti gradi è cambiata la temperatura?", r:"14 gradi: (+9) − (−5) = 9 + 5.", scelte:["4", "9", "14"]},
+    {d:"(−8) − (−3) = ?", r:"−5: −8 + 3.", scelte:["−11", "−5", "+5"]},
+    {d:"Togliere −6 è come aggiungere quale numero?", r:"+6.", scelte:["−6", "+6", "0"]},
+    {d:"Davanti alla parentesi c'è il segno −: che cosa succede ai segni dentro quando la tolgo?", r:"Cambiano tutti.", scelte:["restano uguali", "cambiano tutti", "cambia solo il primo"]},
+    {d:"12 + (−4 + 5) = ?", r:"13: con il + davanti i segni restano uguali, 12 − 4 + 5."},
+    {d:"18 − (−2 + 9) = ?", r:"11: 18 + 2 − 9.", scelte:["7", "11", "25"]},
+    /* moltiplicazione e divisione */
+    {d:"Guardate la tabella dei segni: che cosa va al posto del punto interrogativo?", r:"+: meno per meno fa più.", fig:SEGNI, scelte:["+", "−"]},
+    {d:"(+5) · (−3) = ?", r:"−15: discordi, risultato negativo.", scelte:["−15", "+15", "+2"]},
+    {d:"(−4) · (−6) = ?", r:"+24.", scelte:["−24", "+24", "−10"]},
+    {d:"(−36) : (−4) = ?", r:"+9: la regola dei segni vale anche per la divisione.", scelte:["+9", "−9", "−40"]},
+    {d:"Sara sbaglia 5 risposte e ognuna vale −2 punti. Quale moltiplicazione scrivete? Quanto fa?", r:"(+5) · (−2) = −10 punti."},
+    {d:"Moltiplico 7 numeri negativi: il risultato è positivo o negativo?", r:"Negativo: 7 è dispari.", scelte:["positivo", "negativo"]},
+    {d:"(−1) · (−2) · (−3) = ?", r:"−6: tre segni meno, dispari.", scelte:["+6", "−6"]},
+    {d:"(−35) · (+8) · 0 · (−4) = ?", r:"0: c'è uno zero tra i fattori."},
+    {d:"(+7) : 0 = ? E 0 : (+4) = ?", r:"(+7) : 0 è impossibile; 0 : (+4) = 0."},
+    /* espressioni */
+    {d:"In un'espressione senza parentesi con potenze, · e +, che cosa si calcola per primo?", r:"Le potenze, poi · e :, infine + e −.", scelte:["le potenze", "le moltiplicazioni", "le addizioni"]},
+    {d:"Guardate l'espressione svolta: in quale passaggio c'è il primo errore? Qual è il risultato giusto?", r:"Nel passaggio 1: prima si fa la moltiplicazione. 18 + 24 = 42.", fig:ERRORE, scelte:["passaggio 1", "passaggio 2"]},
+    {d:"Parentesi tonde, quadre e graffe: da quali si parte?", r:"Dalle più interne: le tonde, poi le quadre, poi le graffe."},
+    {d:"[10 − (3 − 5)] = ?", r:"12: 3 − 5 = −2, poi 10 + 2.", scelte:["2", "8", "12"]},
+    /* potenze e radici */
+    {d:"(−2)⁴ è positivo o negativo? Quanto fa?", r:"Positivo, perché l'esponente è pari: +16.", scelte:["+16", "−16", "−8"]},
+    {d:"(−4)³ = ?", r:"−64: l'esponente è dispari, resta il meno.", scelte:["−64", "+64", "−12"]},
+    {d:"(−6)² e −6² danno lo stesso risultato?", r:"No: (−6)² = +36, ma −6² = −36, perché l'esponente riguarda solo il 6.", scelte:["sì", "no"]},
+    {d:"Quanto fa 2 elevato a −3?", r:"1/8: è 1 diviso 2³.", scelte:["−8", "−6", "1/8"]},
+    {d:"La Luna è a 384 000 km. Come si scrive in notazione scientifica?", r:"3,84 · 10⁵ km.", scelte:["3,84 · 10⁵", "384 · 10³", "0,384 · 10⁶"]},
+    {d:"Esiste un numero relativo che al quadrato dà −36?", r:"No: un quadrato non è mai negativo, quindi √−36 non esiste.", scelte:["sì, −6", "sì, +6", "no"]}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
