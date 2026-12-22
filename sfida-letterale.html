@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: il calcolo letterale</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su espressioni letterali, monomi, polinomi e prodotti notevoli (3ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Il calcolo letterale (3ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+const tessera = (x, y, w, h, c, s = "", size = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${INK}" stroke-width="2.5"/>` + (s ? scritta(x + w / 2, y + h / 2 + 1, s, size) : "");
+
+/* 3 sacchetti di n tappi e 1 tappo sciolto */
+const SACCHETTI = foglio(450, 200, "Tre sacchetti uguali con la lettera n e un tappo da solo",
+  [0, 1, 2].map(i => { const x = 28 + i * 112; return `<path d="M${x + 32} 52C${x - 6} 84 ${x - 10} 164 ${x + 20} 166H${x + 72}C${x + 102} 164 ${x + 98} 84 ${x + 60} 52Z" fill="#E9D3AE" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${x + 32} 52L${x + 24} 30H${x + 68}L${x + 60} 52Z" fill="#E9D3AE" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${x + 28} 53h36" stroke="${ROSSO}" stroke-width="6" stroke-linecap="round"/>` + scritta(x + 46, 114, "n", 46); }).join("")
+  + `<circle cx="400" cy="138" r="25" fill="${BLU}" stroke="${INK}" stroke-width="3"/><circle cx="400" cy="138" r="16" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>`);
+
+/* parti di un monomio: 1 coefficiente, 2 parte letterale */
+const MONOMIO = foglio(340, 220, "Il monomio meno 6 a b alla seconda. Il numero 1 indica il meno 6, il numero 2 indica a b alla seconda",
+  scritta(112, 80, "−6", 72, ROSSO) + scritta(212, 80, "ab²", 72, BLU)
+  + `<path d="M76 128v12h70v-12" fill="none" stroke="${ROSSO}" stroke-width="4"/><path d="M164 128v12h98v-12" fill="none" stroke="${BLU}" stroke-width="4"/>` + numero(111, 170, 1) + numero(213, 170, 2));
+
+/* quadrato di lato a + b diviso in 4 pezzi */
+const QUADRATO = foglio(340, 290, "Un quadrato di lato a più b diviso in quattro pezzi: un quadrato a alla seconda, un quadrato b alla seconda e due rettangoli con il punto interrogativo",
+  tessera(84, 56, 130, 130, "#D7E8FF", "a²", 40) + tessera(214, 186, 70, 70, "#D7F5E5", "b²", 32) + tessera(214, 56, 70, 130, "#FFF3C4") + tessera(84, 186, 130, 70, "#FFF3C4")
+  + scritta(249, 122, "?", 40, ROSSO) + scritta(149, 222, "?", 40, ROSSO) + scritta(149, 32, "a", 28) + scritta(249, 32, "b", 28) + scritta(56, 122, "a", 28) + scritta(56, 222, "b", 28));
+
+/* tessere algebriche di (x + 3)(x + 2) */
+const TESSERE = foglio(380, 240, "Un rettangolo fatto di tessere: un quadrato grande x alla seconda, cinque rettangoli x e sei quadratini da 1",
+  tessera(92, 34, 100, 100, "#D7E8FF", "x²", 38) + [0, 1, 2].map(i => tessera(192 + i * 34, 34, 34, 100, "#FFE08A", "x", 24)).join("") + [0, 1].map(j => tessera(92, 134 + j * 34, 100, 34, "#FFE08A", "x", 24)).join("")
+  + [0, 1].flatMap(j => [0, 1, 2].map(i => tessera(192 + i * 34, 134 + j * 34, 34, 34, "#D7F5E5", "1", 20))).join(""));
+
+const SFIDA = {
+  id:"letterale", titolo:"Il calcolo letterale", classe:"3ª", materia:"Algebra",
+  domande:[
+    /* espressioni letterali */
+    {d:"Che cos'è un'espressione letterale?", r:"Un'espressione con numeri e lettere legati dalle operazioni."},
+    {d:"Guardate la figura: in ogni sacchetto ci sono n tappi. Quanti tappi ci sono in tutto?", r:"3n + 1.", fig:SACCHETTI, scelte:["3n + 1", "4n", "n + 3"]},
+    {d:"Guardate la figura: se in ogni sacchetto ci sono 10 tappi, quanti sono in tutto?", r:"31: 3 · 10 + 1.", fig:SACCHETTI},
+    {d:"Come si scrive il doppio di un numero x?", r:"2x.", scelte:["x²", "2x", "x + 2"]},
+    {d:"Come si scrive un numero x aumentato di 5?", r:"x + 5.", scelte:["5x", "x + 5", "x⁵"]},
+    {d:"Qual è la formula del perimetro del quadrato di lato l?", r:"p = 4l.", scelte:["p = 4l", "p = l²", "p = l + 4"]},
+    {d:"Quanto vale 3x − 1 se x = 4?", r:"11: 3 · 4 − 1."},
+    {d:"Quanto vale 2x + 5 se x = −3?", r:"−1: 2 · (−3) + 5 = −6 + 5.", scelte:["−1", "+1", "+11"]},
+    {d:"Il taxi costa 3,50 € alla partenza più 1,20 € ogni km. Quale formula dà il costo per k km?", r:"C = 3,50 + 1,20k.", scelte:["C = 3,50 + 1,20k", "C = 4,70k", "C = 3,50k + 1,20"]},
+    {d:"In 9x/(x + 5) quale valore non può avere la x? Perché?", r:"−5: il denominatore diventerebbe zero.", scelte:["0", "5", "−5"]},
+    /* monomi */
+    {d:"Guardate il monomio: come si chiama la parte 1? E la parte 2?", r:"1 è il coefficiente, 2 è la parte letterale.", fig:MONOMIO},
+    {d:"Guardate il monomio: qual è il suo grado?", r:"3: la a ha esponente 1 e la b ha esponente 2.", fig:MONOMIO, scelte:["2", "3", "6"]},
+    {d:"Qual è il coefficiente del monomio ab?", r:"1: non si scrive.", scelte:["0", "1", "non c'è"]},
+    {d:"5a + b è un monomio?", r:"No: c'è un'addizione. È un binomio.", scelte:["sì", "no"]},
+    {d:"Quando due monomi sono simili?", r:"Quando hanno la stessa parte letterale."},
+    {d:"Quale monomio è simile a 3ab?", r:"−5ab.", scelte:["3a", "ab²", "−5ab"]},
+    {d:"9ab e −9ab come si chiamano?", r:"Opposti: sono simili e hanno coefficienti opposti.", scelte:["uguali", "opposti", "non simili"]},
+    {d:"Scrivete in forma normale: 2a · 3a²b.", r:"6a³b."},
+    /* operazioni con i monomi */
+    {d:"3m + 2m = ?", r:"5m: sono simili, sommo i coefficienti.", scelte:["5m", "5m²", "6m"]},
+    {d:"3m + 2p = ?", r:"Resta 3m + 2p: non sono simili, come 3 mele e 2 pere.", scelte:["5mp", "6mp", "resta così"]},
+    {d:"3ab − 8ab + ab = ?", r:"−4ab: 3 − 8 + 1 = −4."},
+    {d:"Che differenza c'è tra x + x e x · x?", r:"x + x = 2x, x · x = x²."},
+    {d:"a² · a³ = ?", r:"a⁵: sommo gli esponenti.", scelte:["a⁵", "a⁶", "2a⁵"]},
+    {d:"a⁵ : a² = ?", r:"a³: sottraggo gli esponenti.", scelte:["a³", "a⁷", "a¹⁰"]},
+    {d:"(a²)³ = ?", r:"a⁶: moltiplico gli esponenti.", scelte:["a⁵", "a⁶", "a⁸"]},
+    {d:"Un rettangolo ha i lati 3a e 4a. Quanto vale la sua area?", r:"12a².", scelte:["7a", "12a", "12a²"]},
+    /* polinomi */
+    {d:"Che cos'è un polinomio?", r:"Una somma di monomi non simili."},
+    {d:"2a − 3b + 5 è un binomio o un trinomio?", r:"Un trinomio: ha 3 termini.", scelte:["binomio", "trinomio"]},
+    {d:"Qual è il grado di x³ + 2x − 1?", r:"3: il più alto tra i suoi termini.", scelte:["1", "3", "4"]},
+    {d:"−(a − b) = ?", r:"−a + b: con il meno davanti cambiano tutti i segni.", scelte:["−a − b", "−a + b", "a − b"]},
+    {d:"Quanti prodotti si fanno per moltiplicare un binomio per un binomio?", r:"4: ogni termine del primo per ogni termine del secondo. Poi si riducono i simili.", scelte:["2", "3", "4"]},
+    {d:"Guardate le tessere: quale polinomio dà l'area di tutto il rettangolo?", r:"x² + 5x + 6: una tessera x², cinque x e sei da 1.", fig:TESSERE, scelte:["x² + 5x + 6", "x² + 6x + 5", "x² + 11x"]},
+    {d:"Guardate le tessere: quanto misurano i lati del rettangolo?", r:"x + 3 e x + 2.", fig:TESSERE, scelte:["x + 3 e x + 2", "x + 5 e x + 6", "x + 1 e x + 6"]},
+    /* prodotti notevoli */
+    {d:"Guardate il quadrato di lato a + b: quanto vale l'area di ogni pezzo con il punto interrogativo?", r:"ab: è un rettangolo di lati a e b.", fig:QUADRATO, scelte:["ab", "a + b", "2ab"]},
+    {d:"Guardate il quadrato di lato a + b: quanto fa (a + b)²?", r:"a² + 2ab + b²: i due rettangoli ab sono il doppio prodotto.", fig:QUADRATO, scelte:["a² + b²", "a² + 2ab + b²", "2a + 2b"]},
+    {d:"(a + b)(a − b) = ?", r:"a² − b²: i termini di mezzo si cancellano.", scelte:["a² − b²", "a² + b²", "a² − 2ab + b²"]},
+    {d:"(x + 3)² = ?", r:"x² + 6x + 9.", scelte:["x² + 9", "x² + 3x + 9", "x² + 6x + 9"]},
+    {d:"Calcolate a mente 49 × 51. Quale prodotto notevole vi aiuta?", r:"2499: (50 − 1)(50 + 1) = 2500 − 1, somma per differenza."},
+    {d:"Calcolate 21² con il quadrato di un binomio.", r:"441: (20 + 1)² = 400 + 40 + 1."},
+    {d:"Quanti termini ha il cubo di un binomio, (a + b)³?", r:"4: a³ + 3a²b + 3ab² + b³.", scelte:["2", "3", "4"]}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
