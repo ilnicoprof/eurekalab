@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: le reazioni chimiche</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su trasformazioni, equazioni chimiche, leggi di Lavoisier e Proust, acidi, basi, pH e carbonio (2ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Le reazioni chimiche (2ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+const freccia = (x1, x2, y) => `<path d="M${x1} ${y}H${x2 - 8}" stroke="${INK}" stroke-width="4"/><path d="M${x2} ${y}l-14-8v16z" fill="${INK}"/>`;
+
+/* equazione della ruggine: 1 = coefficiente di O₂, 2 = pedice di O₂ */
+const EQUAZIONE = foglio(460, 190, "L'equazione 4 Fe più 3 O 2, freccia, 2 Fe 2 O 3. Il numero 1 indica il 3 grande davanti a O, il numero 2 indica il 2 piccolo in basso dopo O",
+  scritta(60, 70, "4Fe", 40) + scritta(112, 70, "+", 36) + scritta(148, 70, "3", 40, ROSSO) + scritta(176, 70, "O", 40) + scritta(200, 84, "2", 26, BLU)
+  + freccia(222, 268, 70) + scritta(314, 70, "2Fe", 40) + scritta(355, 84, "2", 26) + scritta(379, 70, "O", 40) + scritta(403, 84, "3", 26)
+  + `<path d="M146 98L140 126" stroke="${ROSSO}" stroke-width="3"/><path d="M202 102L208 126" stroke="${BLU}" stroke-width="3"/>` + numero(136, 146, 1) + numero(212, 146, 2));
+
+/* Lavoisier: 14 g + 6 g → ? */
+const MASSE = foglio(460, 180, "14 grammi di ferro più 6 grammi di ossigeno, freccia, punto interrogativo grammi di ruggine",
+  [["ferro", "14 g", 20, "#D5DCE6"], ["ossigeno", "6 g", 164, "#CFE8FA"], ["ruggine", "? g", 330, "#F3C9A5"]].map(([n, g, x, c]) => `<rect x="${x}" y="40" width="110" height="100" rx="14" fill="${c}" stroke="${INK}" stroke-width="2.5"/>` + scritta(x + 55, 74, g, 34, g === "? g" ? "#B3261E" : INK) + scritta(x + 55, 114, n, 22)).join("")
+  + scritta(147, 90, "+", 32) + freccia(284, 322, 90));
+
+/* triangolo del fuoco, un lato da scoprire */
+const FUOCO = foglio(420, 280, "Il triangolo del fuoco: ai due vertici in basso combustibile e comburente, al vertice in alto un punto interrogativo",
+  `<path d="M210 66L320 218H100Z" fill="#FFF3C4" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M210 112C236 138 246 158 238 178Q230 200 210 200Q190 200 182 178C178 160 192 152 196 136C202 144 206 146 208 150C212 138 212 126 210 112Z" fill="#F08A24" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+   ${scritta(210, 38, "?", 44, ROSSO)}${scritta(104, 246, "combustibile", 24)}${scritta(318, 246, "comburente", 24)}`);
+
+/* scala del pH con tre sostanze */
+const PH = foglio(470, 210, "La scala del pH da 0 a 14 con tre frecce: A sul 2, B sul 7, C sul 10",
+  Array.from({length:15}, (_, n) => { const x = 18 + n * 29, c = n < 7 ? ["#E2574C", "#E86E4E", "#EE8550", "#F39C52", "#F7B356", "#FACA62", "#FCE07A"][n] : n === 7 ? "#A9DDA0" : ["#8CD0B8", "#7CC3CC", "#6FB1DB", "#6A9BDD", "#6E86D8", "#7A74CF", "#8566C4"][n - 8];
+    return `<rect x="${x}" y="96" width="29" height="48" fill="${c}" stroke="${INK}" stroke-width="2"/>` + scritta(x + 14.5, 166, n, 20); }).join("")
+  + [["A", 2], ["B", 7], ["C", 10]].map(([l, n]) => { const x = 32.5 + n * 29; return scritta(x, 36, l, 30) + `<path d="M${x} 56V80" stroke="${INK}" stroke-width="4"/><path d="M${x} 92l-8-14h16z" fill="${INK}"/>`; }).join(""));
+
+const SFIDA = {
+  id:"reazioni", titolo:"Le reazioni chimiche", classe:"2ª", materia:"Scienze",
+  domande:[
+    /* trasformazioni */
+    {d:"Che differenza c'è tra una trasformazione fisica e una chimica?", r:"Nella fisica la sostanza resta la stessa, nella chimica si forma una sostanza nuova."},
+    {d:"Il ghiaccio che fonde: trasformazione fisica o chimica?", r:"Fisica: è sempre acqua.", scelte:["fisica", "chimica"]},
+    {d:"La mela morsa che scurisce: trasformazione fisica o chimica?", r:"Chimica: si combina con l'ossigeno dell'aria.", scelte:["fisica", "chimica"]},
+    {d:"Un foglio tagliato a pezzi: trasformazione fisica o chimica?", r:"Fisica: cambia la forma, ma è sempre carta.", scelte:["fisica", "chimica"]},
+    {d:"Come si chiama una reazione che libera energia nell'ambiente?", r:"Esoergonica, come la legna che arde.", scelte:["esoergonica", "endoergonica"]},
+    {d:"Il ghiaccio istantaneo prende energia dall'ambiente: è una reazione esoergonica o endoergonica?", r:"Endoergonica: l'energia entra.", scelte:["esoergonica", "endoergonica"]},
+    {d:"Una catena arrugginisce in un locale chiuso della nave. Perché entrare è pericoloso?", r:"Perché la ruggine ha consumato l'ossigeno dell'aria."},
+    /* equazioni */
+    {d:"In un'equazione chimica dove si scrivono i reagenti e dove i prodotti?", r:"I reagenti a sinistra della freccia, i prodotti a destra."},
+    {d:"Guardate l'equazione: come si chiama il numero indicato da 1? Che cosa conta?", r:"Coefficiente: conta le molecole.", fig:EQUAZIONE, scelte:["coefficiente", "pedice", "esponente"]},
+    {d:"Guardate l'equazione: come si chiama il numero indicato da 2? Che cosa conta?", r:"Pedice: conta gli atomi nella molecola.", fig:EQUAZIONE, scelte:["coefficiente", "pedice", "esponente"]},
+    {d:"Guardate l'equazione: quanti atomi di ossigeno ci sono a sinistra della freccia?", r:"6: 3 molecole da 2 atomi. Anche a destra sono 6 (2 × 3).", fig:EQUAZIONE, scelte:["3", "5", "6"]},
+    {d:"Che cosa vuol dire bilanciare una reazione?", r:"Fare in modo che ogni elemento abbia lo stesso numero di atomi prima e dopo la freccia."},
+    {d:"Per bilanciare si cambiano i coefficienti o i pedici?", r:"Solo i coefficienti: cambiando i pedici si cambia la sostanza.", scelte:["i coefficienti", "i pedici"]},
+    {d:"N₂ + 3H₂ → 2NH₃. Quanti atomi di idrogeno ci sono prima e dopo la freccia?", r:"6 e 6: 3 × 2 e 2 × 3."},
+    /* leggi */
+    {d:"Che cosa dice la legge di Lavoisier?", r:"La massa dei reagenti è uguale alla massa dei prodotti."},
+    {d:"Guardate le masse: quanti grammi di ruggine si formano?", r:"20 g: 14 + 6.", fig:MASSE, scelte:["8 g", "14 g", "20 g"]},
+    {d:"Che cosa dice la legge di Proust?", r:"In un composto gli elementi stanno sempre nello stesso rapporto di massa."},
+    {d:"Nell'acqua c'è 1 g di idrogeno ogni 8 g di ossigeno. Con 2 g di idrogeno, quanti grammi di ossigeno?", r:"16 g: 8 × 2.", scelte:["8 g", "10 g", "16 g"]},
+    /* tipi di reazione */
+    {d:"Con quale sostanza si combina il ferro quando arrugginisce?", r:"Con l'ossigeno: è un'ossidazione.", scelte:["l'azoto", "l'ossigeno", "il carbonio"]},
+    {d:"Che cos'è la combustione?", r:"Un'ossidazione rapidissima che libera calore e luce."},
+    {d:"Guardate il triangolo del fuoco: che cosa manca?", r:"L'innesco: un fiammifero o una scintilla.", fig:FUOCO, scelte:["l'innesco", "l'acqua", "la cenere"]},
+    {d:"Guardate il triangolo del fuoco: nella legna che brucia qual è il comburente?", r:"L'ossigeno dell'aria. La legna è il combustibile.", fig:FUOCO, scelte:["la legna", "l'ossigeno", "il fumo"]},
+    {d:"Perché una coperta può spegnere una piccola fiamma?", r:"Perché toglie l'ossigeno, cioè il comburente."},
+    {d:"A + B → AB: è una sintesi o una decomposizione?", r:"Una sintesi: da sostanze semplici se ne forma una più complessa.", scelte:["sintesi", "decomposizione"]},
+    {d:"2H₂O → 2H₂ + O₂: è una sintesi o una decomposizione?", r:"Una decomposizione: l'acqua si spezza in idrogeno e ossigeno.", scelte:["sintesi", "decomposizione"]},
+    {d:"L'acqua ossigenata sul ginocchio sbucciato fa le bollicine: di quale gas sono?", r:"Di ossigeno: è una decomposizione.", scelte:["ossigeno", "anidride carbonica", "azoto"]},
+    /* acidi e basi */
+    {d:"Quali ioni libera un acido sciolto in acqua? E una base?", r:"L'acido libera ioni H⁺, la base ioni OH⁻."},
+    {d:"Quale di queste sostanze è una base?", r:"Il sapone.", scelte:["il limone", "l'aceto", "il sapone"]},
+    {d:"Che cosa si forma quando un acido incontra una base, come HCl e NaOH?", r:"Un sale e acqua: è la neutralizzazione."},
+    {d:"Guardate la scala del pH: quale freccia indica una sostanza acida?", r:"La A: pH 2, come il succo di limone.", fig:PH, scelte:["A", "B", "C"]},
+    {d:"Guardate la scala del pH: quale freccia indica l'acqua pura?", r:"La B: pH 7, neutro.", fig:PH, scelte:["A", "B", "C"]},
+    {d:"Un liquido ha pH 12: è acido, neutro o basico?", r:"Basico: sopra 7.", scelte:["acido", "neutro", "basico"]},
+    {d:"Un metallo si combina con l'ossigeno: si forma un ossido acido o basico?", r:"Un ossido basico.", scelte:["ossido acido", "ossido basico"]},
+    /* carbonio */
+    {d:"Quanti legami forma il carbonio?", r:"4: ha 4 elettroni esterni.", scelte:["2", "4", "6"]},
+    {d:"Da quali elementi sono formati gli idrocarburi? Fate un esempio.", r:"Solo da carbonio e idrogeno: per esempio il metano, CH₄."},
+    {d:"Quale gruppo hanno gli alcoli?", r:"Il gruppo —OH. Il gruppo —COOH è degli acidi carbossilici.", scelte:["—OH", "—COOH"]},
+    {d:"Che cos'è un polimero?", r:"Una lunga catena di tanti monomeri uguali agganciati."},
+    {d:"Quale di questi polimeri è naturale?", r:"La cellulosa. Il nylon e la plastica sono sintetici.", scelte:["il nylon", "la cellulosa", "la plastica"]}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
