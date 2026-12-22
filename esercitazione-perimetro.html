@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esercitazione per livelli: Perimetro con le lettere</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Esercitazione interattiva in stile INVALSI sul perimetro con le lettere (3ª media): triangolo, parallelogramma, rettangolo e trapezio, con versione guidata, correzione e spiegazioni.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+<style>.livello[data-l="invalsi"]{border-left:8px solid var(--accent)}</style>
+<style>@media (max-width:480px){.riga-in:has(.campo.corto){display:grid;grid-template-columns:auto 1fr;justify-items:start}.riga-in:has(.campo.corto) span[style]{display:none}}</style>
+</head>
+<body>
+<main id="esercitazione"></main>
+<script>
+/* ===== Perimetro con le lettere (3ª media) =====
+   Dal PDF «Esercitazione INVALSI - Perimetro con le lettere»: 4 quesiti, un solo livello, più la versione guidata. */
+const FILL = "color-mix(in srgb,var(--accent) 12%,transparent)";
+const txt = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}" font-size="${o.s || 17}" font-weight="${o.w || 800}" fill="${o.c || "var(--accent)"}">${t}</text>`;
+const punto = (x, y, t) => txt(x, y, t, {c:"currentColor", s:16});
+const forma = (w, h, et, d, dentro) => `<svg class="nomaiusc" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${et}"><path d="${d}" fill="${FILL}" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>${dentro}</svg>`;
+const tacca = d => `<path d="${d}" stroke="currentColor" stroke-width="2.5"/>`;
+const triangolo = (base, lato, et) => forma(330, 220, et, "M65 170H265L165 34Z",
+  tacca("M107 97l16 10") + tacca("M223 97l-16 10") + punto(165, 24, "C") + punto(50, 178, "A") + punto(280, 178, "B")
+  + txt(165, 200, base) + txt(98, 90, lato, {a:"end"}) + txt(232, 90, lato, {a:"start"}));
+const parallelogramma = (base, lato, et) => forma(330, 190, et, "M30 145H220L270 35H80Z",
+  punto(18, 152, "A") + punto(232, 162, "B") + punto(284, 34, "C") + punto(68, 30, "D") + txt(125, 172, base) + txt(258, 98, lato, {a:"start"}));
+const rettangolo = (base, alt, et) => forma(330, 190, et, "M35 45H245V150H35Z",
+  punto(22, 164, "A") + punto(258, 164, "B") + punto(258, 40, "C") + punto(22, 40, "D") + txt(140, 32, base) + txt(254, 103, alt, {a:"start"}));
+const TRAPEZIO = forma(340, 190, "Trapezio isoscele: base maggiore 5x + 2, base minore 3x, lati obliqui 2x + 1", "M55 145H285L230 40H110Z",
+  tacca("M75 88l16 9") + tacca("M265 88l-16 9") + punto(42, 154, "A") + punto(298, 154, "B") + punto(242, 32, "C") + punto(98, 32, "D")
+  + txt(170, 28, "3x") + txt(170, 172, "5x + 2") + txt(68, 82, "2x + 1", {a:"end"}) + txt(272, 82, "2x + 1", {a:"start"}));
+const QUADRATO = forma(190, 170, "Quadrato di lato l", "M45 15H155V125H45Z", txt(100, 150, "l") + txt(36, 76, "l", {a:"end"}));
+
+const ESERCITAZIONE = {
+  id:"perimetro", titolo:"Perimetro con le lettere", classe:"3ª", materia:"Matematica",
+  sottotitolo:"Quattro quesiti in stile INVALSI: i passaggi falli sul quaderno, qui scrivi il risultato.",
+  aiuto:"Scrivi le espressioni ridotte, per esempio 7a + 2b. Il «per» non serve: 3a vuol dire 3 · a.",
+  livelli:[
+  {id:"invalsi", nome:"Stile INVALSI", descr:"Triangolo isoscele, parallelogramma, rettangolo e trapezio isoscele.",
+   esercizi:[
+    {titolo:"Il triangolo isoscele", testo:"Osserva il triangolo ABC in figura: i due lati obliqui, contrassegnati dallo stesso trattino, sono congruenti. Le misure sono espresse in centimetri.",
+     figura:triangolo("3a + 2b", "4a − b", "Triangolo isoscele ABC: base 3a + 2b, lati obliqui 4a − b"),
+     domande:[
+      {tipo:"espressione", d:"a. Scrivi l'espressione del perimetro come somma dei tre lati e riduci i termini simili.", prima:"2p =", giusta:"11a", ridotta:true, spiega:"(3a + 2b) + 2(4a − b) = 3a + 2b + 8a − 2b = 11a"},
+      {tipo:"numero", d:"b. Calcola la misura del perimetro sapendo che a = 4 e b = 5.", prima:"2p =", giusta:44, unita:"cm", spiega:"11 · 4 = 44 cm"},
+      {tipo:"scelta", d:"c. Marta dice: «Per calcolare il perimetro non serve sapere quanto vale b». Ha ragione?", opzioni:["Sì", "No"], giusta:0},
+      {tipo:"aperta", d:"Spiega perché.", soluzione:"I termini in b si eliminano (+2b − 2b = 0), quindi il perimetro dipende solo da a."}]},
+    {titolo:"Il parallelogramma", testo:"Nel parallelogramma ABCD in figura le misure dei lati sono espresse in centimetri.",
+     figura:parallelogramma("2x + 5", "3x − 1", "Parallelogramma ABCD: base 2x + 5, lato obliquo 3x − 1"), nota:"Ricorda che i lati opposti sono congruenti.",
+     domande:[
+      {tipo:"scelta", d:"a. Quale tra le seguenti espressioni rappresenta il perimetro semplificato del parallelogramma?", opzioni:["5x + 4", "10x + 8", "10x + 4", "12x + 8"], giusta:1, spiega:"2(2x + 5) + 2(3x − 1) = 4x + 10 + 6x − 2 = 10x + 8. La A somma solo due lati: gli altri due sono uguali."},
+      {tipo:"numero", d:"b. Quanto misura il perimetro se x = 3 cm?", prima:"2p =", giusta:38, unita:"cm", spiega:"10 · 3 + 8 = 38 cm"}]},
+    {titolo:"Il rettangolo e il confronto", testo:"Un terreno rettangolare ha le dimensioni espresse in metri come mostrato nel disegno.",
+     figura:rettangolo("4a + 3b", "3a − b", "Rettangolo ABCD: base 4a + 3b, altezza 3a − b"),
+     domande:[
+      {tipo:"espressione", d:"a. Determina l'espressione semplificata del perimetro del rettangolo.", prima:"2p =", giusta:"14a + 4b", ridotta:true, spiega:"2(4a + 3b) + 2(3a − b) = 8a + 6b + 6a − 2b = 14a + 4b. Attenzione: raddoppia anche la b, 2(3a − b) = 6a − 2b."},
+      {tipo:"numero", d:"b. Se a = 4 e b = 2, quanto misura il perimetro del terreno?", prima:"2p =", giusta:64, unita:"m", spiega:"14 · 4 + 4 · 2 = 56 + 8 = 64 m"},
+      {tipo:"numeri", d:"c. Con gli stessi valori (a = 4 e b = 2), di quanti metri la base supera l'altezza? Calcola prima le due dimensioni (in metri).", etichette:["base AB =", "altezza BC =", "differenza ="], giuste:[22, 10, 12], spiega:"AB = 16 + 6 = 22 m; BC = 12 − 2 = 10 m; 22 − 10 = 12 m."}]},
+    {titolo:"Il trapezio isoscele", testo:"Un'aiuola ha la forma del trapezio isoscele rappresentato qui sotto: i due lati obliqui, contrassegnati dallo stesso trattino, sono congruenti (misure in metri).",
+     figura:TRAPEZIO,
+     domande:[
+      {tipo:"espressione", d:"a. Esprimi il perimetro dell'aiuola riducendo i termini simili.", prima:"2p =", giusta:"12x + 4", ridotta:true, spiega:"(5x + 2) + 3x + 2(2x + 1) = 5x + 2 + 3x + 4x + 2 = 12x + 4"},
+      {tipo:"numero", d:"b. Se x = 5 m, quanti metri di rete servono per recintare tutta l'aiuola?", giusta:64, unita:"m", spiega:"12 · 5 + 4 = 60 + 4 = 64 m"},
+      {tipo:"numero", d:"c. La rete si vende in rotoli da 10 m. Quanti rotoli bisogna comprare?", giusta:7, unita:"rotoli", spiega:"64 : 10 = 6,4: con 6 rotoli la rete non basta, ne servono 7."}]}
+   ]},
+
+  {id:"guidata", nome:"Versione guidata", guidata:true, descr:"Un passo alla volta, con gli aiuti sempre visibili. Se sbagli puoi riprovare.",
+   esercizi:[
+    {titolo:"Il contorno del quadrato", testo:"Il quadrato ha 4 lati lunghi l.", figura:QUADRATO, nota:"Perimetro = il contorno: sommo tutti i lati.",
+     domande:[
+      {tipo:"scelta", d:"Il perimetro del quadrato è…", opzioni:["4 · l", "l + 4"], giusta:0},
+      {tipo:"numero", d:"Se l = 5 cm, il perimetro è…", prima:"4 · 5 =", giusta:20, unita:"cm"}]},
+    {titolo:"Sommare monomi", nota:"Somma i numeri, le lettere restano: 2a + 3a = 5a.",
+     domande:[
+      {tipo:"espressione", d:"4x + x =", giusta:"5x", ridotta:true, spiega:"x vuol dire 1x: 4 + 1 = 5."},
+      {tipo:"espressione", d:"6b − 2b =", giusta:"4b", ridotta:true},
+      {tipo:"espressione", d:"4a + 4a =", giusta:"8a", ridotta:true}]},
+    {titolo:"Il triangolo isoscele", testo:"I due lati con il trattino sono uguali.", figura:triangolo("3a", "4a", "Triangolo isoscele ABC: base 3a, lati obliqui 4a"), nota:"Sommo i 3 lati: 3a + 4a + 4a.",
+     domande:[
+      {tipo:"espressione", d:"Somma i numeri: 3 + 4 + 4.", prima:"2p =", giusta:"11a", ridotta:true},
+      {tipo:"numero", d:"Se a = 4 cm, il perimetro è…", prima:"11 · 4 =", giusta:44, unita:"cm"}]},
+    {titolo:"Il parallelogramma", testo:"I lati opposti sono uguali.", figura:parallelogramma("3x", "2x", "Parallelogramma ABCD: base 3x, lato obliquo 2x"), nota:"I lati sono 4: 3x + 2x + 3x + 2x.",
+     domande:[
+      {tipo:"scelta", d:"Il perimetro è…", opzioni:["5x", "10x"], giusta:1, spiega:"5x sono solo 2 lati. Tutti e 4 fanno 10x."},
+      {tipo:"numero", d:"Se x = 3 cm, il perimetro è…", prima:"10 · 3 =", giusta:30, unita:"cm"}]},
+    {titolo:"Il terreno rettangolare", testo:"Un terreno ha la base di 22 m e l'altezza di 10 m.", figura:rettangolo("22 m", "10 m", "Rettangolo ABCD: base 22 m, altezza 10 m"), nota:"Sommo i 4 lati: 22 + 10 + 22 + 10.",
+     domande:[
+      {tipo:"numero", d:"Quanto misura il perimetro?", prima:"2p =", giusta:64, unita:"m"},
+      {tipo:"numero", d:"Di quanti metri la base supera l'altezza?", prima:"22 − 10 =", giusta:12, unita:"m"}]},
+    {titolo:"La rete per l'aiuola", testo:"Servono 64 m di rete. Ogni rotolo è lungo 10 m.", nota:"6 rotoli = 60 m. 7 rotoli = 70 m.",
+     domande:[{tipo:"scelta", d:"Quanti rotoli compro?", opzioni:["6 rotoli", "7 rotoli"], giusta:1, spiega:"60 m non bastano: servono 7 rotoli."}]},
+    {titolo:"Vero o falso?",
+     domande:[
+      {tipo:"vf", d:"Il perimetro si trova sommando tutti i lati.", giusta:true},
+      {tipo:"vf", d:"2a + 3a = 5a", giusta:true},
+      {tipo:"vf", d:"Il triangolo ha 4 lati.", giusta:false, spiega:"Ha 3 lati."}]}
+   ]}
+  ]
+};
+</script>
+<script src="esercitazione.js?v=715a367f"></script>
+</body>
+</html>

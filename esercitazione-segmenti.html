@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esercitazione per livelli: Problemi con i segmenti</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Esercitazione interattiva sui problemi con i segmenti (1ª media): frazione, multiplo, somma e differenza, su tre livelli e in versione guidata, con correzione e spiegazioni.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+<style>@media (max-width:480px){.riga-in:has(.campo.corto){display:grid;grid-template-columns:auto 1fr;justify-items:start}.riga-in:has(.campo.corto) span[style]{display:none}}</style>
+</head>
+<body>
+<main id="esercitazione"></main>
+<script>
+/* ===== Problemi con i segmenti (1ª media) =====
+   Dal PDF «I segmenti - Problemi per tipologia»: 8 tipologie da 8 problemi (uno già svolto + 7 da svolgere).
+   La versione guidata viene da «Problemi con i segmenti - esercitazione PEI». */
+const txt = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}" font-size="${o.s || 17}" font-weight="${o.w || 800}" fill="${o.c || "currentColor"}">${t}</text>`;
+/* due segmenti uno sotto l'altro: parti uguali con le tacche; «piu» = pezzo in più evidenziato (in parti); «intero» = niente tacche dentro i segmenti */
+function segmenti({ab, cd, u = 50, sottoAB = "", sottoCD = "", piu = 0, sottoPiu = "", fine = "", dir, intero = false}){
+  const riga = (y, n, e1, e2, evid) => { const x0 = 30, x = k => x0 + k * u; let s = "";
+    const base = n - evid;
+    s += `<path d="M${x(0)} ${y}H${x(base)}" stroke="var(--accent)" stroke-width="5"/>`;
+    if(evid) s += `<path d="M${x(base)} ${y}H${x(n)}" stroke="var(--errore)" stroke-width="5"/>`;
+    const tacche = []; for(let k = 0; k < n; k++) if(!intero || k === 0) tacche.push(k); if(!tacche.includes(base)) tacche.push(base); tacche.push(n);
+    s += tacche.map(k => `<path d="M${x(k)} ${y - 8}v16" stroke="currentColor" stroke-width="2.5"/>`).join("");
+    return s + txt(x(0), y - 16, e1) + txt(x(n), y - 16, e2); };
+  const m = Math.max(ab, cd), w = Math.max(60 + m * u, 230), h = fine ? 172 : 144, c = 30;
+  return `<svg class="nomaiusc" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${dir}">
+    ${riga(36, ab, "A", "B", 0)}${sottoAB ? txt(c + ab * u / 2, 62, sottoAB, {c:"var(--accent)"}) : ""}
+    ${riga(106, cd, "C", "D", piu)}${sottoCD ? txt(c + (cd - piu) * u / 2, 132, sottoCD, {c:"var(--accent)"}) : ""}
+    ${sottoPiu ? txt(c + (cd - piu / 2) * u, 132, sottoPiu, {c:"var(--errore)"}) : ""}
+    ${fine ? txt(w / 2, 162, fine, {s:16}) : ""}</svg>`;
+}
+const v = n => String(Math.round(n * 1000) / 1000).replace(".", ",");
+const DUE = ["AB =", "CD ="];
+/* le otto tipologie: calcolano le misure (in cm) e la spiegazione */
+const frazione = (d, tot, n, m, x = {}) => ({tipo:"numero", d, giusta:tot / m * n, unita:"cm", spiega:`${x.prima || ""}1 parte = ${v(tot)} : ${m} = ${v(tot / m)} cm; ${v(tot / m)} × ${n} = ${v(tot / m * n)} cm.`});
+const sommaMultiplo = (d, s, k, et = DUE, prima = "") => ({tipo:"numeri", d, etichette:et, giuste:[s / (k + 1), s / (k + 1) * k], spiega:`${prima}Parti in tutto: 1 + ${k} = ${k + 1}. 1 parte = ${s} : ${k + 1} = ${v(s / (k + 1))} cm; l'altro ${v(s / (k + 1))} × ${k} = ${v(s / (k + 1) * k)} cm.`});
+const diffMultiplo = (d, s, k, et = DUE, prima = "") => ({tipo:"numeri", d, etichette:et, giuste:[s / (k - 1), s / (k - 1) * k], spiega:`${prima}Parti in più: ${k} − 1 = ${k - 1}. 1 parte = ${s} : ${k - 1} = ${v(s / (k - 1))} cm; l'altro ${v(s / (k - 1))} × ${k} = ${v(s / (k - 1) * k)} cm.`});
+const sommaFrazione = (d, s, n, m, et = DUE, prima = "") => { const p = s / (n + m); return {tipo:"numeri", d, etichette:et, giuste:[p * n, p * m], spiega:`${prima}Parti in tutto: ${n} + ${m} = ${n + m}. 1 parte = ${s} : ${n + m} = ${v(p)} cm; ${v(p)} × ${n} = ${v(p * n)} cm e ${v(p)} × ${m} = ${v(p * m)} cm.`}; };
+const diffFrazione = (d, s, n, m, et = DUE) => { const p = s / (m - n); return {tipo:"numeri", d, etichette:et, giuste:[p * n, p * m], spiega:`Parti in più: ${m} − ${n} = ${m - n}. 1 parte = ${s} : ${m - n} = ${v(p)} cm; ${v(p)} × ${n} = ${v(p * n)} cm e ${v(p)} × ${m} = ${v(p * m)} cm.`}; };
+const sommaDiff = (d, s, f, et = ["minore =", "maggiore ="], prima = "") => { const a = (s - f) / 2; return {tipo:"numeri", d, etichette:et, giuste:[a, a + f], spiega:`${prima}Tolgo il pezzo in più: ${s} − ${f} = ${s - f} cm. Minore: ${s - f} : 2 = ${v(a)} cm; maggiore: ${v(a)} + ${f} = ${v(a + f)} cm.`}; };
+const CIASCUNO = " Quanto misura ciascun segmento, in cm?";
+
+const ESERCITAZIONE = {
+  id:"segmenti", titolo:"Problemi con i segmenti", classe:"1ª", materia:"Matematica",
+  sottotitolo:"Risolvi sul quaderno con i 4 passi (dati, domanda, disegno, risoluzione) e scrivi qui il risultato.",
+  aiuto:"Scrivi solo il numero: l'unità di misura c'è già. Per i decimali usa la virgola: 21,6.",
+  livelli:[
+  {id:"recupero", nome:"Recupero", descr:"La frazione di un segmento, il multiplo, uno supera l'altro.",
+   esercizi:[
+    {titolo:"La frazione di un segmento", testo:"Problema 1, già svolto. Il segmento AB misura 40 cm. Il segmento CD è i 3/4 di AB. Quanto misura CD?\n1 parte = 40 : 4 = 10 cm\nCD = 10 × 3 = 30 cm",
+     figura:segmenti({ab:4, cd:3, u:60, sottoAB:"40 cm", sottoCD:"?", dir:"AB lungo 40 cm diviso in 4 parti uguali, CD lungo 3 di quelle parti"}),
+     nota:"Divido per il denominatore (le parti in cui divido) e moltiplico per il numeratore (le parti che prendo).",
+     domande:[
+      frazione("2. Il segmento AB misura 72 cm. Il segmento CD è i 5/8 di AB. Quanto misura CD?", 72, 5, 8),
+      frazione("3. Il segmento AB misura 1,2 m. Il segmento CD è i 2/3 di AB. Quanto misura CD in centimetri?", 120, 2, 3, {prima:"1,2 m = 120 cm. "}),
+      frazione("4. Il segmento AB misura 54 cm. Il segmento CD è i 7/9 di AB. Quanto misura CD?", 54, 7, 9),
+      frazione("5. Una corda lunga 96 cm viene tagliata: il pezzo tenuto è i 5/6 della corda. Quanto è lungo?", 96, 5, 6),
+      frazione("6. Il segmento AB misura 84 cm. Il segmento CD è i 2/7 di AB. Quanto misura CD?", 84, 2, 7),
+      frazione("7. Il segmento AB misura 45 cm. Il segmento CD è i 4/5 di AB. Quanto misura CD?", 45, 4, 5),
+      frazione("8. Di un nastro lungo 1,5 m se ne usano i 3/5. Quanti centimetri sono stati usati?", 150, 3, 5, {prima:"1,5 m = 150 cm. "})]},
+    {titolo:"Il multiplo", testo:"Problema 1, già svolto. Il segmento AB misura 10 cm. Il segmento CD è il triplo di AB. Quanto misura CD?\nCD = 3 parti uguali ad AB\nCD = 10 × 3 = 30 cm",
+     figura:segmenti({ab:1, cd:3, u:80, sottoAB:"10 cm", sottoCD:"?", dir:"AB lungo 10 cm, CD lungo 3 volte AB"}),
+     nota:"Doppio = 2 parti · triplo = 3 parti · quadruplo = 4 parti: moltiplico la misura per il numero di parti.",
+     domande:[
+      {tipo:"numero", d:"2. Il segmento AB misura 8,5 cm. Il segmento CD è il doppio di AB. Quanto misura CD?", giusta:17, unita:"cm", spiega:"8,5 × 2 = 17 cm."},
+      {tipo:"numeri", d:"3. Il segmento AB misura 14 cm e CD è il quadruplo di AB. Quanto misura CD? Quanto misurano insieme? (in cm)", etichette:["CD =", "insieme ="], giuste:[56, 70], spiega:"CD = 14 × 4 = 56 cm; insieme 14 + 56 = 70 cm."},
+      {tipo:"numero", d:"4. Il segmento AB misura 25 cm. Il segmento CD è il quintuplo di AB. Quanto misura CD in metri?", giusta:1.25, unita:"m", spiega:"25 × 5 = 125 cm = 1,25 m."},
+      {tipo:"numero", d:"5. Un passo di Luca è lungo 65 cm. Tre passi in fila formano un segmento: quanto è lungo?", giusta:195, unita:"cm", spiega:"65 × 3 = 195 cm."},
+      {tipo:"numero", d:"6. Il segmento AB misura 7,2 cm. Il segmento CD è il triplo di AB. Quanto misura CD?", giusta:21.6, unita:"cm", spiega:"7,2 × 3 = 21,6 cm."},
+      {tipo:"numero", d:"7. Il segmento AB misura 30 cm. Il segmento CD è il sestuplo di AB. Quanto misura CD in metri?", giusta:1.8, unita:"m", spiega:"30 × 6 = 180 cm = 1,8 m."},
+      {tipo:"numero", d:"8. AB misura 12 cm, CD è il doppio di AB ed EF è il triplo di AB. Quanto misurano i tre segmenti insieme?", giusta:72, unita:"cm", spiega:"CD = 24 cm, EF = 36 cm; 12 + 24 + 36 = 72 cm."}]},
+    {titolo:"Uno supera l'altro", testo:"Problema 1, già svolto. Il segmento AB misura 15 cm e CD supera AB di 7 cm. Quanto misura CD? E insieme?\nCD = 15 + 7 = 22 cm\nAB + CD = 15 + 22 = 37 cm",
+     figura:segmenti({ab:2, cd:3, u:80, piu:1, intero:true, sottoAB:"15 cm", sottoPiu:"+ 7 cm", dir:"AB lungo 15 cm, CD lungo come AB più un pezzo di 7 cm"}),
+     nota:"«Supera di», «è più lungo di»: aggiungo il pezzo in più al segmento minore.",
+     domande:[
+      {tipo:"numeri", d:"2. Il segmento AB misura 34 cm e CD supera AB di 19 cm. Quanto misura CD? E insieme? (in cm)", etichette:["CD =", "insieme ="], giuste:[53, 87], spiega:"34 + 19 = 53 cm; 34 + 53 = 87 cm."},
+      {tipo:"numeri", d:"3. Il segmento CD misura 50 cm e AB è più corto di CD di 12 cm. Quanto misura AB? E insieme? (in cm)", etichette:["AB =", "insieme ="], giuste:[38, 88], spiega:"Più corto: tolgo. 50 − 12 = 38 cm; 38 + 50 = 88 cm."},
+      {tipo:"numero", d:"4. Il segmento AB misura 2,5 dm e CD supera AB di 40 mm. Quanto misura CD in centimetri?", giusta:29, unita:"cm", spiega:"2,5 dm = 25 cm e 40 mm = 4 cm; 25 + 4 = 29 cm."},
+      {tipo:"numeri", d:"5. Un tavolo è lungo 160 cm, un secondo tavolo lo supera di 35 cm. Quanto è lungo? E i due insieme? (in cm)", etichette:["secondo =", "insieme ="], giuste:[195, 355], spiega:"160 + 35 = 195 cm; 160 + 195 = 355 cm."},
+      {tipo:"numeri", d:"6. Il segmento AB misura 23 cm e CD supera AB di 8 cm. Quanto misura CD? E insieme? (in cm)", etichette:["CD =", "insieme ="], giuste:[31, 54], spiega:"23 + 8 = 31 cm; 23 + 31 = 54 cm."},
+      {tipo:"numero", d:"7. Il segmento CD misura 1,2 m e AB è più corto di CD di 25 cm. Quanto misura AB in centimetri?", giusta:95, unita:"cm", spiega:"1,2 m = 120 cm; 120 − 25 = 95 cm."},
+      {tipo:"numeri", d:"8. Il segmento AB misura 46 cm e CD supera AB di 1,5 dm. Quanto misura CD? E insieme? (in cm)", etichette:["CD =", "insieme ="], giuste:[61, 107], spiega:"1,5 dm = 15 cm; 46 + 15 = 61 cm; 46 + 61 = 107 cm."}]}
+   ]},
+
+  {id:"consolidamento", nome:"Consolidamento", descr:"Somma e multiplo, differenza e multiplo, somma e differenza.",
+   esercizi:[
+    {titolo:"Somma e multiplo", testo:"Problema 1, già svolto. La somma di AB e CD è 40 cm e CD è il triplo di AB. Quanto misura ciascun segmento?\nParti in tutto: 1 + 3 = 4\n1 parte = 40 : 4 = 10 cm → AB = 10 cm\nCD = 10 × 3 = 30 cm\nVerifica: 10 + 30 = 40",
+     figura:segmenti({ab:1, cd:3, u:80, fine:"40 cm in tutto · 4 parti", dir:"AB una parte, CD tre parti: in tutto 4 parti e 40 cm"}),
+     nota:"Con la somma le parti si sommano: 1 parte = somma : parti in tutto.",
+     domande:[
+      sommaMultiplo("2. La somma di AB e CD è 45 cm e CD è il quadruplo di AB." + CIASCUNO, 45, 4),
+      sommaMultiplo("3. La somma di AB e CD è 72 cm e CD è il quintuplo di AB." + CIASCUNO, 72, 5),
+      sommaMultiplo("4. La somma di AB e CD è 84 cm e CD è il doppio di AB." + CIASCUNO, 84, 2),
+      sommaMultiplo("5. Due nastri messi in fila misurano 1 m. Il secondo è il quadruplo del primo. Quanto misura ciascuno, in cm?", 100, 4, ["primo =", "secondo ="], "1 m = 100 cm. "),
+      sommaMultiplo("6. La somma di AB e CD è 56 cm e CD è il sestuplo di AB." + CIASCUNO, 56, 6),
+      sommaMultiplo("7. La somma di AB e CD è 90 cm e CD è il doppio di AB." + CIASCUNO, 90, 2),
+      sommaMultiplo("8. La somma di AB e CD è 75 cm e CD è il quadruplo di AB." + CIASCUNO, 75, 4)]},
+    {titolo:"Differenza e multiplo", testo:"Problema 1, già svolto. CD è il triplo di AB e la differenza tra CD e AB è 24 cm. Quanto misura ciascun segmento?\nParti in più: 3 − 1 = 2\n1 parte = 24 : 2 = 12 cm → AB = 12 cm\nCD = 12 × 3 = 36 cm\nVerifica: 36 − 12 = 24",
+     figura:segmenti({ab:1, cd:3, u:80, piu:2, sottoPiu:"24 cm", fine:"2 parti in più", dir:"AB una parte, CD tre parti: le 2 parti in più misurano 24 cm"}),
+     nota:"Con la differenza le parti si tolgono: 1 parte = differenza : parti in più.",
+     domande:[
+      diffMultiplo("2. CD è il quintuplo di AB e la differenza tra CD e AB è 32 cm." + CIASCUNO, 32, 5),
+      diffMultiplo("3. CD è il quadruplo di AB e la differenza tra CD e AB è 18 cm." + CIASCUNO, 18, 4),
+      diffMultiplo("4. CD è il sestuplo di AB e la differenza tra CD e AB è 45 cm." + CIASCUNO, 45, 6),
+      diffMultiplo("5. Due aste: la più lunga è il triplo della più corta e la differenza è 1,4 m. Quanto misura ciascuna in centimetri?", 140, 3, ["corta =", "lunga ="], "1,4 m = 140 cm. "),
+      diffMultiplo("6. CD è il quadruplo di AB e la differenza tra CD e AB è 36 cm." + CIASCUNO, 36, 4),
+      diffMultiplo("7. CD è sette volte AB e la differenza tra CD e AB è 60 cm." + CIASCUNO, 60, 7),
+      diffMultiplo("8. CD è il quadruplo di AB e la differenza tra CD e AB è 21 cm." + CIASCUNO, 21, 4)]},
+    {titolo:"Somma e differenza", testo:"Problema 3, già svolto. La somma di AB e CD è 50 cm e CD supera AB di 12 cm. Quanto misura ciascun segmento?\nTolgo il pezzo in più: 50 − 12 = 38 cm\n2 parti uguali: 38 : 2 = 19 cm → AB = 19 cm\nCD = 19 + 12 = 31 cm\nVerifica: 19 + 31 = 50",
+     figura:segmenti({ab:2, cd:3, u:80, piu:1, intero:true, sottoPiu:"+ 12 cm", fine:"50 cm in tutto", dir:"CD è lungo come AB più un pezzo di 12 cm; in tutto 50 cm"}),
+     nota:"Minore = (somma − differenza) : 2 · maggiore = minore + differenza.",
+     domande:[
+      sommaDiff("1. La somma di due segmenti è 61 cm e la differenza 15 cm. Quanto misura ciascuno, in cm?", 61, 15),
+      sommaDiff("2. La somma di due segmenti è 64 cm e la differenza 22 cm. Quanto misura ciascuno, in cm?", 64, 22),
+      sommaDiff("4. La somma di AB e CD è 96 cm e la differenza è 24 cm (CD è il maggiore)." + CIASCUNO, 96, 24, DUE),
+      sommaDiff("5. Due corde messe in fila misurano 2 m; una supera l'altra di 40 cm. Quanto misura ciascuna, in cm?", 200, 40, ["corta =", "lunga ="], "2 m = 200 cm. "),
+      sommaDiff("6. La somma di due segmenti è 84 cm e la differenza 18 cm. Quanto misura ciascuno, in cm?", 84, 18),
+      sommaDiff("7. La somma di AB e CD è 120 cm e CD supera AB di 30 cm." + CIASCUNO, 120, 30, DUE),
+      sommaDiff("8. Due corde in fila misurano 1,5 m e una supera l'altra di 20 cm. Quanto misura ciascuna, in cm?", 150, 20, ["corta =", "lunga ="], "1,5 m = 150 cm. ")]}
+   ]},
+
+  {id:"potenziamento", nome:"Potenziamento", descr:"Somma e frazione, differenza e frazione.",
+   esercizi:[
+    {titolo:"Somma e frazione", testo:"Problema 1, già svolto. La somma di AB e CD è 35 cm e AB è i 2/5 di CD. Quanto misura ciascun segmento?\nParti in tutto: 2 + 5 = 7\n1 parte = 35 : 7 = 5 cm\nAB = 5 × 2 = 10 cm · CD = 5 × 5 = 25 cm\nVerifica: 10 + 25 = 35",
+     figura:segmenti({ab:2, cd:5, u:54, fine:"35 cm in tutto · 7 parti", dir:"AB due parti, CD cinque parti: in tutto 7 parti e 35 cm"}),
+     nota:"Parti in tutto = numeratore + denominatore; 1 parte = somma : parti in tutto.",
+     domande:[
+      sommaFrazione("2. La somma di AB e CD è 48 cm e AB è i 3/5 di CD." + CIASCUNO, 48, 3, 5),
+      sommaFrazione("3. La somma di AB e CD è 63 cm e AB è i 2/7 di CD." + CIASCUNO, 63, 2, 7),
+      sommaFrazione("4. La somma di AB e CD è 55 cm e AB è i 4/7 di CD." + CIASCUNO, 55, 4, 7),
+      sommaFrazione("5. Due tubi messi in fila misurano 90 cm e il primo è i 2/3 del secondo. Quanto misura ciascuno, in cm?", 90, 2, 3, ["primo =", "secondo ="]),
+      sommaFrazione("6. La somma di AB e CD è 40 cm e AB è i 3/5 di CD." + CIASCUNO, 40, 3, 5),
+      sommaFrazione("7. La somma di AB e CD è 72 cm e AB è i 5/7 di CD." + CIASCUNO, 72, 5, 7),
+      sommaFrazione("8. Due segmenti messi in fila misurano 1 m e il primo è 1/4 del secondo. Quanto misura ciascuno, in cm?", 100, 1, 4, ["primo =", "secondo ="], "1 m = 100 cm. ")]},
+    {titolo:"Differenza e frazione", testo:"Problema 1, già svolto. La differenza tra CD e AB è 18 cm e AB è i 2/5 di CD. Quanto misura ciascun segmento?\nParti in più: 5 − 2 = 3\n1 parte = 18 : 3 = 6 cm\nAB = 6 × 2 = 12 cm · CD = 6 × 5 = 30 cm\nVerifica: 30 − 12 = 18",
+     figura:segmenti({ab:2, cd:5, u:54, piu:3, sottoPiu:"18 cm", fine:"3 parti in più", dir:"AB due parti, CD cinque parti: le 3 parti in più misurano 18 cm"}),
+     nota:"Parti in più = denominatore − numeratore; 1 parte = differenza : parti in più.",
+     domande:[
+      diffFrazione("2. La differenza tra CD e AB è 20 cm e AB è i 3/5 di CD." + CIASCUNO, 20, 3, 5),
+      diffFrazione("3. La differenza tra CD e AB è 36 cm e AB è 1/4 di CD." + CIASCUNO, 36, 1, 4),
+      diffFrazione("4. La differenza tra CD e AB è 28 cm e AB è i 3/7 di CD." + CIASCUNO, 28, 3, 7),
+      diffFrazione("5. Due corde: la più corta è i 2/3 della più lunga e la differenza è 24 cm. Quanto misura ciascuna, in cm?", 24, 2, 3, ["corta =", "lunga ="]),
+      diffFrazione("6. La differenza tra CD e AB è 32 cm e AB è 1/5 di CD." + CIASCUNO, 32, 1, 5),
+      diffFrazione("7. La differenza tra CD e AB è 15 cm e AB è i 2/5 di CD." + CIASCUNO, 15, 2, 5),
+      diffFrazione("8. La differenza tra CD e AB è 27 cm e AB è i 4/7 di CD." + CIASCUNO, 27, 4, 7)]}
+   ]},
+
+  {id:"guidata", nome:"Versione guidata", guidata:true, descr:"Un passo alla volta, con il disegno già pronto. Se sbagli puoi riprovare.",
+   esercizi:[
+    {titolo:"Il triplo", testo:"AB misura 5 cm. CD è il triplo di AB. Quanto misura CD?", figura:segmenti({ab:1, cd:3, u:80, sottoAB:"5 cm", sottoCD:"?", dir:"AB lungo 5 cm, CD lungo 3 volte AB"}), nota:"Triplo = 3 volte.",
+     domande:[{tipo:"numero", d:"Calcola CD.", prima:"CD = 5 × 3 =", giusta:15, unita:"cm"}]},
+    {titolo:"Il doppio", testo:"AB misura 4 cm. CD è il doppio di AB. Quanto misura CD?", figura:segmenti({ab:1, cd:2, u:90, sottoAB:"4 cm", sottoCD:"?", dir:"AB lungo 4 cm, CD lungo 2 volte AB"}), nota:"Doppio = 2 volte.",
+     domande:[
+      {tipo:"numero", d:"Quante volte AB?", prima:"CD =", giusta:2, unita:"volte AB"},
+      {tipo:"numero", d:"Calcola CD.", prima:"CD = 4 × 2 =", giusta:8, unita:"cm"}]},
+    {titolo:"I 3/4 di un segmento", testo:"AB misura 12 cm. CD è i 3/4 di AB. Quanto misura CD?", figura:segmenti({ab:4, cd:3, u:60, sottoAB:"12 cm", sottoCD:"?", dir:"AB lungo 12 cm diviso in 4 parti, CD lungo 3 parti"}), nota:"Divido per il numero sotto (4). Poi moltiplico per il numero sopra (3).",
+     domande:[
+      {tipo:"numero", d:"Divido per 4.", prima:"1 parte = 12 : 4 =", giusta:3, unita:"cm"},
+      {tipo:"numero", d:"Moltiplico per 3.", prima:"CD = 3 × 3 =", giusta:9, unita:"cm"}]},
+    {titolo:"I 2/5 di un segmento", testo:"AB misura 10 cm. CD è i 2/5 di AB. Quanto misura CD?", figura:segmenti({ab:5, cd:2, u:54, sottoAB:"10 cm", sottoCD:"?", dir:"AB lungo 10 cm diviso in 5 parti, CD lungo 2 parti"}), nota:"Divido per il numero sotto (5). Poi moltiplico per il numero sopra (2).",
+     domande:[
+      {tipo:"numero", d:"Divido per 5.", prima:"1 parte = 10 : 5 =", giusta:2, unita:"cm"},
+      {tipo:"numero", d:"Moltiplico per 2.", prima:"CD = 2 × 2 =", giusta:4, unita:"cm"}]},
+    {titolo:"Somma e triplo", testo:"La somma di AB e CD è 12 cm. CD è il triplo di AB. Quanto misurano AB e CD?", figura:segmenti({ab:1, cd:3, u:80, fine:"12 cm in tutto", dir:"AB una parte, CD tre parti: in tutto 12 cm"}), nota:"Conta le parti di AB e di CD: 1 e 3.",
+     domande:[
+      {tipo:"numero", d:"Parti in tutto.", prima:"1 + 3 =", giusta:4, unita:"parti"},
+      {tipo:"numero", d:"Una parte: è AB.", prima:"AB = 12 : 4 =", giusta:3, unita:"cm"},
+      {tipo:"numero", d:"CD è il triplo.", prima:"CD = 3 × 3 =", giusta:9, unita:"cm"},
+      {tipo:"numero", d:"Verifica.", prima:"3 + 9 =", giusta:12, unita:"cm", spiega:"Fa 12 cm, come la somma del problema."}]},
+    {titolo:"Somma e doppio", testo:"La somma di AB e CD è 15 cm. CD è il doppio di AB. Quanto misurano AB e CD?", figura:segmenti({ab:1, cd:2, u:90, fine:"15 cm in tutto", dir:"AB una parte, CD due parti: in tutto 15 cm"}), nota:"Conta le parti di AB e di CD: 1 e 2.",
+     domande:[
+      {tipo:"numero", d:"Parti in tutto.", prima:"1 + 2 =", giusta:3, unita:"parti"},
+      {tipo:"numero", d:"Una parte: è AB.", prima:"AB = 15 : 3 =", giusta:5, unita:"cm"},
+      {tipo:"numero", d:"CD è il doppio.", prima:"CD = 5 × 2 =", giusta:10, unita:"cm"},
+      {tipo:"numero", d:"Verifica.", prima:"5 + 10 =", giusta:15, unita:"cm", spiega:"Fa 15 cm, come la somma del problema."}]},
+    {titolo:"Domande in più",
+     domande:[
+      {tipo:"scelta", d:"Prima di calcolare faccio…", opzioni:["il disegno", "la verifica"], giusta:0},
+      {tipo:"scelta", d:"Triplo vuol dire…", opzioni:["3 parti", "3 cm"], giusta:0},
+      {tipo:"scelta", d:"Per trovare 1 parte…", opzioni:["divido", "sommo"], giusta:0},
+      {tipo:"numero", d:"AB è lungo 2 quadretti. CD è il triplo di AB. Quanti quadretti è CD?", giusta:6, unita:"quadretti"}]}
+   ]}
+  ]
+};
+</script>
+<script src="esercitazione.js?v=715a367f"></script>
+</body>
+</html>
