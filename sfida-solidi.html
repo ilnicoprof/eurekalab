@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: i solidi e i poliedri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su poliedri, volume, densità, prisma, cubo e piramide (3ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · I solidi e i poliedri (3ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8", VERDE = "#2F8F5B";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+const faccia = (punti, c, sp = 3) => `<path d="M${punti.map(p => p.join(" ")).join("L")}Z" fill="${c}" stroke="${INK}" stroke-width="${sp}" stroke-linejoin="round"/>`;
+
+/* 1 scatola, 2 cilindro, 3 piramide */
+const TRE = foglio(450, 210, "Tre solidi: 1 una scatola, 2 una lattina, 3 un solido a punta con la base quadrata",
+  faccia([[28, 76], [112, 76], [112, 156], [28, 156]], "#FFE08A") + faccia([[28, 76], [54, 46], [138, 46], [112, 76]], "#FFF3C4") + faccia([[112, 76], [138, 46], [138, 126], [112, 156]], "#F2C24B")
+  + `<path d="M183 52V146A42 13 0 0 0 267 146V52" fill="#8CC8F2" stroke="${INK}" stroke-width="3"/><ellipse cx="225" cy="52" rx="42" ry="13" fill="#CFE8FA" stroke="${INK}" stroke-width="3"/>`
+  + faccia([[362, 34], [312, 144], [384, 160]], "#D7F5E5") + faccia([[362, 34], [384, 160], [424, 134]], "#8CD0B8")
+  + numero(82, 184, 1) + numero(225, 184, 2) + numero(368, 184, 3));
+
+/* blocco pieno di cubetti 3 x 2 x 2, più il cubetto unità */
+const assi = (ox, oy, u) => (x, y, z) => [+(ox + (x - y) * .87 * u).toFixed(1), +(oy + (x + y) * .5 * u - z * u).toFixed(1)];
+const blocco = (P, a, b, c) => { let s = "";
+  for (let x = 0; x < a; x++) for (let y = 0; y < b; y++) s += faccia([P(x, y, c), P(x + 1, y, c), P(x + 1, y + 1, c), P(x, y + 1, c)], "#E3F4FF", 2.5);
+  for (let x = 0; x < a; x++) for (let z = 0; z < c; z++) s += faccia([P(x, b, z), P(x + 1, b, z), P(x + 1, b, z + 1), P(x, b, z + 1)], "#A9D4F5", 2.5);
+  for (let y = 0; y < b; y++) for (let z = 0; z < c; z++) s += faccia([P(a, y, z), P(a, y + 1, z), P(a, y + 1, z + 1), P(a, y, z + 1)], "#6FB1DB", 2.5);
+  return s; };
+const CUBETTI = foglio(420, 240, "Un blocco pieno di cubetti: 3 cubetti di lunghezza, 2 di larghezza e 2 di altezza. A fianco un cubetto da solo, 1 centimetro cubo",
+  blocco(assi(110, 112, 42), 3, 2, 2) + blocco(assi(332, 112, 42), 1, 1, 1) + scritta(332, 184, "1 cm³", 26));
+
+/* sviluppo del prisma triangolare */
+const SVILUPPO = foglio(340, 244, "Uno sviluppo nel piano: tre rettangoli uguali in fila e due triangoli attaccati sopra e sotto al rettangolo centrale",
+  [80, 140, 200].map(x => faccia([[x, 74], [x + 60, 74], [x + 60, 170], [x, 170]], "#FFE08A")).join("") + faccia([[140, 74], [200, 74], [170, 22]], "#F3A59E") + faccia([[140, 170], [200, 170], [170, 222]], "#F3A59E"));
+
+/* piramide a base quadrata con altezza, raggio della base e apotema */
+const PIRAMIDE = foglio(490, 270, "Una piramide a base quadrata. L'altezza h misura 12 cm, il segmento r dal centro della base al lato misura 5 cm, l'apotema a è da trovare",
+  `<path d="M40 236H240L330 176L185 34Z" fill="#F1F5FB"/><path d="M40 236L130 176H330M130 176L185 34" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="7 6"/>
+   <path d="M185 34V206" stroke="${BLU}" stroke-width="5"/><path d="M185 206H285" stroke="${VERDE}" stroke-width="5"/><path d="M185 34L285 206" stroke="${ROSSO}" stroke-width="5"/><path d="M185 190h16v16" fill="none" stroke="${INK}" stroke-width="2.5"/>
+   <path d="M40 236H240L330 176L185 34ZM240 236L185 34" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+   ${scritta(405, 80, "h = 12 cm", 26, "#2457A6")}${scritta(405, 130, "r = 5 cm", 26, VERDE)}${scritta(405, 180, "a = ?", 26, "#B3261E")}`);
+
+const SFIDA = {
+  id:"solidi", titolo:"I solidi e i poliedri", classe:"3ª", materia:"Geometria",
+  domande:[
+    /* poliedri ed Eulero */
+    {d:"Che cos'è un poliedro?", r:"Un solido delimitato solo da poligoni: ha tutte le facce piatte."},
+    {d:"Guardate i tre solidi: quale NON è un poliedro? Perché?", r:"Il 2: ha una superficie curva, quindi rotola.", fig:TRE, scelte:["1", "2", "3"]},
+    {d:"Guardate i tre solidi: quale ha una sola base e le facce laterali a triangolo?", r:"Il 3: è una piramide.", fig:TRE, scelte:["1", "2", "3"]},
+    {d:"Come si chiamano i lati delle facce di un poliedro? E le punte?", r:"Spigoli e vertici."},
+    {d:"Quante facce, quanti spigoli e quanti vertici ha un cubo?", r:"6 facce, 12 spigoli e 8 vertici.", scelte:["6, 12, 8", "6, 8, 12", "8, 12, 6"]},
+    {d:"Che cosa dice la relazione di Eulero?", r:"In ogni poliedro convesso facce + vertici = spigoli + 2."},
+    {d:"Un poliedro convesso ha 5 facce e 6 vertici. Quanti spigoli ha?", r:"9: 5 + 6 = 11, poi 11 − 2. È un prisma triangolare.", scelte:["9", "11", "13"]},
+    {d:"Che cos'è lo sviluppo nel piano di un solido?", r:"La figura piana che si ottiene aprendo il solido e stendendo tutte le facce."},
+    {d:"Guardate lo sviluppo: se lo piego, quale solido ottengo?", r:"Un prisma triangolare: 3 rettangoli e 2 triangoli uguali.", fig:SVILUPPO, scelte:["prisma triangolare", "piramide quadrata", "cubo"]},
+    {d:"Guardate lo sviluppo: quante facce avrà il solido?", r:"5: 3 rettangoli e 2 triangoli.", fig:SVILUPPO, scelte:["3", "5", "6"]},
+    /* volume, capacità, densità */
+    {d:"Che cosa indica il volume di un solido?", r:"Quanto spazio occupa, cioè quante volte ci sta il cubetto unità."},
+    {d:"Guardate il blocco pieno: quanti cubetti contiene?", r:"12: 6 per ogni strato, 2 strati.", fig:CUBETTI, scelte:["7", "12", "16"]},
+    {d:"Guardate il blocco: 3 cubetti di lunghezza, 2 di larghezza, 2 di altezza. Qual è il suo volume?", r:"12 cm³: 3 · 2 · 2.", fig:CUBETTI, scelte:["7 cm³", "12 cm²", "12 cm³"]},
+    {d:"3 m³ quanti dm³ sono?", r:"3000: le misure di volume vanno di 1000 in 1000.", scelte:["30", "300", "3000"]},
+    {d:"A quanti litri corrisponde 1 dm³?", r:"A 1 litro.", scelte:["1", "10", "1000"]},
+    {d:"Come si calcola la densità?", r:"Massa diviso volume: d = m : V."},
+    {d:"Un anello pesa 38,6 g e ha un volume di 2 cm³. Qual è la sua densità? Può essere d'oro (19,3 g/cm³)?", r:"19,3 g/cm³: sì, può essere d'oro."},
+    {d:"Quando due solidi sono equivalenti?", r:"Quando hanno lo stesso volume, anche se hanno forma diversa."},
+    /* prisma */
+    {d:"Come sono le due basi di un prisma?", r:"Uguali e parallele."},
+    {d:"Una matita con la base esagonale: di che prisma si tratta? Quante facce laterali ha?", r:"Prisma esagonale, con 6 facce laterali."},
+    {d:"Apro la superficie laterale di un prisma retto: quale figura ottengo?", r:"Un rettangolo: la base è il perimetro, l'altezza è quella del prisma.", scelte:["un triangolo", "un rettangolo", "un cerchio"]},
+    {d:"Un prisma ha il perimetro di base di 24 cm ed è alto 10 cm. Quanto vale l'area laterale?", r:"240 cm²: perimetro per altezza."},
+    {d:"Nell'area totale del prisma quante basi si aggiungono all'area laterale?", r:"Due.", scelte:["una", "due"]},
+    {d:"Come si calcola il volume di un prisma?", r:"Area di base per altezza."},
+    {d:"Un prisma ha l'area di base di 24 cm² ed è alto 10 cm. Qual è il volume?", r:"240 cm³.", scelte:["34 cm³", "80 cm³", "240 cm³"]},
+    /* parallelepipedo e cubo */
+    {d:"Una scatola misura 10 cm, 5 cm e 8 cm. Qual è il volume?", r:"400 cm³: 10 · 5 · 8.", scelte:["23 cm³", "340 cm³", "400 cm³"]},
+    {d:"Un cubo ha lo spigolo di 5 cm. Qual è il volume?", r:"125 cm³: 5 · 5 · 5.", scelte:["15 cm³", "25 cm³", "125 cm³"]},
+    {d:"Un cubo ha lo spigolo di 5 cm. Qual è l'area totale?", r:"150 cm²: 6 facce da 25 cm².", scelte:["100 cm²", "125 cm²", "150 cm²"]},
+    {d:"Un cubo ha il volume di 8 cm³. Quanto misura lo spigolo?", r:"2 cm, perché 2 · 2 · 2 = 8.", scelte:["2 cm", "4 cm", "8 cm"]},
+    {d:"Quale teorema si usa due volte per trovare la diagonale di una scatola?", r:"Il teorema di Pitagora."},
+    {d:"Per incartare una scatola serve calcolare l'area o il volume? E per riempirla?", r:"Per incartarla l'area totale, per riempirla il volume."},
+    /* piramide */
+    {d:"Quante facce ha una piramide a base quadrata?", r:"5: la base e 4 triangoli.", scelte:["4", "5", "6"]},
+    {d:"Che cos'è l'apotema di una piramide?", r:"L'altezza di una faccia laterale."},
+    {d:"Guardate la piramide: quanto misura l'apotema a?", r:"13 cm: √(144 + 25) = √169.", fig:PIRAMIDE, scelte:["13 cm", "17 cm", "7 cm"]},
+    {d:"Guardate la piramide a base quadrata: quanto misura il lato della base?", r:"10 cm: r è metà del lato.", fig:PIRAMIDE, scelte:["5 cm", "10 cm", "20 cm"]},
+    {d:"Quante piramidi di sabbia servono per riempire un prisma con la stessa base e la stessa altezza?", r:"3.", scelte:["2", "3", "4"]},
+    {d:"Una piramide ha l'area di base di 81 cm² ed è alta 10 cm. Qual è il volume?", r:"270 cm³: 81 · 10 : 3.", scelte:["270 cm³", "405 cm³", "810 cm³"]},
+    {d:"Una piramide regolare ha il perimetro di base di 40 cm e l'apotema di 12 cm. Quanto vale l'area laterale?", r:"240 cm²: 40 · 12 : 2.", scelte:["240 cm²", "480 cm²", "160 cm²"]}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
