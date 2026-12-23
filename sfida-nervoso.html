@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: il sistema nervoso</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su neuroni, sinapsi, arco riflesso, encefalo, midollo spinale e nervi (3ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Sistema nervoso (3ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+
+/* neurone: 1 dendriti, 2 corpo cellulare, 3 assone, 4 guaina mielinica */
+const RAMI = "M98 96L52 60M66 71L62 42M98 96L36 98M58 97L34 78M98 96L54 138M68 124L36 128M98 96L92 38M94 60L112 34";
+const FINE = "M386 96L420 66M386 96L428 96M386 96L420 126";
+const NEURONE = foglio(460, 230, "Lo schema di un neurone con quattro parti numerate: 1 i rametti a sinistra, 2 la parte larga con il nucleo, 3 il filo lungo, 4 il rivestimento a segmenti attorno al filo",
+  `<path d="${RAMI}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M130 96H386${FINE}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
+   <circle cx="104" cy="96" r="35" fill="#8CC8F2" stroke="${INK}" stroke-width="3"/><path d="${RAMI}M130 96H386${FINE}" fill="none" stroke="#8CC8F2" stroke-width="6" stroke-linecap="round"/><circle cx="104" cy="96" r="13" fill="${BLU}" stroke="${INK}" stroke-width="2.5"/>`
+  + [160, 236, 312].map(x => `<rect x="${x}" y="82" width="56" height="28" rx="13" fill="#FFE08A" stroke="${INK}" stroke-width="3"/>`).join("")
+  + `<path d="M48 146V172M104 134V172M226 102V172M340 113V172" stroke="${INK}" stroke-width="2.5"/>` + numero(48, 190, 1) + numero(104, 190, 2) + numero(226, 190, 3) + numero(340, 190, 4));
+
+/* encefalo di profilo: 1 cervello, 2 cervelletto, 3 tronco encefalico */
+const ENCEFALO = foglio(420, 270, "Lo schema dell'encefalo visto di profilo con tre parti numerate: 1 la parte più grande in alto, 2 quella piccola in basso dietro, 3 quella allungata che scende verso il midollo",
+  `<path d="M176 150C180 190 196 214 198 250H232C230 214 232 190 226 150Z" fill="#8CD0B8" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+   <path d="M226 170C240 146 296 146 306 172C312 200 284 218 256 212C236 208 222 192 226 170Z" fill="#FFE08A" stroke="${INK}" stroke-width="3.5"/><path d="M234 178C258 170 282 170 304 178M238 194C260 186 280 188 298 194" fill="none" stroke="${INK}" stroke-width="2.5"/>
+   <path d="M84 152C52 140 48 96 78 78C84 44 128 26 160 36C196 14 250 22 270 46C308 50 332 88 318 122C316 150 284 162 256 156C226 168 190 164 172 156C144 172 104 172 84 152Z" fill="#F7BDB6" stroke="${INK}" stroke-width="3.5"/>
+   <path d="M82 104C104 92 118 104 114 122M126 54C146 62 146 82 130 94M196 38C186 58 196 74 214 76M252 62C240 76 246 94 264 98M300 96C286 100 280 114 288 128M150 128C170 112 200 116 216 132" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`
+  + numero(172, 92, 1) + `<path d="M304 192H344M194 230H142" stroke="${INK}" stroke-width="2.5"/>` + numero(360, 192, 2) + numero(126, 230, 3));
+
+/* arco riflesso, una tappa da scoprire */
+const ARCO = foglio(440, 220, "Quattro tappe collegate da frecce: 1 la mano tocca il fornello, 2 neurone sensoriale, 3 da scoprire, 4 neurone motorio e muscolo",
+  [["mano che scotta", 20, 26], ["n. sensoriale", 240, 26], ["?", 240, 126], ["muscolo", 20, 126]].map(([t, x, y], i) => { const q = t === "?"; return `<rect x="${x}" y="${y}" width="180" height="70" rx="12" fill="${q ? "#FFF3C4" : "#E3F4FF"}" stroke="${INK}" stroke-width="2.5"${q ? ' stroke-dasharray="7 5"' : ""}/>` + scritta(x + 90, y + 20, i + 1, 20, "#2457A6") + scritta(x + 90, y + 47, t, q ? 32 : 21, q ? ROSSO : INK); }).join("")
+  + `<path d="M204 61H226M330 100V114M236 161H214" stroke="${INK}" stroke-width="4"/><path d="M237 61l-13-8v16zM330 124l-8-13h16zM203 161l13-8v16z" fill="${INK}"/>`);
+
+/* velocità a confronto, barre in proporzione */
+const VELOCITA = foglio(460, 210, "Grafico a barre delle velocità: 1, 44 chilometri orari; 2, 130; 3, 300; 4, 432",
+  [44, 130, 300, 432].map((v, i) => { const y = 20 + i * 45, w = v * .65; return numero(32, y + 17, i + 1) + `<rect x="60" y="${y}" width="${w}" height="34" rx="6" fill="${["#CFE0FA", "#8CD0B8", "#FFE08A", "#F3A59E"][i]}" stroke="${INK}" stroke-width="2.5"/>` + scritta(60 + w + 50, y + 18, v + " km/h", 20); }).join(""));
+
+const SFIDA = {
+  id:"nervoso", titolo:"Sistema nervoso", classe:"3ª", materia:"Scienze",
+  domande:[
+    /* come lavora, neuroni, riflessi */
+    {d:"Quali sono i tre compiti del sistema nervoso?", r:"Riceve le informazioni, le elabora e risponde."},
+    {d:"Vedo la palla, capisco dove va, la prendo al volo: quale delle tre azioni è «elaborare»?", r:"Capire dove va.", scelte:["vedo la palla", "capisco dove va", "la prendo"]},
+    {d:"Come si chiama la cellula che trasmette i messaggi nel sistema nervoso?", r:"Neurone."},
+    {d:"Guardate il neurone: come si chiamano i rametti al numero 1? Che cosa fanno?", r:"Dendriti: ricevono i segnali.", fig:NEURONE, scelte:["dendriti", "assoni", "gangli"]},
+    {d:"Guardate il neurone: in quale parte si trova il nucleo?", r:"Nella 2, il corpo cellulare.", fig:NEURONE, scelte:["1", "2", "3"]},
+    {d:"Guardate il neurone: come si chiama il filo lungo al numero 3? Che cosa fa?", r:"Assone: invia l'impulso.", fig:NEURONE, scelte:["dendrite", "assone", "sinapsi"]},
+    {d:"Guardate il neurone: a che cosa serve il rivestimento al numero 4?", r:"È la guaina mielinica: isola l'assone e accelera l'impulso.", fig:NEURONE},
+    {d:"Che cos'è la sinapsi?", r:"Il punto in cui un neurone passa il messaggio a un'altra cellula."},
+    {d:"Quali sostanze portano il messaggio nella sinapsi chimica?", r:"I neurotrasmettitori.", scelte:["i neurotrasmettitori", "gli anticorpi", "i globuli rossi"]},
+    {d:"Quale neurone comanda i muscoli?", r:"Il neurone motorio.", scelte:["sensoriale", "interneurone", "motorio"]},
+    {d:"Che cosa fanno i neuroni sensoriali?", r:"Raccolgono le informazioni dai sensi."},
+    {d:"Che cosa fanno gli interneuroni?", r:"Elaborano le informazioni e decidono la risposta."},
+    {d:"Guardate il grafico: una barra è la velocità massima dell'impulso nervoso, le altre sono Usain Bolt, un'auto e il Frecciarossa. Quale barra è l'impulso?", r:"La 4: 432 km/h, cioè 120 m/s.", fig:VELOCITA, scelte:["2", "3", "4"]},
+    {d:"Un impulso percorre 1,2 m in 0,03 s. Qual è la sua velocità?", r:"40 m/s: 1,2 : 0,03.", scelte:["4 m/s", "40 m/s", "400 m/s"]},
+    {d:"Che cos'è un arco riflesso?", r:"Una risposta automatica e velocissima, che parte senza aspettare il cervello."},
+    {d:"Guardate il percorso del riflesso: che cosa c'è al numero 3?", r:"Il midollo spinale.", fig:ARCO, scelte:["il midollo spinale", "il cuore", "il cervelletto"]},
+    {d:"Una palla vola verso Sara e lei chiude gli occhi senza pensarci. Che tipo di reazione è?", r:"Un riflesso.", scelte:["un riflesso", "un'azione volontaria"]},
+    /* sistema centrale */
+    {d:"Da che cosa è formato il sistema nervoso centrale?", r:"Dall'encefalo e dal midollo spinale."},
+    {d:"Quali sono le tre parti dell'encefalo?", r:"Cervello, cervelletto e tronco encefalico."},
+    {d:"Guardate l'encefalo: quale parte si occupa di pensiero e memoria?", r:"La 1, il cervello.", fig:ENCEFALO, scelte:["1", "2", "3"]},
+    {d:"Guardate l'encefalo: come si chiama la parte 2? Di che cosa si occupa?", r:"Cervelletto: equilibrio e coordinazione.", fig:ENCEFALO},
+    {d:"Guardate l'encefalo: la parte 3 controlla respiro e battito. Come si chiama?", r:"Tronco encefalico.", fig:ENCEFALO, scelte:["cervelletto", "tronco encefalico", "corteccia"]},
+    {d:"Cammini in equilibrio sul bordo del marciapiede: quale parte dell'encefalo lavora di più?", r:"Il cervelletto."},
+    {d:"Quanti emisferi ha il cervello?", r:"Due, uniti dal corpo calloso.", scelte:["due", "tre", "quattro"]},
+    {d:"Muovi la mano destra: quale emisfero la comanda?", r:"Il sinistro: i comandi si incrociano.", scelte:["il destro", "il sinistro"]},
+    {d:"Come si chiama lo strato esterno del cervello? Di quale sostanza è fatto?", r:"Corteccia, fatta di sostanza grigia."},
+    {d:"Quanta energia del corpo usa il cervello?", r:"Circa il 20%, anche se pesa solo 1,4 kg.", scelte:["il 2%", "il 20%", "l'80%"]},
+    {d:"Quali ossa proteggono l'encefalo? E il midollo spinale?", r:"Il cranio e la colonna vertebrale."},
+    {d:"Nel midollo spinale quali messaggi salgono e quali scendono?", r:"Salgono i messaggi dei sensi, scendono i comandi per i muscoli."},
+    {d:"Come si chiamano i tre strati che proteggono encefalo e midollo?", r:"Meningi.", scelte:["meningi", "gangli", "sinapsi"]},
+    /* sistema periferico */
+    {d:"Che cosa vuol dire la sigla SNP? Da che cosa è formato?", r:"Sistema nervoso periferico: i nervi che raggiungono tutto il corpo e i gangli."},
+    {d:"Che cos'è un nervo?", r:"Un fascio di assoni avvolto da tessuto connettivo, come i fili di un cavo."},
+    {d:"Abbiamo 12 paia di nervi cranici e 31 paia di nervi spinali. Quanti nervi sono in tutto?", r:"86: 43 paia per 2.", scelte:["43", "62", "86"]},
+    {d:"Il nervo ottico è un nervo cranico o spinale?", r:"Cranico: esce dal cranio e serve gli occhi.", scelte:["cranico", "spinale"]},
+    {d:"Quale sistema comanda le azioni volontarie, come camminare?", r:"Il sistema somatico.", scelte:["somatico", "autonomo"]},
+    {d:"Digerire la pizza: lavora il sistema somatico o quello autonomo?", r:"L'autonomo: è un'azione automatica.", scelte:["somatico", "autonomo"]},
+    {d:"Interrogazione a sorpresa: il cuore batte più forte. Lavora il simpatico o il parasimpatico?", r:"Il simpatico: prepara all'azione. Il parasimpatico riporta la calma.", scelte:["simpatico", "parasimpatico"]},
+    /* salute */
+    {d:"Che cos'è una dipendenza?", r:"Quando il desiderio di qualcosa diventa incontrollabile, per esempio con i videogiochi o i social."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
