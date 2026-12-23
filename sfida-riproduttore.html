@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripasso a sorpresa: l'apparato riproduttore</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gioco di ripasso a squadre per la LIM su gameti, apparati, ciclo, fecondazione, gravidanza e prevenzione (3ª media): bigliettini a sorpresa con domande e colpi di scena.">
+<link rel="icon" type="image/png" sizes="32x32" href="immagini/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="immagini/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="immagini/icon-192.png">
+<link rel="apple-touch-icon" href="immagini/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+</head>
+<body>
+<main id="sfida" class="sf"></main>
+<script>
+/* ===== Ripasso a sorpresa · Apparato riproduttore (3ª media) =====
+   Domande prese dagli appunti, dalla mappa e dalle slide del capitolo. Ogni domanda:
+   {d:"domanda", r:"risposta da mostrare", fig:figura (facoltativa), scelte:[…] (facoltative, per chi ha bisogno di una traccia)} */
+const INK = "#1E2A44", ROSSO = "#E2574C", BLU = "#3B7DD8";
+const F = 'font-family="Baloo 2, Nunito, sans-serif" font-weight="800"';
+const scritta = (x, y, s, size = 22, fill = INK, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${F} font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const foglio = (w, h, et, dentro) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${et}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>${dentro}</svg>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFF3C4" stroke="${INK}" stroke-width="2"/>` + scritta(x, y + 1, n, 20);
+const cellula = (x, y, r, c = "#F8C9B8") => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`;
+
+/* cellula dello spermatozoo: 1 testa, 2 collo, 3 coda */
+const CELLULA = foglio(450, 190, "Lo schema di uno spermatozoo visto al microscopio, con tre parti numerate: 1 la parte ovale con il nucleo, 2 il tratto corto, 3 il filamento lungo",
+  `<path d="M168 80C200 50 220 50 248 80S300 110 326 80S380 50 418 78" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><rect x="122" y="68" width="50" height="24" rx="8" fill="#F7B356" stroke="${INK}" stroke-width="3"/><ellipse cx="80" cy="80" rx="48" ry="32" fill="#CFE8FA" stroke="${INK}" stroke-width="3"/><ellipse cx="86" cy="80" rx="24" ry="18" fill="${BLU}" stroke="${INK}" stroke-width="2.5"/>`
+  + `<path d="M80 114v18M147 94v38M292 104v28" stroke="${INK}" stroke-width="2.5"/>` + numero(80, 150, 1) + numero(147, 150, 2) + numero(292, 150, 3));
+
+/* i 28 giorni in quattro fasi, in proporzione */
+const CICLO = foglio(450, 180, "Una striscia di 28 giorni divisa in quattro fasi: fase 1 giorni da 1 a 6, fase 2 giorni da 7 a 12, fase 3 giorni da 13 a 15, fase 4 giorni da 16 a 28",
+  [[1, 6, "#F3A59E"], [7, 12, "#FFE08A"], [13, 15, "#8CD0B8"], [16, 28, "#CFE0FA"]].map(([a, b, c], i) => { const x = 15 + (a - 1) * 15, w = (b - a + 1) * 15; return `<rect x="${x}" y="66" width="${w}" height="52" fill="${c}" stroke="${INK}" stroke-width="2.5"/>` + numero(x + w / 2, 40, i + 1) + scritta(x + w / 2, 142, a + "-" + b, 20); }).join(""));
+
+/* prima settimana in ordine mescolato: 1 morula, 2 zigote, 3 blastocisti */
+const SETTIMANA = foglio(450, 200, "Tre momenti della prima settimana: 1 un gruppo di cellule tutte attaccate, 2 una sola cellula, 3 una sfera di cellule con una cavità dentro",
+  [...Array.from({length:9}, (_, i) => [82 + 38 * Math.cos(i * .698), 82 + 38 * Math.sin(i * .698)]), ...Array.from({length:5}, (_, i) => [82 + 18 * Math.cos(i * 1.257), 82 + 18 * Math.sin(i * 1.257)]), [82, 82]].map(([x, y]) => cellula(x, y, 15)).join("")
+  + cellula(225, 82, 52) + cellula(225, 82, 17, ROSSO)
+  + `<circle cx="368" cy="82" r="44" fill="#E3F4FF"/>` + Array.from({length:18}, (_, i) => cellula(368 + 45 * Math.cos(i * .349), 82 + 45 * Math.sin(i * .349), 8.5)).join("") + [[340, 66], [340, 82], [340, 98], [355, 74], [355, 91]].map(([x, y]) => cellula(x, y, 9, "#F3A59E")).join("")
+  + numero(82, 168, 1) + numero(225, 168, 2) + numero(368, 168, 3));
+
+/* viaggio degli spermatozoi, la seconda tappa da scoprire */
+const VIAGGIO = foglio(440, 220, "Quattro tappe collegate da frecce: 1 testicoli, 2 da scoprire, 3 dotti deferenti, 4 uretra",
+  [["testicoli", 20, 26], ["?", 240, 26], ["dotti deferenti", 240, 126], ["uretra", 20, 126]].map(([t, x, y], i) => { const q = t === "?"; return `<rect x="${x}" y="${y}" width="180" height="70" rx="12" fill="${q ? "#FFF3C4" : "#E3F4FF"}" stroke="${INK}" stroke-width="2.5"${q ? ' stroke-dasharray="7 5"' : ""}/>` + scritta(x + 90, y + 20, i + 1, 20, "#2457A6") + scritta(x + 90, y + 47, t, q ? 32 : 22, q ? ROSSO : INK); }).join("")
+  + `<path d="M204 61H226M330 100V114M236 161H214" stroke="${INK}" stroke-width="4"/><path d="M237 61l-13-8v16zM330 124l-8-13h16zM203 161l13-8v16z" fill="${INK}"/>`);
+
+const SFIDA = {
+  id:"riproduttore", titolo:"Apparato riproduttore", classe:"3ª", materia:"Scienze",
+  domande:[
+    /* gameti e apparati */
+    {d:"Che cosa sono i gameti?", r:"Le cellule sessuali: lo spermatozoo è maschile, l'ovocita è femminile."},
+    {d:"Dove si formano gli spermatozoi? Dove maturano gli ovociti?", r:"Gli spermatozoi nei testicoli, gli ovociti nelle ovaie."},
+    {d:"Guardate la cellula: in quale parte si trova il DNA?", r:"Nella 1, la testa.", fig:CELLULA, scelte:["1", "2", "3"]},
+    {d:"Guardate la cellula: a che cosa serve la parte 3?", r:"È la coda: serve a nuotare.", fig:CELLULA},
+    {d:"Guardate la cellula: la parte 2 è piena di mitocondri. Che cosa forniscono?", r:"L'energia per muoversi.", fig:CELLULA, scelte:["l'energia", "il DNA", "gli anticorpi"]},
+    {d:"Quale cellula è più grande: lo spermatozoo o l'ovocita?", r:"L'ovocita: è una delle cellule più grandi del corpo umano.", scelte:["lo spermatozoo", "l'ovocita"]},
+    {d:"Vero o falso: gli ovociti si formano da zero ogni mese.", r:"Falso: ci sono già dalla nascita, immaturi. Dalla pubertà ne matura circa uno al mese.", scelte:["vero", "falso"]},
+    {d:"Guardate il viaggio degli spermatozoi: quale tappa manca al numero 2?", r:"L'epididimo: è il tubo arrotolato dove maturano.", fig:VIAGGIO, scelte:["epididimo", "utero", "prostata"]},
+    {d:"Da che cosa è formato lo sperma?", r:"Dagli spermatozoi e dal liquido seminale."},
+    {d:"Quali organi producono il liquido seminale?", r:"Le vescicole seminali e la prostata."},
+    {d:"Quale ormone producono i testicoli?", r:"Il testosterone.", scelte:["il testosterone", "l'ossitocina", "il progesterone"]},
+    {d:"Quali organi uniscono l'utero alle ovaie?", r:"Le tube di Falloppio.", scelte:["le tube di Falloppio", "i dotti deferenti", "gli ureteri"]},
+    {d:"Come si chiama il rivestimento interno dell'utero?", r:"Endometrio.", scelte:["endometrio", "placenta", "epididimo"]},
+    /* ciclo e ormoni */
+    {d:"Quanto dura in media il ciclo mestruale?", r:"Circa 28 giorni, ma può variare da persona a persona.", scelte:["circa 14 giorni", "circa 28 giorni", "circa 40 giorni"]},
+    {d:"Che cos'è l'ovulazione?", r:"Il momento in cui la cellula uovo esce dall'ovaia."},
+    {d:"Guardate la striscia dei 28 giorni: in quale fase avviene l'ovulazione?", r:"Nella 3, a metà ciclo: è la fase più fertile.", fig:CICLO, scelte:["1", "2", "3"]},
+    {d:"Guardate la striscia dei 28 giorni: in quale fase c'è la mestruazione?", r:"Nella 1: il primo giorno di mestruazione è il giorno 1 del ciclo.", fig:CICLO, scelte:["1", "3", "4"]},
+    {d:"Perché avviene la mestruazione?", r:"Perché non c'è stata fecondazione: l'endometrio si sfalda ed esce con un po' di sangue."},
+    {d:"Come si chiama la prima mestruazione? A che età arriva di solito?", r:"Menarca, di solito tra i 10 e i 15 anni."},
+    {d:"Quale ghiandola produce gli ormoni FSH e LH?", r:"L'ipofisi, sotto l'encefalo.", scelte:["l'ipofisi", "la prostata", "la tiroide"]},
+    {d:"Quale ormone provoca l'ovulazione?", r:"LH. L'FSH fa crescere il follicolo.", scelte:["FSH", "LH"]},
+    {d:"Che cosa succede quando il progesterone cala?", r:"L'endometrio non viene più mantenuto e inizia la mestruazione."},
+    {d:"Durante la gravidanza le mestruazioni continuano?", r:"No: l'endometrio resta al suo posto e accoglie l'embrione.", scelte:["sì", "no"]},
+    /* dalla fecondazione alla nascita */
+    {d:"Dove avviene la fecondazione?", r:"Nella tuba di Falloppio.", scelte:["nell'ovaia", "nella tuba di Falloppio", "nella placenta"]},
+    {d:"Quanti spermatozoi entrano nell'ovocita?", r:"Uno solo."},
+    {d:"Come si chiama la prima cellula del nuovo individuo? Di chi ha il DNA?", r:"Zigote: ha il DNA di tutti e due i genitori."},
+    {d:"Guardate i tre momenti della prima settimana: qual è l'ordine giusto?", r:"2, 1, 3: zigote, morula, blastocisti.", fig:SETTIMANA, scelte:["1, 2, 3", "2, 1, 3", "2, 3, 1"]},
+    {d:"Guardate i tre momenti: come si chiama il numero 1? A quale frutto somiglia?", r:"Morula: somiglia a una mora.", fig:SETTIMANA, scelte:["zigote", "morula", "blastocisti"]},
+    {d:"Lo zigote si divide: 1, 2, 4, 8… Quante cellule ci sono dopo 5 divisioni?", r:"32: a ogni divisione raddoppiano.", scelte:["10", "16", "32"]},
+    {d:"Da quale settimana l'embrione si chiama feto?", r:"Dalla nona.", scelte:["dalla 2ª", "dalla 9ª", "dalla 20ª"]},
+    {d:"Che cosa fa la placenta?", r:"Scambia le sostanze tra madre e feto: ossigeno e nutrimento da una parte, rifiuti dall'altra."},
+    {d:"Perché in gravidanza non si devono bere alcolici né fumare?", r:"Perché alcol e sostanze del fumo superano la placenta e arrivano al feto."},
+    {d:"Dopo circa quante settimane avviene il parto?", r:"Circa 40.", scelte:["20", "30", "40"]},
+    {d:"Due gemelli identici possono essere un maschio e una femmina?", r:"No: vengono dallo stesso zigote e hanno lo stesso DNA.", scelte:["sì", "no"]},
+    {d:"Il latte materno nutre il neonato. Che cos'altro fa?", r:"Lo difende con gli anticorpi della madre."},
+    /* salute */
+    {d:"Che cosa vuol dire la sigla IST?", r:"Infezioni sessualmente trasmissibili."},
+    {d:"Vero o falso: chi ha un'infezione sessualmente trasmissibile se ne accorge sempre.", r:"Falso: spesso non dà sintomi, per questo i controlli sono importanti.", scelte:["vero", "falso"]},
+    {d:"Quali sono i modi per prevenire le infezioni sessualmente trasmissibili?", r:"Preservativo, vaccini, controlli periodici e parlarne con un adulto."}
+  ]
+};
+</script>
+<script src="sfida.js?v=4eecedb7"></script>
+</body>
+</html>
